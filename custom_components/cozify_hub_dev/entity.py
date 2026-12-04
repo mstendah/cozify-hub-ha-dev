@@ -7,11 +7,12 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .api import hub_mac
 from .const import DOMAIN, MANUFACTURER, SIGNAL_NEW_DEVICES
 from .coordinator import CozifyCoordinator
 
@@ -31,8 +32,10 @@ SUPPORTS_VIA_DEVICE_ID = _supports_via_device_id()
 def hub_device_kwargs(coordinator: CozifyCoordinator) -> dict[str, Any]:
     """Hub device fields as a plain dict (device infos must not be unpacked since HA 2026.12)."""
     client = coordinator.client
+    mac = hub_mac(client.hub_id)
     return {
         "identifiers": {(DOMAIN, client.hub_id)},
+        "connections": {(CONNECTION_NETWORK_MAC, format_mac(mac))} if mac else set(),
         "name": client.name or "Cozify Hub",
         "manufacturer": MANUFACTURER,
         "model": "Cozify Hub",

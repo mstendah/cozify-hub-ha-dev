@@ -12,12 +12,14 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
 )
+from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .api import (
     AuthError,
@@ -27,6 +29,7 @@ from .api import (
     HubClient,
     RemoteUnavailable,
     find_local_host,
+    hub_mac,
     jwt_payload,
     token_expiry,
 )
@@ -50,6 +53,22 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
+@callback
+def _use_discovered_host(hass, entry, ip: str) -> None:
+    """The hub got a new address: use it now and remember it."""
+    _LOGGER.info("Cozify hub %s is now at %s", entry.title, ip)
+    coordinator = getattr(entry, "runtime_data", None)
+    if coordinator is not None:
+        coordinator.client.host = ip
+        coordinator.client._local_fail_until = 0.0  # noqa: SLF001 - try the new address right away
+    data = {**entry.data, CONF_HOST: ip}
+    if entry.options.get(CONF_HOST):
+        # A manually set address is replaced too (this reloads the entry).
+        hass.config_entries.async_update_entry(entry, data=data, options={**entry.options, CONF_HOST: ip})
+    else:
+        hass.config_entries.async_update_entry(entry, data=data)
+
+
 class CozifyHubConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -59,6 +78,38 @@ class CozifyHubConfigFlow(ConfigFlow, domain=DOMAIN):
         self._hubs: dict[str, str] = {}
         self._reauth_entry = None
         self._hub_id: str | None = None
+        # Set when the flow was started by a hub seen on the network (DHCP).
+        self._discovered: dict[str, str] | None = None
+
+    # -- discovery -------------------------------------------------------------
+    async def async_step_dhcp(self, discovery_info: DhcpServiceInfo) -> ConfigFlowResult:
+        """A Cozify hub showed up on the network (hostname "Cozify <hub name>", Cozify MAC)."""
+        mac = format_mac(discovery_info.macaddress).replace(":", "")
+        ip = discovery_info.ip
+        for entry in self._async_current_entries(include_ignore=False):
+            current = entry.options.get(CONF_HOST) or entry.data.get(CONF_HOST)
+            if hub_mac(entry.data.get(CONF_HUB_ID)) == mac or current == ip:
+                if current != ip:
+                    _use_discovered_host(self.hass, entry, ip)
+                return self.async_abort(reason="already_configured")
+        # One discovery card per hub; a dismissed card stays dismissed.
+        await self.async_set_unique_id(f"mac-{mac}")
+        self._abort_if_unique_id_configured()
+        name = (discovery_info.hostname or "Cozify Hub").strip()
+        self._discovered = {"host": ip, "mac": mac, "name": name}
+        self.context["title_placeholders"] = {"name": name}
+        return await self.async_step_discovery_confirm()
+
+    async def async_step_discovery_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        assert self._discovered
+        if user_input is not None:
+            return await self.async_step_user()
+        return self.async_show_form(
+            step_id="discovery_confirm",
+            description_placeholders={"name": self._discovered["name"], "host": self._discovered["host"]},
+        )
 
     # -- login ---------------------------------------------------------------
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -121,6 +172,12 @@ class CozifyHubConfigFlow(ConfigFlow, domain=DOMAIN):
         }
         if not self._hubs:
             return self.async_abort(reason="no_hubs")
+        if self._discovered:
+            # The discovered hub is the one whose id carries its MAC address.
+            match = [h for h in self._hubs if hub_mac(h) == self._discovered["mac"]]
+            if len(match) == 1:
+                self._hub_id = match[0]
+                return await self.async_step_mode()
         if len(self._hubs) == 1:
             self._hub_id = next(iter(self._hubs))
             return await self.async_step_mode()
@@ -154,7 +211,10 @@ class CozifyHubConfigFlow(ConfigFlow, domain=DOMAIN):
         session = async_get_clientsession(self.hass)
         cloud = CozifyCloud(session)
         key = self._hubs[hub_id]
-        host = await find_local_host(session, cloud, self._token, hub_id)
+        if self._discovered and hub_mac(hub_id) == self._discovered["mac"]:
+            host = self._discovered["host"]
+        else:
+            host = await find_local_host(session, cloud, self._token, hub_id)
         client = HubClient(
             session, hub_id=hub_id, hub_key=key, cloud_token=self._token,
             cloud_base=CLOUD_BASES[0], host=host,

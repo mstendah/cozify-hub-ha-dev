@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 - dev channel
+* **Hubs are found on the network.** Home Assistant's DHCP discovery now recognises Cozify hubs by their hostname
+  (`Cozify <hub name>`) and Cozify MAC prefix. A new hub appears under *Discovered*; after sign-in the flow goes
+  straight to that hub and uses the address it was seen at. A hub that was already added but got a new IP address
+  (for example after a router restart) is followed automatically, so it stays on the fast local connection instead
+  of falling back to the cloud relay. A manually set address in the options is replaced too.
+* The hub id is a version-1 UUID whose node part is the hub's MAC address; this is how a hub seen on the network is
+  matched to its id. The hub device now shows its MAC address (device connection), which also lets Home Assistant
+  match later DHCP sightings to it.
+* mDNS was checked first: the hubs do not announce themselves over zeroconf (only the Cozify HAN readers do, as
+  `_http._tcp`), so DHCP is the reliable signal.
+* Tests: 88 (new `test_discovery.py`).
+
 ## 0.3.1 - dev channel
 * **Fewer sign-in prompts.** When the hub rejects the HubKey, the integration first fetches the current HubKey from
   the cloud and retries, and the HubKey is also fetched again every time the cloud token is renewed (the old session is

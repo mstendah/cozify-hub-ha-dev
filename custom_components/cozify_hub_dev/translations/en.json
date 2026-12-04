@@ -31,6 +31,10 @@
       "reauth_confirm": {
         "title": "Sign in again",
         "description": "The Cozify credentials for {email} expired. A new one-time code will be sent."
+      },
+      "discovery_confirm": {
+        "title": "Cozify hub found",
+        "description": "{name} was found on your network at {host}. Sign in with your Cozify account to add it."
       }
     },
     "error": {
@@ -45,7 +49,8 @@
       "invalid_auth": "Authentication failed.",
       "remote_unavailable": "Remote access is not enabled for this hub and it was not found on the local network.",
       "reauth_successful": "Re-authentication was successful."
-    }
+    },
+    "flow_title": "{name}"
   },
   "options": {
     "step": {

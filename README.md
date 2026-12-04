@@ -13,6 +13,8 @@ What makes it different from a plain device bridge:
 * **Workload advisor.** `cozify_hub_dev.suggest_workload_split` reads your HA automations and tells you which
   should run on the hub (works offline, no round trip), which should be split, and which belong in Home Assistant.
 * **Hub rule proposals.** Ask the hub which rules it recommends for a device and create them from HA.
+* **Finds hubs on the network.** A Cozify hub on the LAN shows up under *Discovered*, and a hub that gets a new IP
+  address is followed automatically (no switch to the slower cloud relay).
 * **Hub scenes and rules as automation triggers.** "When the Cozify app switches on the scene Away" can be picked
   in the automation editor under the hub device (also in read-only mode).
 * **Known appliances for Cozify HAN.** Plugs, relays and thermostats you pick announce when their appliance starts
@@ -185,6 +187,11 @@ Safety-related sensors (smoke, moisture, ...) and cloud-only connections raise t
 ## Connection model
 
 * Local: `GET http://<hub>:8893/cc/<api>/hub/poll` every 2 s with the HubKey.
+* Finding the hub: Home Assistant's DHCP discovery sees hubs by their hostname (`Cozify <hub name>`) and Cozify MAC
+  prefix; the hub id is a version-1 UUID whose last part is the hub's MAC address, so a seen hub is matched to its
+  id without any network call. Known hubs that changed address are updated; new hubs get a discovery card that
+  goes straight to that hub after sign-in. (The hubs do not announce themselves over mDNS/zeroconf; the Cozify HAN
+  readers do, as `_http._tcp`, which is how they are told apart.)
 * Cloud: relay with your cloud token + HubKey every 5 s, as the API docs recommend.
 * The API version prefix is derived from the hub software version; `410 Gone` triggers a re-bootstrap.
 * The cloud token is refreshed automatically before it expires, and the HubKey is fetched again after every refresh.

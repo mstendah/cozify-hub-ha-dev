@@ -4,10 +4,14 @@
   "categories": ["hubs_protocols.smart_home_hubs"],
   "codeowners": ["@mstendah"],
   "config_flow": true,
+  "dhcp": [
+    {"hostname": "cozify*", "macaddress": "F8DC7A*"},
+    {"registered_devices": true}
+  ],
   "documentation": "https://github.com/mstendah/cozify-hub-ha-dev",
   "integration_type": "hub",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/mstendah/cozify-hub-ha-dev/issues",
   "requirements": [],
-  "version": "0.3.1"
+  "version": "0.4.0"
 }

@@ -13,6 +13,7 @@ import base64
 import json
 import logging
 import time
+import uuid
 from typing import Any
 
 import aiohttp
@@ -74,6 +75,19 @@ def token_expiry(token: str) -> float | None:
         return float(exp) if exp is not None else None
     except (TypeError, ValueError):
         return None
+
+
+def hub_mac(hub_id: str | None) -> str | None:
+    """The hub's MAC address (12 lowercase hex digits) from its id, or None.
+
+    Hub ids are version-1 UUIDs whose node field is the hub's network MAC address
+    (e.g. ...-f8dc7a35d42b), so a hub seen on the network can be matched to its id.
+    """
+    try:
+        parsed = uuid.UUID(str(hub_id))
+    except ValueError:
+        return None
+    return f"{parsed.node:012x}" if parsed.version == 1 else None
 
 
 def api_prefix(hub_version: str) -> str:
