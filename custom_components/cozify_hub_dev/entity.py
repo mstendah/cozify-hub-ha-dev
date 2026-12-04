@@ -16,15 +16,32 @@ from .const import DOMAIN, MANUFACTURER, SIGNAL_NEW_DEVICES
 from .coordinator import CozifyCoordinator
 
 
-def hub_device_info(coordinator: CozifyCoordinator) -> DeviceInfo:
+# Home Assistant 2026.8 links child devices by device registry id (`via_device_id`);
+# the identifier tuple (`via_device`) is deprecated and stops working in 2027.8.
+def _supports_via_device_id() -> bool:
+    try:
+        return "via_device_id" in getattr(DeviceInfo, "__annotations__", {})
+    except Exception:  # noqa: BLE001 - annotations of a core class must never break setup
+        return False
+
+
+SUPPORTS_VIA_DEVICE_ID = _supports_via_device_id()
+
+
+def hub_device_kwargs(coordinator: CozifyCoordinator) -> dict[str, Any]:
+    """Hub device fields as a plain dict (device infos must not be unpacked since HA 2026.12)."""
     client = coordinator.client
-    return DeviceInfo(
-        identifiers={(DOMAIN, client.hub_id)},
-        name=client.name or "Cozify Hub",
-        manufacturer=MANUFACTURER,
-        model="Cozify Hub",
-        sw_version=client.version,
-    )
+    return {
+        "identifiers": {(DOMAIN, client.hub_id)},
+        "name": client.name or "Cozify Hub",
+        "manufacturer": MANUFACTURER,
+        "model": "Cozify Hub",
+        "sw_version": client.version,
+    }
+
+
+def hub_device_info(coordinator: CozifyCoordinator) -> DeviceInfo:
+    return DeviceInfo(**hub_device_kwargs(coordinator))
 
 
 class CozifyEntity(CoordinatorEntity[CozifyCoordinator]):
@@ -57,14 +74,19 @@ class CozifyEntity(CoordinatorEntity[CozifyCoordinator]):
     @property
     def device_info(self) -> DeviceInfo:
         dev = self.device
-        return DeviceInfo(
-            identifiers={(DOMAIN, f"{self.coordinator.client.hub_id}_{self.device_id}")},
-            name=dev.get("name") or self.device_id,
-            manufacturer=dev.get("manufacturer") or MANUFACTURER,
-            model=dev.get("model"),
-            suggested_area=self.coordinator.room_name(dev),
-            via_device=(DOMAIN, self.coordinator.client.hub_id),
-        )
+        info: dict[str, Any] = {
+            "identifiers": {(DOMAIN, f"{self.coordinator.client.hub_id}_{self.device_id}")},
+            "name": dev.get("name") or self.device_id,
+            "manufacturer": dev.get("manufacturer") or MANUFACTURER,
+            "model": dev.get("model"),
+            "suggested_area": self.coordinator.room_name(dev),
+        }
+        hub_device_id = self.coordinator.hub_device_id
+        if SUPPORTS_VIA_DEVICE_ID and hub_device_id:
+            info["via_device_id"] = hub_device_id
+        else:
+            info["via_device"] = (DOMAIN, self.coordinator.client.hub_id)
+        return DeviceInfo(**info)
 
 
 class CozifyHubEntity(CoordinatorEntity[CozifyCoordinator]):

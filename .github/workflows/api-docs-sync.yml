@@ -16,20 +16,22 @@ jobs:
       - name: Regenerate spec from the published docs
         id: sync
         run: |
-          python tools/sync_api_docs.py --summary | tee sync.txt
-          python tools/coverage_report.py > coverage.txt || true
+          # Reports go to the runner's temp folder so they are never committed to the PR.
+          sync="$RUNNER_TEMP/sync.txt"; coverage="$RUNNER_TEMP/coverage.txt"
+          python tools/sync_api_docs.py --summary | tee "$sync"
+          python tools/coverage_report.py > "$coverage" || true
           {
             echo "body<<EOF"
             echo "Automated sync of \`api_spec.json\` with the published Cozify Hub API documentation."
             echo
             echo '```'
-            cat sync.txt
+            cat "$sync"
             echo '```'
             echo
             echo "<details><summary>Coverage</summary>"
             echo
             echo '```'
-            head -60 coverage.txt
+            head -60 "$coverage"
             echo '```'
             echo "</details>"
             echo "EOF"
@@ -43,3 +45,6 @@ jobs:
           commit-message: "chore: sync api_spec.json with Cozify API docs"
           body: ${{ steps.sync.outputs.body }}
           labels: api-docs
+          # Only the generated spec belongs in the PR.
+          add-paths: custom_components/cozify_hub_dev/api_spec.json
+          delete-branch: true

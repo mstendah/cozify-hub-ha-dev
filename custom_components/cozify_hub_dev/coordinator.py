@@ -76,6 +76,8 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._meta_checked = 0.0
         self.loaded_platforms: list = []
         self.hub_meta: dict[str, Any] = {}
+        # Device registry id of the hub device (set at setup; parent of all child devices).
+        self.hub_device_id: str | None = None
 
     # -- polling -----------------------------------------------------------
     async def _async_update_data(self) -> dict[str, Any]:

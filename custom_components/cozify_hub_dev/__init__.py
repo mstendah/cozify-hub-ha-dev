@@ -88,9 +88,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyConfigEntry) -> bo
     # Register the hub device so child devices can reference it.
     from homeassistant.helpers import device_registry as dr
 
-    from .entity import hub_device_info
+    from .entity import hub_device_kwargs
 
-    dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **hub_device_info(coordinator))
+    hub_device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, **hub_device_kwargs(coordinator)
+    )
+    coordinator.hub_device_id = hub_device.id
 
     await hass.config_entries.async_forward_entry_setups(entry, coordinator.loaded_platforms)
     entry.async_on_unload(entry.add_update_listener(_options_updated))

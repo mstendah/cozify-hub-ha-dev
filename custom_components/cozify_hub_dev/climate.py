@@ -18,10 +18,51 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .coordinator import CozifyCoordinator
 from .entity import CozifyEntity, setup_device_platform
 
+# Home Assistant 2026.12 moved climate temperatures to a native API (the old names stop
+# working in 2027.11). Provide whichever API the running core has, so neither old nor new
+# cores log deprecation warnings.
+NATIVE_TEMPERATURE_API = hasattr(ClimateEntity, "native_current_temperature")
 
-class CozifyThermostat(CozifyEntity, ClimateEntity):
+
+class _ThermostatTemperatures:
+    """Temperature readings shared by both climate APIs."""
+
+    def _current(self: CozifyEntity) -> float | None:  # type: ignore[misc]
+        return self.dev_state.get("temperature")
+
+    def _target(self: CozifyEntity) -> float | None:  # type: ignore[misc]
+        return self.dev_state.get("targetTemp")
+
+
+if NATIVE_TEMPERATURE_API:
+
+    class _TemperatureApi(_ThermostatTemperatures):
+        @property
+        def native_current_temperature(self) -> float | None:
+            return self._current()
+
+        @property
+        def native_target_temperature(self) -> float | None:
+            return self._target()
+
+else:
+
+    class _TemperatureApi(_ThermostatTemperatures):  # type: ignore[no-redef]
+        @property
+        def current_temperature(self) -> float | None:
+            return self._current()
+
+        @property
+        def target_temperature(self) -> float | None:
+            return self._target()
+
+
+class CozifyThermostat(_TemperatureApi, CozifyEntity, ClimateEntity):
     _attr_name = None
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    if NATIVE_TEMPERATURE_API:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_hvac_modes = [HVACMode.HEAT]
     _attr_hvac_mode = HVACMode.HEAT
     _attr_supported_features = ClimateEntityFeature.TARGET_TEMPERATURE
@@ -31,14 +72,6 @@ class CozifyThermostat(CozifyEntity, ClimateEntity):
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id, "climate")
-
-    @property
-    def current_temperature(self) -> float | None:
-        return self.dev_state.get("temperature")
-
-    @property
-    def target_temperature(self) -> float | None:
-        return self.dev_state.get("targetTemp")
 
     @property
     def hvac_action(self) -> HVACAction | None:
