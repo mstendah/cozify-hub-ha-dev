@@ -1,6 +1,7 @@
 {
   "domain": "cozify_hub_dev",
   "name": "Cozify Hub (dev)",
+  "categories": ["hubs_protocols.smart_home_hubs"],
   "codeowners": ["@mstendah"],
   "config_flow": true,
   "documentation": "https://github.com/mstendah/cozify-hub-ha-dev",

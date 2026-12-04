@@ -8,6 +8,7 @@ import uuid
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -23,7 +24,7 @@ from .const import (
     CONF_HUB_KEY,
     CONF_PREFER_LOCAL,
     CONF_READ_ONLY,
-    DOMAIN,  # noqa: F401
+    DOMAIN,
 )
 from .coordinator import CozifyCoordinator
 from .services import async_register_services
@@ -53,6 +54,9 @@ def platforms_for(entry: ConfigEntry) -> list[Platform]:
     return READ_ONLY_PLATFORMS if is_read_only(entry) else PLATFORMS
 
 type CozifyConfigEntry = ConfigEntry[CozifyCoordinator]
+
+# Set up from the UI only; async_setup exists just to register the services.
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
