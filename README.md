@@ -13,6 +13,8 @@ What makes it different from a plain device bridge:
 * **Workload advisor.** `cozify_hub_dev.suggest_workload_split` reads your HA automations and tells you which
   should run on the hub (works offline, no round trip), which should be split, and which belong in Home Assistant.
 * **Hub rule proposals.** Ask the hub which rules it recommends for a device and create them from HA.
+* **Uses your areas.** Hub rooms are matched to existing areas by name or alias (give the area "Bastun" the alias
+  "Sauna" and the sauna devices go there), so no duplicate areas are created.
 * **Finds hubs on the network.** A Cozify hub on the LAN shows up under *Discovered*, and a hub that gets a new IP
   address is followed automatically (no switch to the slower cloud relay).
 * **Hub scenes and rules as automation triggers.** "When the Cozify app switches on the scene Away" can be picked

@@ -10,6 +10,8 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -297,6 +299,38 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return self.rooms[rooms[0]].get("name")
         return None
 
+    def suggested_area(self, device: dict[str, Any]) -> str | None:
+        """The Home Assistant area a new device should go to.
+
+        The hub room name is matched against existing areas by name *and alias*, so a
+        hub room "Sauna" lands in an existing area "Bastun" that has the alias "Sauna"
+        instead of Home Assistant creating a second area. When several areas match
+        (two homes both with a "Living Room"), the one that already holds devices of
+        this hub wins. Unknown rooms keep their name.
+        """
+        room = self.room_name(device)
+        if not room:
+            return None
+        wanted = _norm(room)
+        matches = [
+            area
+            for area in ar.async_get(self.hass).async_list_areas()
+            if wanted == _norm(area.name) or any(wanted == _norm(a) for a in area.aliases or ())
+        ]
+        if not matches:
+            return room
+        if len(matches) > 1:
+            entry_id = self.config_entry.entry_id
+            used = {
+                d.area_id
+                for d in dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id)
+                if d.area_id
+            }
+            own = [area for area in matches if area.id in used]
+            if own:
+                return own[0].name
+        return matches[0].name
+
     def capabilities(self, device_id: str) -> set[str]:
         dev = self.devices.get(device_id, {})
         return set((dev.get("capabilities") or {}).get("values", []))
@@ -310,3 +344,7 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     state = self.devices[dev_id].setdefault("state", {})
                     state.update(patch)
             self.async_update_listeners()
+
+
+def _norm(name: str) -> str:
+    return " ".join(str(name).casefold().split())

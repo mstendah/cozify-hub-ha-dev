@@ -82,7 +82,7 @@ class CozifyEntity(CoordinatorEntity[CozifyCoordinator]):
             "name": dev.get("name") or self.device_id,
             "manufacturer": dev.get("manufacturer") or MANUFACTURER,
             "model": dev.get("model"),
-            "suggested_area": self.coordinator.room_name(dev),
+            "suggested_area": self.coordinator.suggested_area(dev),
         }
         hub_device_id = self.coordinator.hub_device_id
         if SUPPORTS_VIA_DEVICE_ID and hub_device_id:

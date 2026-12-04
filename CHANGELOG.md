@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 - dev channel
+* **No more duplicate areas.** A hub room is now matched against the existing Home Assistant areas by name *and
+  by alias* before a new device is placed. A hub room called "Sauna" goes to an existing area "Bastun" that has the
+  alias "Sauna", instead of Home Assistant creating a second area "Sauna". Rooms with no matching area keep their
+  name as before, and devices already placed are not moved. When several areas match (two homes that both
+  have a "Living Room"), the area that already holds devices of the same hub wins, so homes are not mixed.
+* Tests: 91 (new `test_areas.py`).
+
 ## 0.4.0 - dev channel
 * **Hubs are found on the network.** Home Assistant's DHCP discovery now recognises Cozify hubs by their hostname
   (`Cozify <hub name>`) and Cozify MAC prefix. A new hub appears under *Discovered*; after sign-in the flow goes
