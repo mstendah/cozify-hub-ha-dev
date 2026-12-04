@@ -18,6 +18,8 @@ CONF_CLIENT_ID = "client_id"
 CONF_PREFER_LOCAL = "prefer_local"
 # Read-only mode: nothing is ever written to the hub (set at setup, changeable in options).
 CONF_READ_ONLY = "read_only"
+# Hub devices whose on/off is announced as appliance ground truth for Cozify HAN.
+CONF_APPLIANCE_DEVICES = "appliance_devices"
 
 # Cloud endpoints. Hubs running 1.14.9.* use api.cozify.fi, 1.14.15+ use
 # cloudapi.cozify.io. Both expose identical paths.
@@ -34,7 +36,12 @@ POLL_INTERVAL_REMOTE = 5
 # Cloud tokens live 4 weeks; refresh when less than 2 weeks remain.
 TOKEN_REFRESH_MARGIN_S = 14 * 24 * 3600
 
-EVENT_DOORBELL = "cozify_hub_dev_event"
+# Bus event for things that happen in the hub: alerts (doorbells ...), scenes and rules.
+EVENT_HUB = "cozify_hub_dev_event"
+EVENT_DOORBELL = EVENT_HUB  # historical name
+# Appliance start/stop (see docs/HAN_INTERFACE.md). Bump the schema on breaking payload changes.
+EVENT_APPLIANCE = "cozify_hub_dev_appliance"
+APPLIANCE_SCHEMA_VERSION = 1
 SIGNAL_NEW_DEVICES = f"{DOMAIN}_new_devices_{{}}"
 
 # Services

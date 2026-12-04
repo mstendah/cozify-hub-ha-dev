@@ -86,4 +86,4 @@ async def test_options_flow(hass, entry, fake_hub):
     r = await hass.config_entries.options.async_init(entry.entry_id)
     r = await hass.config_entries.options.async_configure(r["flow_id"], {"host": " 192.0.2.99 ", "prefer_local": False, "read_only": True})
     assert r["type"] == FlowResultType.CREATE_ENTRY
-    assert entry.options == {"host": "192.0.2.99", "prefer_local": False, "read_only": True}
+    assert entry.options == {"host": "192.0.2.99", "prefer_local": False, "read_only": True, "appliance_devices": []}

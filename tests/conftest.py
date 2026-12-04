@@ -113,6 +113,9 @@ class FakeHub(HubClient):
     def push_device_delta(self, dev_id: str, state: dict[str, Any]) -> None:
         self.pending.append({"type": "DEVICE_DELTA", "devices": {dev_id: {"state": state}}})
 
+    def push_delta(self, kind: str, key: str, obj_id: str, obj: dict[str, Any]) -> None:
+        self.pending.append({"type": kind, key: {obj_id: obj}})
+
     def commands(self) -> list[Any]:
         return [c[2] for c in self.calls if c[1] == "/devices/command"]
 

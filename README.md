@@ -13,6 +13,10 @@ What makes it different from a plain device bridge:
 * **Workload advisor.** `cozify_hub_dev.suggest_workload_split` reads your HA automations and tells you which
   should run on the hub (works offline, no round trip), which should be split, and which belong in Home Assistant.
 * **Hub rule proposals.** Ask the hub which rules it recommends for a device and create them from HA.
+* **Hub scenes and rules as automation triggers.** "When the Cozify app switches on the scene Away" can be picked
+  in the automation editor under the hub device (also in read-only mode).
+* **Appliance signals for Cozify HAN.** Selected plugs, relays and thermostats announce when their appliance starts
+  and stops, as ground truth for the appliance learning in Cozify HAN ([docs/HAN_INTERFACE.md](docs/HAN_INTERFACE.md)).
 * **Evolves with the API documentation.** Entities are generated from a spec that is *generated from the
   official API docs* (`tools/sync_api_docs.py`), a weekly workflow opens a PR when the docs change, and
   tests fail if the docs rename something this integration relies on.
@@ -86,6 +90,7 @@ row: {type: simple-entity, entity: binary_sensor.hub_rule_device_monitor, name: 
 | `TEMPERATURE`, `HUMIDITY`, `CO2`, `PRESSURE`, `LUX`, power/energy/current/phase values, battery | `sensor` |
 | `MOTION`, `CONTACT`, `MOISTURE`, `SMOKE`, `TWILIGHT`, `SIREN`, battery low, reachable | `binary_sensor` |
 | `GENERATE_ALERT` (doorbells) | `event` + bus event `cozify_hub_dev_event` |
+| Devices selected as appliance signals | `binary_sensor` "Appliance running" + bus event `cozify_hub_dev_appliance` |
 | Hub scenes | `scene` (not created in read-only mode) |
 | Hub rules | `switch` ("Rule: ..."), or `binary_sensor` in read-only mode |
 | Everything else the docs define | disabled, diagnostic generic `sensor`/`binary_sensor` (enable what you need) |
@@ -106,6 +111,31 @@ automation:
         target: {entity_id: light.hall}
         data: {hs_color: [120, 100], transition: 0}
 ```
+
+### Hub scenes and rules as triggers
+
+The hub device offers device triggers for every hub scene (*switched on* / *switched off*) and every hub rule
+(*enabled* / *disabled*): open an automation, add a trigger, choose *Device* and pick the hub. They also work in
+read-only mode, and they keep working when the scene or rule is renamed in the hub. Under the hood each change
+is a `cozify_hub_dev_event` bus event:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: cozify_hub_dev_event
+    event_data: {type: scene_activated, name: Away}   # also scene_deactivated, rule_enabled, rule_disabled
+```
+
+The event data has `hub_id`, `type`, `object_id` (scene or rule id), `name` and `scene_id` or `rule_id`/`rule_type`.
+Changes made from Home Assistant are announced too, once the hub confirms them.
+
+### Appliance signals for Cozify HAN
+
+*Configure* -> **Appliance signals for Cozify HAN**: pick hub devices that each drive one appliance (a measuring
+plug in front of the dishwasher, the sauna heater relay, a thermostat). Each gets an **Appliance running** binary
+sensor and every start/stop is announced as `cozify_hub_dev_appliance` (with power, duration and energy where the
+device measures them). Cozify HAN can use these as ground truth when it learns appliances from the meter data.
+Contract and details: [docs/HAN_INTERFACE.md](docs/HAN_INTERFACE.md).
 
 ## Services
 

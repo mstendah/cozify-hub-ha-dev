@@ -12,6 +12,12 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .api import (
     AuthError,
@@ -24,8 +30,10 @@ from .api import (
     jwt_payload,
     token_expiry,
 )
+from .appliance import eligible_devices
 from .const import (
     CLOUD_BASES,
+    CONF_APPLIANCE_DEVICES,
     CONF_CLIENT_ID,
     CONF_CLOUD_BASE,
     CONF_CLOUD_TOKEN,
@@ -210,29 +218,48 @@ class CozifyHubConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class CozifyOptionsFlow(OptionsFlow):
+    def _appliance_choices(self) -> dict[str, str]:
+        """Selectable devices; only known while the entry is loaded (hub data in memory)."""
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        choices = eligible_devices(coordinator.devices) if coordinator is not None else {}
+        # Keep selected devices visible even if the hub does not report them right now.
+        for dev_id in self.config_entry.options.get(CONF_APPLIANCE_DEVICES) or []:
+            choices.setdefault(dev_id, dev_id)
+        return choices
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        opts = self.config_entry.options
+        data = self.config_entry.data
+        choices = self._appliance_choices()
         if user_input is not None:
             host = (user_input.get(CONF_HOST) or "").strip() or None
             return self.async_create_entry(
                 data={
+                    **opts,
                     CONF_HOST: host,
                     CONF_PREFER_LOCAL: user_input[CONF_PREFER_LOCAL],
                     CONF_READ_ONLY: user_input[CONF_READ_ONLY],
+                    CONF_APPLIANCE_DEVICES: [
+                        d for d in user_input.get(CONF_APPLIANCE_DEVICES, opts.get(CONF_APPLIANCE_DEVICES) or [])
+                        if d in choices
+                    ],
                 }
             )
-        opts = self.config_entry.options
-        data = self.config_entry.data
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Optional(
-                        CONF_HOST, default=opts.get(CONF_HOST) or data.get(CONF_HOST) or ""
-                    ): str,
-                    vol.Required(CONF_PREFER_LOCAL, default=opts.get(CONF_PREFER_LOCAL, True)): bool,
-                    vol.Required(
-                        CONF_READ_ONLY, default=opts.get(CONF_READ_ONLY, data.get(CONF_READ_ONLY, False))
-                    ): bool,
-                }
-            ),
-        )
+        schema: dict[Any, Any] = {
+            vol.Optional(CONF_HOST, default=opts.get(CONF_HOST) or data.get(CONF_HOST) or ""): str,
+            vol.Required(CONF_PREFER_LOCAL, default=opts.get(CONF_PREFER_LOCAL, True)): bool,
+            vol.Required(
+                CONF_READ_ONLY, default=opts.get(CONF_READ_ONLY, data.get(CONF_READ_ONLY, False))
+            ): bool,
+        }
+        if choices:
+            schema[vol.Optional(CONF_APPLIANCE_DEVICES, default=list(opts.get(CONF_APPLIANCE_DEVICES) or []))] = (
+                SelectSelector(
+                    SelectSelectorConfig(
+                        options=[SelectOptionDict(value=k, label=v) for k, v in choices.items()],
+                        multiple=True,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                )
+            )
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))

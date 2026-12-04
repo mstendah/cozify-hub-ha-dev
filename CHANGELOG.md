@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.3.0 - dev channel
+* **Appliance signals for Cozify HAN.** New option *Appliance signals for Cozify HAN*: pick hub devices that each
+  drive one appliance. Each gets an **Appliance running** binary sensor (device class `running`), and every start
+  and stop is announced as the bus event `cozify_hub_dev_appliance` (versioned payload, `schema: 1`) with power,
+  duration and energy where the device measures them. Measuring plugs use power with hysteresis (on at 15 W,
+  off below 5 W), thermostats their heating demand, other devices their on/off state. Works in read-only mode;
+  nothing is written to the hub. Deselecting a device removes its sensor. Contract: `docs/HAN_INTERFACE.md`.
+* **Hub scenes and rules as automation triggers.** The hub device now offers device triggers "Hub scene X switched
+  on/off" and "Hub rule X enabled/disabled" in the automation editor. They match by id, so renaming a scene or rule
+  in the hub does not break them, and they work in read-only mode.
+* **New `cozify_hub_dev_event` types** `scene_activated`, `scene_deactivated`, `rule_enabled` and `rule_disabled`
+  (data: `hub_id`, `type`, `object_id`, `name`, plus `scene_id` or `rule_id`/`rule_type`). Changes made from Home
+  Assistant are announced as well, once the hub confirms them. The doorbell `alert` event is unchanged.
+* **Ready for Home Assistant 2026.12** (found in the live log): the hub device is no longer created by unpacking a
+  device info, child devices are linked with `via_device_id` where the core supports it, and thermostats use the
+  native climate temperature API on cores that have it. Older cores (from 2026.2) keep working unchanged.
+* Brand icons for the Marketplace/HACS validation.
+* The weekly API docs sync no longer commits its report files; the pull request only contains `api_spec.json`.
+  The spec's `source` now points at the published documentation.
+* Tests: 75 (new `test_appliance.py` and `test_device_trigger.py`).
+
 ## 0.2.1 - dev channel
 * **New sensor for analog-value devices** (`ANALOG_VALUE`), e.g. the Ouman valve position "L1 ohjaus (%)",
   "LV ohjaus (%)" and "L1 raportoitu (%)". It is enabled by default and gets the unit % when the device name

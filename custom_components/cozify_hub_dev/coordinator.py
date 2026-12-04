@@ -23,10 +23,12 @@ from .api import (
     RemoteUnavailable,
     token_expiry,
 )
+from .appliance import ApplianceTracker
 from .const import (
+    CONF_APPLIANCE_DEVICES,
     CONF_CLOUD_TOKEN,
     DOMAIN,
-    EVENT_DOORBELL,
+    EVENT_HUB,
     POLL_INTERVAL_LOCAL,
     POLL_INTERVAL_REMOTE,
     SIGNAL_NEW_DEVICES,
@@ -78,6 +80,12 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.hub_meta: dict[str, Any] = {}
         # Device registry id of the hub device (set at setup; parent of all child devices).
         self.hub_device_id: str | None = None
+        self.appliances = ApplianceTracker(
+            hass, client.hub_id, list(entry.options.get(CONF_APPLIANCE_DEVICES) or [])
+        )
+        # Last scene/rule on-states announced on the bus (None until the first full poll).
+        self._scene_seen: dict[str, bool] | None = None
+        self._rule_seen: dict[str, bool] | None = None
 
     # -- polling -----------------------------------------------------------
     async def _async_update_data(self) -> dict[str, Any]:
@@ -129,6 +137,8 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 else:
                     store[obj_id] = obj
         self._detect_events(previous_states)
+        self._detect_hub_activity()
+        self.appliances.update(self.devices, self.room_name)
         self._announce_new_devices()
 
     def _detect_events(self, previous: dict[str, dict[str, Any]]) -> None:
@@ -149,7 +159,7 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 continue  # first sight: don't fire for stale alerts
             if state.get("alert") and marker > last:
                 self.hass.bus.async_fire(
-                    EVENT_DOORBELL,
+                    EVENT_HUB,
                     {
                         "hub_id": self.client.hub_id,
                         "device_id": dev_id,
@@ -161,6 +171,39 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 async_dispatcher_send(
                     self.hass, f"{DOMAIN}_alert_{self.client.hub_id}_{dev_id}", marker
                 )
+
+    def _detect_hub_activity(self) -> None:
+        """Announce scenes switching on/off and rules being enabled/disabled in the hub.
+
+        Compared with what was last announced (not with the previous poll), so a change
+        made from Home Assistant itself is announced too once the hub confirms it.
+        """
+        scenes = {sid: bool(sc.get("isOn")) for sid, sc in self.scenes.items()}
+        rules = {rid: bool(r.get("is_on")) for rid, r in self.rules.items()}
+        if self._scene_seen is not None:
+            for sid, on in scenes.items():
+                if sid in self._scene_seen and self._scene_seen[sid] != on:
+                    sc = self.scenes[sid]
+                    self._fire_hub_event(
+                        "scene_activated" if on else "scene_deactivated", sid, sc.get("name"), scene_id=sid
+                    )
+        if self._rule_seen is not None:
+            for rid, on in rules.items():
+                if rid in self._rule_seen and self._rule_seen[rid] != on:
+                    cfg = self.rules[rid].get("config") or {}
+                    self._fire_hub_event(
+                        "rule_enabled" if on else "rule_disabled", rid, cfg.get("name"),
+                        rule_id=rid, rule_type=cfg.get("configType"),
+                    )
+        self._scene_seen = scenes
+        self._rule_seen = rules
+
+    def _fire_hub_event(self, kind: str, object_id: str, name: str | None, **extra: Any) -> None:
+        self.hass.bus.async_fire(
+            EVENT_HUB,
+            {"hub_id": self.client.hub_id, "type": kind, "object_id": object_id,
+             "name": name or object_id, **extra},
+        )
 
     def _announce_new_devices(self) -> None:
         new = set(self.devices) - self._known_devices

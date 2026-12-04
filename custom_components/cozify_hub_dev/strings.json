@@ -55,7 +55,11 @@
         "data": {
           "host": "Hub IP address / hostname (optional)",
           "prefer_local": "Prefer local connection",
-          "read_only": "Read-only (never write to the hub; controllable entities are replaced by sensors)"
+          "read_only": "Read-only (never write to the hub; controllable entities are replaced by sensors)",
+          "appliance_devices": "Appliance signals for Cozify HAN"
+        },
+        "data_description": {
+          "appliance_devices": "Hub devices that each drive one appliance (a measuring plug, a relay, a thermostat). Each gets an 'Appliance running' sensor, and every start and stop is announced as the event cozify_hub_dev_appliance, which Cozify HAN can use to name what it sees in the meter data. Nothing is written to the hub."
         }
       }
     }
@@ -230,6 +234,14 @@
           "description": "List of command objects."
         }
       }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Hub scene \"{subtype}\" switched on",
+      "scene_deactivated": "Hub scene \"{subtype}\" switched off",
+      "rule_enabled": "Hub rule \"{subtype}\" enabled",
+      "rule_disabled": "Hub rule \"{subtype}\" disabled"
     }
   }
 }

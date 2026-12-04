@@ -9,6 +9,7 @@ Cozify cloud  <-- login (email OTP), hub keys, LAN lookup, relay
 CozifyCoordinator  poll deltas (/hub/poll?ts=) -> mirrors devices/rooms/groups/scenes/rules
       |
  platforms (light, switch, sensor, binary_sensor, climate, event, scene) + services + advisor
+      |      + device triggers (hub scenes/rules) + appliance signals (bus event for Cozify HAN)
       ^
  api_spec.json  <-- tools/sync_api_docs.py <-- published Hub API docs
 ```
