@@ -59,15 +59,21 @@ async def async_get_triggers(hass: HomeAssistant, device_id: str) -> list[dict[s
     coordinator = found[1]
     base = {CONF_PLATFORM: "device", CONF_DOMAIN: DOMAIN, CONF_DEVICE_ID: device_id}
     triggers: list[dict[str, Any]] = []
-    for scene_id, scene in sorted(coordinator.scenes.items(), key=lambda kv: str(kv[1].get("name"))):
-        name = scene.get("name") or scene_id
-        triggers += [{**base, CONF_TYPE: t, CONF_SUBTYPE: name, CONF_OBJECT_ID: scene_id} for t in SCENE_TRIGGERS]
-    for rule_id, rule in sorted(
-        coordinator.rules.items(), key=lambda kv: str((kv[1].get("config") or {}).get("name"))
-    ):
-        name = (rule.get("config") or {}).get("name") or rule_id
-        triggers += [{**base, CONF_TYPE: t, CONF_SUBTYPE: name, CONF_OBJECT_ID: rule_id} for t in RULE_TRIGGERS]
+    scenes = {sid: sc.get("name") or sid for sid, sc in coordinator.scenes.items()}
+    rules = {rid: (r.get("config") or {}).get("name") or rid for rid, r in coordinator.rules.items()}
+    for kinds, names in ((SCENE_TRIGGERS, scenes), (RULE_TRIGGERS, rules)):
+        for obj_id, label in _labels(names):
+            triggers += [{**base, CONF_TYPE: t, CONF_SUBTYPE: label, CONF_OBJECT_ID: obj_id} for t in kinds]
     return triggers
+
+
+def _labels(names: dict[str, str]) -> list[tuple[str, str]]:
+    """(id, label) sorted by name; same-named objects get a short id suffix to tell them apart."""
+    counts: dict[str, int] = {}
+    for name in names.values():
+        counts[name] = counts.get(name, 0) + 1
+    out = [(oid, f"{name} ({oid[:4]})" if counts[name] > 1 else name) for oid, name in names.items()]
+    return sorted(out, key=lambda kv: kv[1].lower())
 
 
 async def async_attach_trigger(

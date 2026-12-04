@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.1 - dev channel
+* **Fewer sign-in prompts.** When the hub rejects the HubKey, the integration first fetches the current HubKey from
+  the cloud and retries, and the HubKey is also fetched again every time the cloud token is renewed (the old session is
+  logged out then). A single rejected poll no longer makes the entities unavailable and asks you to sign in: that
+  only happens after three rejected polls in a row. Found live: one "Authentication failed" made a hub unavailable
+  for seven minutes.
+* **Diagnostics show credential expiry:** when the cloud token and the HubKey expire (never the values themselves).
+* **Known appliances (renamed from "Appliance signals").** The option is now called *Known appliances (ground truth
+  for Cozify HAN)* to make clear that nothing is learned here: you tell which device drives which appliance. The list
+  no longer offers whole-house/multi-phase meters (such as Cozify HAN), lights or unnamed devices, and says how each
+  device reports ("measures power", "on/off", "heating demand").
+* **Hub rule and scene triggers with the same name** are now told apart by a short id suffix, e.g.
+  *Hub rule "Notify according to temperature (75f5)" enabled*.
+* Tests: 82 (new `test_auth.py`).
+
 ## 0.3.0 - dev channel
 * **Appliance signals for Cozify HAN.** New option *Appliance signals for Cozify HAN*: pick hub devices that each
   drive one appliance. Each gets an **Appliance running** binary sensor (device class `running`), and every start

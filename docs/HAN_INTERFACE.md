@@ -11,8 +11,10 @@ entities, so either one can be installed, updated or removed on its own.
 
 ## What the hub side provides
 
-Turn it on per device: *Settings -> Devices & services -> Cozify Hub (dev) -> Configure ->
-Appliance signals for Cozify HAN*. Pick only devices that each drive **one** appliance.
+These are not learned appliances. The user tells which hub device drives which appliance:
+*Settings -> Devices & services -> Cozify Hub (dev) -> Configure -> Known appliances (ground
+truth for Cozify HAN)*. Pick only devices that each drive **one** appliance. Whole-house and
+multi-phase meters (such as Cozify HAN itself), lights and unnamed devices are not offered.
 
 | Hub device | Signal source | Running when |
 | --- | --- | --- |

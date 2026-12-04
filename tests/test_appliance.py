@@ -64,9 +64,20 @@ def test_signal_sources():
 async def test_eligible_devices(hass, setup):
     coordinator = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
     choices = eligible_devices(coordinator.devices)
-    assert SOCKET in choices and THERMO in choices and LIGHT in choices
+    assert SOCKET in choices and THERMO in choices
+    assert LIGHT not in choices  # lights are below what the meter-side learning sees
     assert CO2 not in choices and DOORBELL not in choices
-    assert choices[SOCKET] == "Coffee machine plug (power)"
+    assert choices[SOCKET] == "Coffee machine plug (measures power)"
+    assert choices[THERMO] == "Hall thermostat (heating demand)"
+
+
+def test_meters_and_unnamed_devices_are_not_offered():
+    devs = {
+        "han": {"name": "Cozify HAN", "capabilities": {"values": ["ACTIVE_POWER", "PHASE_I", "PHASE_P"]}, "state": {}},
+        "anon": {"name": "?", "capabilities": {"values": ["ACTIVE_POWER", "ON_OFF"]}, "state": {}},
+        "relay": {"name": "Sauna relay", "capabilities": {"values": ["ON_OFF"]}, "state": {}},
+    }
+    assert eligible_devices(devs) == {"relay": "Sauna relay (on/off)"}
 
 
 async def test_no_sensors_unless_selected(hass: HomeAssistant, setup):

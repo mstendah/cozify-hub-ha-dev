@@ -47,15 +47,25 @@ def signal_source(caps: set[str], state: dict[str, Any]) -> str | None:
     return None
 
 
+# Not offered as appliances: whole-house/multi-phase meters (such as Cozify HAN) measure
+# everything at once, and lights are below what the meter-side learning can see.
+METER_CAPS = {"PHASE_P", "PHASE_I", "PHASE_U"}
+LIGHT_CAPS = {"CONTROL_LIGHT", "BRIGHTNESS", "COLOR_HS", "COLOR_TEMP"}
+SOURCE_LABELS = {SOURCE_POWER: "measures power", SOURCE_SWITCH: "on/off", SOURCE_HEATING: "heating demand"}
+
+
 def eligible_devices(devices: dict[str, dict[str, Any]]) -> dict[str, str]:
-    """Device id -> label for every hub device that can give an appliance signal."""
+    """Device id -> label for every hub device that can stand for one appliance."""
     out: dict[str, str] = {}
     for dev_id, dev in devices.items():
         caps = set((dev.get("capabilities") or {}).get("values", []))
+        name = (dev.get("name") or "").strip()
+        if not name or name == "?" or caps & METER_CAPS or caps & LIGHT_CAPS or dev.get("type") == "LIGHT":
+            continue
         source = signal_source(caps, dev.get("state") or {})
         if source is None:
             continue
-        out[dev_id] = f"{dev.get('name') or dev_id} ({source.replace('_', ' ')})"
+        out[dev_id] = f"{name} ({SOURCE_LABELS[source]})"
     return dict(sorted(out.items(), key=lambda kv: kv[1].lower()))
 
 

@@ -15,7 +15,7 @@ What makes it different from a plain device bridge:
 * **Hub rule proposals.** Ask the hub which rules it recommends for a device and create them from HA.
 * **Hub scenes and rules as automation triggers.** "When the Cozify app switches on the scene Away" can be picked
   in the automation editor under the hub device (also in read-only mode).
-* **Appliance signals for Cozify HAN.** Selected plugs, relays and thermostats announce when their appliance starts
+* **Known appliances for Cozify HAN.** Plugs, relays and thermostats you pick announce when their appliance starts
   and stops, as ground truth for the appliance learning in Cozify HAN ([docs/HAN_INTERFACE.md](docs/HAN_INTERFACE.md)).
 * **Evolves with the API documentation.** Entities are generated from a spec that is *generated from the
   official API docs* (`tools/sync_api_docs.py`), a weekly workflow opens a PR when the docs change, and
@@ -129,9 +129,10 @@ triggers:
 The event data has `hub_id`, `type`, `object_id` (scene or rule id), `name` and `scene_id` or `rule_id`/`rule_type`.
 Changes made from Home Assistant are announced too, once the hub confirms them.
 
-### Appliance signals for Cozify HAN
+### Known appliances for Cozify HAN
 
-*Configure* -> **Appliance signals for Cozify HAN**: pick hub devices that each drive one appliance (a measuring
+This is not learning: you tell which device drives which appliance. *Configure* -> **Known appliances (ground truth
+for Cozify HAN)**: pick hub devices that each drive one appliance (a measuring
 plug in front of the dishwasher, the sauna heater relay, a thermostat). Each gets an **Appliance running** binary
 sensor and every start/stop is announced as `cozify_hub_dev_appliance` (with power, duration and energy where the
 device measures them). Cozify HAN can use these as ground truth when it learns appliances from the meter data.
@@ -186,7 +187,9 @@ Safety-related sensors (smoke, moisture, ...) and cloud-only connections raise t
 * Local: `GET http://<hub>:8893/cc/<api>/hub/poll` every 2 s with the HubKey.
 * Cloud: relay with your cloud token + HubKey every 5 s, as the API docs recommend.
 * The API version prefix is derived from the hub software version; `410 Gone` triggers a re-bootstrap.
-* The cloud token is refreshed automatically before it expires; if it cannot be, Home Assistant asks you to sign in again.
+* The cloud token is refreshed automatically before it expires, and the HubKey is fetched again after every refresh.
+  If the hub rejects the HubKey, a fresh one is fetched from the cloud and the poll retried; Home Assistant only asks
+  you to sign in again after three rejected polls in a row. Diagnostics show when the token and HubKey expire.
 * Poll deltas are merged into a local mirror (devices, rooms, groups, scenes, rules).
 
 ## Keeping up with the API documentation

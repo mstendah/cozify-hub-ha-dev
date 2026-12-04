@@ -27,6 +27,7 @@ from .appliance import ApplianceTracker
 from .const import (
     CONF_APPLIANCE_DEVICES,
     CONF_CLOUD_TOKEN,
+    CONF_HUB_KEY,
     DOMAIN,
     EVENT_HUB,
     POLL_INTERVAL_LOCAL,
@@ -36,6 +37,12 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# A rejected HubKey is first replaced with a fresh one from the cloud (at most this often)
+# before Home Assistant asks the user to sign in again.
+HUB_KEY_RETRY_S = 300
+# Consecutive rejected polls before Home Assistant asks the user to sign in again.
+AUTH_FAILURES_BEFORE_REAUTH = 3
 
 # Delta type -> attribute on the coordinator
 DELTA_COLLECTIONS = {
@@ -83,6 +90,8 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.appliances = ApplianceTracker(
             hass, client.hub_id, list(entry.options.get(CONF_APPLIANCE_DEVICES) or [])
         )
+        self._hub_key_fetched: float | None = None
+        self._auth_failures = 0
         # Last scene/rule on-states announced on the bus (None until the first full poll).
         self._scene_seen: dict[str, bool] | None = None
         self._rule_seen: dict[str, bool] | None = None
@@ -91,11 +100,20 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         await self._maybe_refresh_token()
         try:
-            if self.client.version is None or time.monotonic() - self._meta_checked > META_REFRESH_S:
-                self.hub_meta = await self.client.bootstrap()
-                self._meta_checked = time.monotonic()
-            delta = await self.client.poll(self._ts)
+            try:
+                delta = await self._poll_once()
+            except AuthError as err:
+                # A single rejection is often a HubKey the cloud has replaced (or a hiccup):
+                # fetch the current key with the cloud token and try once more.
+                if not await self._refresh_hub_key(f"hub rejected the HubKey: {err}"):
+                    raise
+                delta = await self._poll_once()
         except AuthError as err:
+            self._auth_failures += 1
+            if self._auth_failures < AUTH_FAILURES_BEFORE_REAUTH:
+                raise UpdateFailed(
+                    f"Hub rejected the credentials ({self._auth_failures}/{AUTH_FAILURES_BEFORE_REAUTH}): {err}"
+                ) from err
             raise ConfigEntryAuthFailed(str(err)) from err
         except RemoteUnavailable as err:
             raise UpdateFailed(f"Remote access is not enabled for this hub: {err}") from err
@@ -104,6 +122,7 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except CozifyError as err:
             raise UpdateFailed(str(err)) from err
 
+        self._auth_failures = 0
         self._apply_delta(delta)
         self.update_interval = timedelta(
             seconds=POLL_INTERVAL_LOCAL if self.client.is_local else POLL_INTERVAL_REMOTE
@@ -211,7 +230,41 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             async_dispatcher_send(self.hass, SIGNAL_NEW_DEVICES.format(self.client.hub_id), new)
         self._known_devices |= new
 
+    async def _poll_once(self) -> dict[str, Any]:
+        if self.client.version is None or time.monotonic() - self._meta_checked > META_REFRESH_S:
+            self.hub_meta = await self.client.bootstrap()
+            self._meta_checked = time.monotonic()
+        return await self.client.poll(self._ts)
+
     # -- token upkeep ------------------------------------------------------
+    async def _refresh_hub_key(self, reason: str, *, force: bool = False) -> bool:
+        """Fetch the hub's current HubKey with the cloud token. True if a key was obtained."""
+        token = self.client.cloud_token
+        if not token:
+            return False
+        if (
+            not force
+            and self._hub_key_fetched is not None
+            and time.monotonic() - self._hub_key_fetched < HUB_KEY_RETRY_S
+        ):
+            return False
+        self._hub_key_fetched = time.monotonic()
+        try:
+            keys = await CozifyCloud(self.client._session).hub_keys(token)  # noqa: SLF001
+        except CozifyError as err:
+            _LOGGER.debug("Could not fetch HubKeys (%s): %s", reason, err)
+            return False
+        key = keys.get(self.client.hub_id) if isinstance(keys, dict) else None
+        if not key:
+            return False
+        if key != self.client.hub_key:
+            _LOGGER.info("Using a renewed HubKey for %s (%s)", self.client.name or self.client.hub_id, reason)
+            self.client.hub_key = key
+            self.hass.config_entries.async_update_entry(
+                self.config_entry, data={**self.config_entry.data, CONF_HUB_KEY: key}
+            )
+        return True
+
     async def _maybe_refresh_token(self) -> None:
         token = self.client.cloud_token
         if not token:
@@ -234,6 +287,8 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.hass.config_entries.async_update_entry(
             self.config_entry, data={**self.config_entry.data, CONF_CLOUD_TOKEN: new}
         )
+        # The old session was logged out; make sure the HubKey is the current one.
+        await self._refresh_hub_key("cloud token renewed", force=True)
 
     # -- helpers -----------------------------------------------------------
     def room_name(self, device: dict[str, Any]) -> str | None:
