@@ -111,3 +111,17 @@ async def test_renewed_cloud_token_also_renews_hub_key(hass: HomeAssistant, entr
         await _poll(hass, 10)
     keys.assert_awaited_once_with("newtok")
     assert entry.data["cloud_token"] == "newtok" and entry.data[CONF_HUB_KEY] == "k3"
+
+
+
+async def test_hub_key_is_renewed_before_it_expires(hass: HomeAssistant, entry, setup):
+    import time
+
+    setup.cloud_token = _jwt({"exp": time.time() + 28 * 86400})  # session still long valid
+    setup.hub_key = _jwt({"exp": time.time() + 13 * 86400})  # key from an older session
+    fresh = _jwt({"exp": time.time() + 28 * 86400})
+    with patch(HUB_KEYS, AsyncMock(return_value={HUB_ID: fresh})) as keys:
+        await _poll(hass, 10)
+        await _poll(hass, 20)  # renewed once, not on every poll
+    keys.assert_awaited_once()
+    assert setup.hub_key == fresh and entry.data[CONF_HUB_KEY] == fresh

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 - dev channel
+* **HubKeys are renewed before they expire.** Diagnostics on a live installation showed that a HubKey expires like
+  the cloud token (about four weeks) and is tied to the cloud session it was fetched with: a hub whose token had been
+  renewed still carried a HubKey that expired two weeks earlier. The integration now fetches a fresh HubKey from the
+  cloud when the current one is within 14 days of expiring (at most once every five minutes), so the hub never has
+  to reject it first. This is also what made a hub unavailable for seven minutes on 2026-12-04.
+* Tests: 92.
+
 ## 0.4.1 - dev channel
 * **No more duplicate areas.** A hub room is now matched against the existing Home Assistant areas by name *and
   by alias* before a new device is placed. A hub room called "Sauna" goes to an existing area "Bastun" that has the

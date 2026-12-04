@@ -196,7 +196,8 @@ Safety-related sensors (smoke, moisture, ...) and cloud-only connections raise t
   readers do, as `_http._tcp`, which is how they are told apart.)
 * Cloud: relay with your cloud token + HubKey every 5 s, as the API docs recommend.
 * The API version prefix is derived from the hub software version; `410 Gone` triggers a re-bootstrap.
-* The cloud token is refreshed automatically before it expires, and the HubKey is fetched again after every refresh.
+* The cloud token is refreshed automatically before it expires, and the HubKey is fetched again after every refresh
+  and whenever it is within 14 days of expiring (HubKeys expire like the token, after about four weeks).
   If the hub rejects the HubKey, a fresh one is fetched from the cloud and the poll retried; Home Assistant only asks
   you to sign in again after three rejected polls in a row. Diagnostics show when the token and HubKey expire.
 * Poll deltas are merged into a local mirror (devices, rooms, groups, scenes, rules).

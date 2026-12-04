@@ -101,6 +101,7 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     # -- polling -----------------------------------------------------------
     async def _async_update_data(self) -> dict[str, Any]:
         await self._maybe_refresh_token()
+        await self._maybe_renew_hub_key()
         try:
             try:
                 delta = await self._poll_once()
@@ -291,6 +292,17 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         # The old session was logged out; make sure the HubKey is the current one.
         await self._refresh_hub_key("cloud token renewed", force=True)
+
+    async def _maybe_renew_hub_key(self) -> None:
+        """HubKeys expire like the cloud token (about four weeks); renew one before it does.
+
+        A HubKey is issued for the cloud session it was fetched with, so a key fetched
+        before the session was renewed expires earlier than the session itself.
+        """
+        exp = token_expiry(self.client.hub_key or "")
+        if exp is None or exp - time.time() > TOKEN_REFRESH_MARGIN_S:
+            return
+        await self._refresh_hub_key("HubKey expires soon")
 
     # -- helpers -----------------------------------------------------------
     def room_name(self, device: dict[str, Any]) -> str | None:
