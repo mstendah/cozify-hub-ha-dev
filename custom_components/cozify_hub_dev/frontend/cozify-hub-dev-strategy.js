@@ -366,14 +366,17 @@ function deviceSensorTile(d, keys, l) {
   const primary = PRIMARY.find((k) => keys.includes(k)) || keys[0];
   const rest = keys.filter((k) => k !== primary);
   const ids = [primary, ...rest].map((k) => d.entities[k]);
-  const fmt = (id, digits) => `(() => { const s = states['${id}']; const v = s ? parseFloat(s.state) : NaN; ` +
-    `return Number.isNaN(v) ? '–' : v.toFixed(${digits}).replace('.', '${dc(l)}') + (s.attributes.unit_of_measurement ? ' ' + s.attributes.unit_of_measurement : ''); })()`;
+  // value with unit; watts from 1000 up as kW; '' when the value is missing (left out of the line below)
+  const fmt = (id, digits, dash) => `(() => { const s = states['${id}']; let v = s ? parseFloat(s.state) : NaN; ` +
+    `let u = s ? (s.attributes.unit_of_measurement || '') : ''; let d = ${digits}; ` +
+    `if (Number.isNaN(v)) return '${dash ? "–" : ""}'; if (u === 'W' && Math.abs(v) >= 1000) { v = v / 1000; u = 'kW'; d = 2; } ` +
+    `return v.toFixed(d).replace('.', '${dc(l)}') + (u ? ' ' + u : ''); })()`;
   const digits = (k) => (["temperature", "pressure"].includes(k) ? 1 : 0);
   return luxStat({
     entity: d.entities[primary], name: d.name, icon: ICONS[primary], update: ids,
     valueJs: "parseFloat(entity.state)",
-    textJs: fmt(d.entities[primary], digits(primary)),
-    subJs: rest.length ? rest.map((k) => fmt(d.entities[k], digits(k))).join(" + ' · ' + ") : null,
+    textJs: fmt(d.entities[primary], digits(primary), true),
+    subJs: rest.length ? `[${rest.map((k) => fmt(d.entities[k], digits(k), false)).join(", ")}].filter(Boolean).join(' · ')` : null,
     zones: SENSOR_ZONES[primary] || [[1e12, "77,182,172"]],
   });
 }
@@ -444,7 +447,7 @@ function diagnosticsView(h, l) {
   const esc = (s) => String(s).replace(/[|*_`]/g, " ").replace(/'/g, "’");
   // when the hub last heard from a device that stopped answering
   const seen = (d) => (d.entities.reachable
-    ? `{% set t = state_attr('${d.entities.reachable}', 'last_seen') %}{{ ' · ${T(l, "seen")} ' ~ (t | as_datetime | as_local).strftime('%-d.%-m. %H:%M') if t else '' }}`
+    ? `{% set t = state_attr('${d.entities.reachable}', 'last_seen') %}{{ ' · ${T(l, "seen")}\u00a0' ~ (t | as_datetime | as_local).strftime('%-d.%-m.\u00a0%H:%M') if t else '' }}`
     : "");
   const offline = (d) => (d.entities.reachable ? `is_state('${d.entities.reachable}', 'off')` : "false");
   const low = (d) => (d.entities.battery_low ? `is_state('${d.entities.battery_low}', 'on')` : "false");
@@ -457,8 +460,7 @@ function diagnosticsView(h, l) {
     `{% set p %}${problems}{% endset %}{{ p if p | trim else '✅ ${T(l, "no_problems")}' }}` };
 
   const groups = [...byArea(devs, l)].map(([a, list]) => `**${esc(a)}**  \n` + list.map((d) =>
-    `{{ '❌' if ${offline(d)} else '✅' }} ${esc(d.name)}{{ ' 🪫' if ${low(d)} else '' }}` +
-    `{% if ${offline(d)} %}${seen(d)}{% endif %}`).join("  \n"));
+    `{{ '❌' if ${offline(d)} else '✅' }} ${esc(d.name)}{{ ' 🪫' if ${low(d)} else '' }}`).join("  \n"));
   const list = { type: "markdown", content: groups.join("\n\n") };
   return { title: T(l, "diagnostics"), path: "diagnostik", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
     sections: [
