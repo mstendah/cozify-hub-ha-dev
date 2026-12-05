@@ -23,7 +23,7 @@ const NAME = "Cozify Hub (dev)";
 
 const STR = {
   en: {
-    local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
+    now: "now", local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
     home: "Home", sensors: "Sensors", rules: "Rules", tech: "Technology", diagnostics: "Diagnostics",
     other: "Other", scenes: "Scenes", lights_on: "Lights", power_now: "Power", offline: "Offline",
     all_ok: "all reachable", of_devices: "of {0} devices", of_lights: "of {0} lights", sockets: "metering devices",
@@ -45,7 +45,7 @@ const STR = {
     strategy_desc: "Rooms with lights, switches, climate, curtains and sensors. Switch on Advanced for rules, technology and diagnostics.",
   },
   sv: {
-    local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
+    now: "nu", local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
     home: "Hem", sensors: "Sensorer", rules: "Regler", tech: "Teknik", diagnostics: "Diagnostik",
     other: "Övrigt", scenes: "Scener", lights_on: "Lampor", power_now: "Effekt", offline: "Offline",
     all_ok: "alla nåbara", of_devices: "av {0} enheter", of_lights: "av {0} lampor", sockets: "mätande enheter",
@@ -67,7 +67,7 @@ const STR = {
     strategy_desc: "Rum med lampor, brytare, klimat, gardiner och sensorer. Slå på Avancerat för regler, teknik och diagnostik.",
   },
   fi: {
-    local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
+    now: "nyt", local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
     home: "Koti", sensors: "Anturit", rules: "Säännöt", tech: "Tekniikka", diagnostics: "Diagnostiikka",
     other: "Muut", scenes: "Tilanteet", lights_on: "Valot", power_now: "Teho", offline: "Ei yhteyttä",
     all_ok: "kaikki tavoitettavissa", of_devices: "/ {0} laitetta", of_lights: "/ {0} valoa", sockets: "mittaavaa laitetta",
@@ -130,7 +130,7 @@ function luxStat({ entity, name, icon, valueJs, textJs, subJs, zones, update }) 
     custom_fields: { val: `[[[ return ${textJs}; ]]]`, sub: subJs ? `[[[ return ${subJs}; ]]]` : "" },
     styles: {
       card: [
-        { padding: "12px 14px" }, { "border-radius": "20px" }, { height: "112px" },
+        { padding: "12px 14px" }, { "border-radius": "20px" }, { height: "100%" }, { "min-height": "112px" },
         { background: `[[[ ${z} return 'linear-gradient(135deg, rgba(' + c + ',0.30) 0%, rgba(' + c + ',0.05) 100%)'; ]]]` },
         { border: `[[[ ${z} return '1px solid rgba(' + c + ',0.65)'; ]]]` },
         { "box-shadow": `[[[ ${z} return '0 0 18px rgba(' + c + ',0.35)'; ]]]` },
@@ -139,8 +139,9 @@ function luxStat({ entity, name, icon, valueJs, textJs, subJs, zones, update }) 
         { "grid-template-rows": "auto 1fr auto" }, { "column-gap": "6px" }],
       icon: [{ width: "22px" }, { color: `[[[ ${z} return 'rgb(' + c + ')'; ]]]` },
         { filter: `[[[ ${z} return 'drop-shadow(0 0 6px rgba(' + c + ',0.9))'; ]]]` }],
-      name: [{ "justify-self": "start" }, { "font-size": "13px" }, { "font-weight": "600" },
-        { "white-space": "nowrap" }, { overflow: "hidden" }, { "text-overflow": "ellipsis" }],
+      name: [{ "justify-self": "start" }, { "text-align": "left" }, { "font-size": "13px" }, { "font-weight": "600" },
+        { "line-height": "1.25" }, { "white-space": "normal" }, { overflow: "hidden" }, { display: "-webkit-box" },
+        { "-webkit-line-clamp": "2" }, { "-webkit-box-orient": "vertical" }],
       custom_fields: {
         val: [{ "justify-self": "start" }, { "font-size": "24px" }, { "white-space": "nowrap" }, { "font-weight": "300" }, { "line-height": "1.1" },
           { color: `[[[ ${z} return 'rgb(' + c + ')'; ]]]` }],
@@ -453,8 +454,12 @@ function diagnosticsView(h, l) {
       ? `{{ '✅' if is_state('${d.entities.reachable}', 'on') else ('❌' if is_state('${d.entities.reachable}', 'off') else '–') }}` : "–";
     const b = d.entities.battery_low
       ? `{{ '🪫' if is_state('${d.entities.battery_low}', 'on') else '' }}` : "";
+    // last seen: the diagnostic sensor when enabled, otherwise when the device stopped answering
     const s = d.entities.last_seen
-      ? `{% set t = states('${d.entities.last_seen}') %}{{ relative_time(t | as_datetime) if t not in ['unknown', 'unavailable'] else '–' }}` : "–";
+      ? `{% set t = states('${d.entities.last_seen}') %}{{ relative_time(t | as_datetime) if t not in ['unknown', 'unavailable'] else '–' }}`
+      : d.entities.reachable
+        ? `{{ '${T(l, "now")}' if is_state('${d.entities.reachable}', 'on') else relative_time(states.${d.entities.reachable}.last_changed) }}`
+        : "–";
     return `| **${esc(d.name)}**<br><sub>${esc(d.area || T(l, "other"))}</sub> | ${r}${d.entities.battery_low ? " " + b : ""} | ${s} |`;
   };
   const table = { type: "markdown", content:
