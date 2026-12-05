@@ -97,8 +97,7 @@ a decision (add the entity here, or list it as "not taken over") **before** impl
 
 Statistics continuity to verify per mapped sensor (same unit and meaning, otherwise HA raises a
 statistics repair): `heating_demand` (0.1.x multiplies by 100, this code passes the value through:
-one of them is wrong, find out which with a real thermostat), `pressure` (Pa in both, device class
-differs, harmless), `energy_today` (`total_increasing` there, `total` here, harmless).
+one of them is wrong, find out which with a real thermostat), `pressure` (see the live check below: not harmless), `energy_today` (`total_increasing` there, `total` here, harmless).
 
 ### Entity ids and names
 
@@ -106,6 +105,35 @@ differs, harmless), `energy_today` (`total_increasing` there, `total` here, harm
 `sensor.kitchen_kitchen_temperature`. The ids are **kept as they are**; that is the point of the
 migration. Friendly names are recomputed by this code (cleaner), except where the user renamed an
 entity, which the registry preserves. Tidying the ids is a separate, optional, later feature.
+
+## Checked against a live 0.1.2 installation (2026-12-05)
+
+One hub, 36 devices, 103 entities, running next to `cozify_hub_dev` 0.5.5 on the same hub.
+
+* The unique id and device identifier shapes above are confirmed exactly.
+* **70 of 103** entities map onto an entity that exists here, none of them disabled.
+* **22 are bogus and must not be taken over:** 0.1.x creates a "Temperature" sensor for every light,
+  showing the colour temperature in kelvin as °C (for example 2732 °C). Rule: a `temperature` sensor on a
+  device that has `CONTROL_LIGHT` is "not taken over", with that explanation in the report.
+* **11 `rssi` sensors** have no mapping yet. This code has signal strength for 4 of the devices under
+  another key: map those and add the sensor for the rest.
+* **Pressure is not harmless after all:** 0.1.x uses device class `atmospheric_pressure`, which Home Assistant
+  displays in hPa; this code uses `pressure` and shows Pa. Change this code to `atmospheric_pressure`
+  before migrating, or the history graph changes unit.
+* Scene entity ids differ (`scene.home` there, `scene.<hub name>_home` here): kept as the old id, as designed.
+* No entity or device on this installation is renamed or disabled, so the fixture still needs those cases added by hand.
+
+### Situation B2: the dev entry already exists
+
+On this installation both integrations are set up for the same hub, so every target unique id is already
+taken by a dev entity. "Stop on conflict" would make take-over impossible exactly for beta testers. Rule for B2,
+offered from the dev entry's options ("Take over from Cozify HUB"), with the plan shown first:
+
+* for each pair, the **old** registry entry wins: the dev entity's registry entry is removed and the old one is
+  moved in, so the long history and the id used in automations survive;
+* the short history recorded under the dev entity id is lost, and anything that references a dev entity id
+  (dashboards, automations) is listed in the plan before the user confirms;
+* this is the one place the migration removes registry entries, so they are written to the undo log first.
 
 ## Procedure
 
