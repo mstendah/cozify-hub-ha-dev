@@ -294,6 +294,8 @@ function shortName(hass, id, h) {
   return n || id;
 }
 
+const html = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 // --- views -------------------------------------------------------------------
 const heading = (text, icon, badges) => ({ type: "heading", heading: text, icon, ...(badges && badges.length ? { badges } : {}) });
 const grid = (cards, columns = 2) => ({ type: "grid", columns, square: false, cards });
@@ -341,7 +343,7 @@ function chipCard({ update, htmlJs, tap }) {
 }
 
 function statusCards(h, l, diagnosticsPath) {
-  const esc = (x) => String(x).replace(/[<>&"']/g, "");
+  const esc = html;
   const consumers = h.devices.filter((d) => d.entities.active_power && hasControl(d))
     .map((d) => ({ n: esc(d.name), p: d.entities.active_power }));
   const heaters = h.devices.filter((d) => d.entities.climate).map((d) => ({ n: esc(d.name), c: d.entities.climate }));
@@ -500,7 +502,8 @@ function luxPanel({ entity, update, htmlJs, rgbJs }) {
         { border: `[[[ return '1px solid rgba(' + (${rgbJs}) + ',0.55)'; ]]]` },
         { "box-shadow": `[[[ return '0 0 18px rgba(' + (${rgbJs}) + ',0.25)'; ]]]` }],
       grid: [{ "grid-template-areas": "\"body\"" }],
-      custom_fields: { body: [{ "justify-self": "stretch" }, { "text-align": "left" }, { "font-size": "14px" }, { "line-height": "1.45" }] },
+      custom_fields: { body: [{ "justify-self": "stretch" }, { "text-align": "left" }, { "font-size": "14px" }, { "line-height": "1.45" },
+        { "white-space": "normal" }, { "overflow-wrap": "anywhere" }, { "min-width": "0" }] },
     },
   };
 }
@@ -610,7 +613,7 @@ function luxTechView(h, l) {
 
 function luxDiagnosticsView(h, l) {
   const devs = h.devices.filter((d) => d.entities.reachable || d.entities.battery_low)
-    .map((d) => ({ n: String(d.name).replace(/[<>&"]/g, ""), a: d.area || T(l, "other"), r: d.entities.reachable || null, b: d.entities.battery_low || null }));
+    .map((d) => ({ n: html(d.name), a: html(d.area || T(l, "other")), r: d.entities.reachable || null, b: d.entities.battery_low || null }));
   const update = devs.flatMap((d) => [d.r, d.b]).filter(Boolean);
   const L = { seen: T(l, "seen"), battery: `${T(l, "battery")} ${T(l, "battery_low")}`, none: T(l, "no_problems") };
   const common = `${PANEL_JS}
