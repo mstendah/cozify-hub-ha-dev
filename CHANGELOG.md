@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3 - dev channel
+* Dashboard: powers from 1000 W are shown in kW on the *Sensors* tiles (as at the top of *Home*), missing values are
+  left out of a tile's second line instead of showing a dash, and "last seen" is shown once (under *Needs
+  attention*) with the date and time kept on one line.
+
 ## 0.5.2 - dev channel
 * **Diagnostics fits every screen.** The device table was wider than an iPhone and was cut off on the right. It is now a
   compact list per room (✅ / ❌, 🪫 for a low battery, and when an unreachable device was last heard from) that wraps
