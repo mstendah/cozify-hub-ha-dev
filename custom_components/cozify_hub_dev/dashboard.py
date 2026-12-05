@@ -97,10 +97,11 @@ def hubs(hass: HomeAssistant) -> list[dict[str, Any]]:
                 "device_id": device.id,
                 "name": device.name_by_user or device.name or dev_id,
                 "area": area.name if area else None,
+                "area_icon": area.icon if area else None,
                 "entities": {},
             })
             if ent.area_id and area and item["area"] is None:
-                item["area"] = area.name
+                item["area"], item["area_icon"] = area.name, area.icon
             item["entities"][key] = ent.entity_id
 
         coordinator = getattr(entry, "runtime_data", None) if entry.state is ConfigEntryState.LOADED else None

@@ -23,8 +23,9 @@ const NAME = "Cozify Hub (dev)";
 
 const STR = {
   en: {
+    local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
     home: "Home", sensors: "Sensors", rules: "Rules", tech: "Technology", diagnostics: "Diagnostics",
-    other: "Other", scenes: "Scenes", lights_on: "Lights on", power_now: "Power", offline: "Offline",
+    other: "Other", scenes: "Scenes", lights_on: "Lights", power_now: "Power", offline: "Offline",
     all_ok: "all reachable", of_devices: "of {0} devices", of_lights: "of {0} lights", sockets: "metering devices",
     on: "On", off: "Off", open: "Open", closed: "Closed", opening: "Opening", closing: "Closing",
     heating: "Heating", cooling: "Cooling", idle: "Idle", unavailable: "Unavailable",
@@ -44,8 +45,9 @@ const STR = {
     strategy_desc: "Rooms with lights, switches, climate, curtains and sensors. Switch on Advanced for rules, technology and diagnostics.",
   },
   sv: {
+    local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
     home: "Hem", sensors: "Sensorer", rules: "Regler", tech: "Teknik", diagnostics: "Diagnostik",
-    other: "Övrigt", scenes: "Scener", lights_on: "Tända lampor", power_now: "Effekt", offline: "Offline",
+    other: "Övrigt", scenes: "Scener", lights_on: "Lampor", power_now: "Effekt", offline: "Offline",
     all_ok: "alla nåbara", of_devices: "av {0} enheter", of_lights: "av {0} lampor", sockets: "mätande enheter",
     on: "På", off: "Av", open: "Öppen", closed: "Stängd", opening: "Öppnas", closing: "Stängs",
     heating: "Värmer", cooling: "Kyler", idle: "Vilar", unavailable: "Ej tillgänglig",
@@ -65,8 +67,9 @@ const STR = {
     strategy_desc: "Rum med lampor, brytare, klimat, gardiner och sensorer. Slå på Avancerat för regler, teknik och diagnostik.",
   },
   fi: {
+    local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
     home: "Koti", sensors: "Anturit", rules: "Säännöt", tech: "Tekniikka", diagnostics: "Diagnostiikka",
-    other: "Muut", scenes: "Tilanteet", lights_on: "Valot päällä", power_now: "Teho", offline: "Ei yhteyttä",
+    other: "Muut", scenes: "Tilanteet", lights_on: "Valot", power_now: "Teho", offline: "Ei yhteyttä",
     all_ok: "kaikki tavoitettavissa", of_devices: "/ {0} laitetta", of_lights: "/ {0} valoa", sockets: "mittaavaa laitetta",
     on: "Päällä", off: "Pois", open: "Auki", closed: "Kiinni", opening: "Avautuu", closing: "Sulkeutuu",
     heating: "Lämmittää", cooling: "Jäähdyttää", idle: "Lepää", unavailable: "Ei saatavilla",
@@ -105,7 +108,7 @@ const CONTROL_KEYS = ["light", "switch", "climate", "cover", "fan", "valve"];
 const STATUS_KEYS = ["power", "target_temperature", "cover_position", "valve_opening", "ventilation_mode", "fan_speed", "aircon_mode"];
 const BADGE_KEYS = ["temperature", "humidity", "co2"];
 const MEASURE_KEYS = ["temperature", "humidity", "co2", "pressure", "lux", "active_power", "active_current", "energy_today",
-  "heating_demand", "analog_value", "battery_voltage"];
+  "heating_demand", "analog_value"];
 const BINARY_KEYS = ["motion", "contact", "moisture", "smoke", "siren", "twilight"];
 const ICONS = { temperature: "mdi:thermometer", humidity: "mdi:water-percent", co2: "mdi:molecule-co2",
   pressure: "mdi:gauge", lux: "mdi:brightness-5", active_power: "mdi:flash", energy_today: "mdi:lightning-bolt" };
@@ -116,7 +119,7 @@ const OFF_BG = "var(--ha-card-background, var(--card-background-color))";
 // zones: [[upper limit, "r,g,b"], ...]; the last one is used above every limit
 const zoneJs = (zones, valueJs) =>
   `const z=${JSON.stringify(zones)}; const v=(${valueJs}); let c=z[z.length-1][1]; ` +
-  `for (const [lim, rgb] of z) { if (v < lim) { c = rgb; break; } } `;
+  `if (v === null || Number.isNaN(v)) { c = '144,164,174'; } else { for (const [lim, rgb] of z) { if (v < lim) { c = rgb; break; } } } `;
 
 function luxStat({ entity, name, icon, valueJs, textJs, subJs, zones, update }) {
   const z = zoneJs(zones, valueJs);
@@ -187,8 +190,9 @@ function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, tap }) {
       icon: [{ width: "26px" },
         { color: `[[[ return ${on} ? 'rgb(' + (${rgbJs}) + ')' : 'var(--secondary-text-color)'; ]]]` },
         { filter: `[[[ return ${on} ? 'drop-shadow(0 0 6px rgba(' + (${rgbJs}) + ',0.9))' : 'none'; ]]]` }],
-      name: [{ "justify-self": "start" }, { "font-size": "14px" }, { "font-weight": "600" }, { "white-space": "nowrap" },
-        { overflow: "hidden" }, { "text-overflow": "ellipsis" }, { "max-width": "100%" }],
+      name: [{ "justify-self": "start" }, { "text-align": "left" }, { "font-size": "13px" }, { "font-weight": "600" },
+        { "line-height": "1.25" }, { "white-space": "normal" }, { overflow: "hidden" }, { display: "-webkit-box" },
+        { "-webkit-line-clamp": "2" }, { "-webkit-box-orient": "vertical" }, { "max-width": "100%" }],
       custom_fields: {
         st: [{ "justify-self": "start" }, { "font-size": "22px" }, { "font-weight": "300" }, { "line-height": "1.2" },
           { "margin-top": "4px" }, { "white-space": "nowrap" }],
@@ -268,6 +272,14 @@ function sensorTile(key, entity, name, l) {
     zones });
 }
 
+// Hub scenes and rules are named "<hub title> <name>" / "<hub title> Rule: <name>".
+function shortName(hass, id, h) {
+  let n = ((hass.states[id] || {}).attributes || {}).friendly_name || id;
+  if (h && h.title && n.startsWith(h.title)) n = n.slice(h.title.length);
+  n = n.replace(/^[\s,:-]+/, "").replace(/^(Rule|Regel|Sääntö):\s*/i, "");
+  return n || id;
+}
+
 // --- views -------------------------------------------------------------------
 const heading = (text, icon, badges) => ({ type: "heading", heading: text, icon, ...(badges && badges.length ? { badges } : {}) });
 const grid = (cards, columns = 2) => ({ type: "grid", columns, square: false, cards });
@@ -283,6 +295,7 @@ function byArea(devices, l) {
   }
   return out;
 }
+const areaIcon = (devices) => (devices.find((d) => d.area_icon) || {}).area_icon || AREA_ICON;
 
 function controlsOf(d, readOnly) {
   const keys = readOnly ? STATUS_KEYS : CONTROL_KEYS;
@@ -323,7 +336,7 @@ function homeView(h, l, lux, hass) {
   }
   if (h.scenes.length) {
     top.push(heading(T(l, "scenes"), "mdi:palette"));
-    const name = (id) => ((hass.states[id] || {}).attributes || {}).friendly_name || id;
+    const name = (id) => shortName(hass, id, h);
     const run = (id) => ({ action: "perform-action", perform_action: "scene.turn_on", target: { entity_id: id } });
     top.push(full(grid(h.scenes.map((id) => lux
       ? luxButton({ name: name(id), icon: "mdi:palette", rgb: "171,71,188", tap_action: run(id), entity: id })
@@ -338,57 +351,89 @@ function homeView(h, l, lux, hass) {
       const id = devices.map((d) => d.entities[k]).find(Boolean);
       return id ? [{ type: "entity", entity: id, show_state: true, show_icon: true }] : [];
     });
-    sections.push({ type: "grid", cards: [heading(area, AREA_ICON, badges),
+    sections.push({ type: "grid", cards: [heading(area, areaIcon(devices), badges),
       grid(controls.map(([k, id, name]) => (lux ? controlTile(k, id, name, l, h.read_only) : plainControl(k, id, name))))] });
   }
   return { title: T(l, "home"), path: "hem", icon: "mdi:home", type: "sections", max_columns: 3, sections };
 }
 
+const PRIMARY = ["temperature", "active_power", "co2", "humidity", "lux", "pressure", "analog_value", "heating_demand",
+  "active_current", "energy_today"];
+
+// One tile per device: the main measurement large, the others on the line below.
+function deviceSensorTile(d, keys, l) {
+  const primary = PRIMARY.find((k) => keys.includes(k)) || keys[0];
+  const rest = keys.filter((k) => k !== primary);
+  const ids = [primary, ...rest].map((k) => d.entities[k]);
+  const fmt = (id, digits) => `(() => { const s = states['${id}']; const v = s ? parseFloat(s.state) : NaN; ` +
+    `return Number.isNaN(v) ? '–' : v.toFixed(${digits}).replace('.', '${dc(l)}') + (s.attributes.unit_of_measurement ? ' ' + s.attributes.unit_of_measurement : ''); })()`;
+  const digits = (k) => (["temperature", "pressure"].includes(k) ? 1 : 0);
+  return luxStat({
+    entity: d.entities[primary], name: d.name, icon: ICONS[primary], update: ids,
+    valueJs: "parseFloat(entity.state)",
+    textJs: fmt(d.entities[primary], digits(primary)),
+    subJs: rest.length ? rest.map((k) => fmt(d.entities[k], digits(k))).join(" + ' · ' + ") : null,
+    zones: SENSOR_ZONES[primary] || [[1e12, "77,182,172"]],
+  });
+}
+
 function sensorsView(h, l, lux) {
   const sections = [];
   for (const [area, devices] of byArea(h.devices, l)) {
-    const items = devices.flatMap((d) => [...MEASURE_KEYS, ...BINARY_KEYS]
-      .filter((k) => d.entities[k])
-      .map((k) => [k, d.entities[k], d.name]));
-    if (!items.length) continue;
-    sections.push({ type: "grid", cards: [heading(area, AREA_ICON),
-      grid(items.map(([k, id, name]) => (lux ? sensorTile(k, id, name, l) : { type: "tile", entity: id, name })), 2)] });
+    const cards = devices.flatMap((d) => {
+      const measures = MEASURE_KEYS.filter((k) => d.entities[k]);
+      const binaries = BINARY_KEYS.filter((k) => d.entities[k]);
+      if (!lux) return [...measures, ...binaries].map((k) => ({ type: "tile", entity: d.entities[k], name: d.name }));
+      return [...(measures.length ? [deviceSensorTile(d, measures, l)] : []),
+        ...binaries.map((k) => sensorTile(k, d.entities[k], d.name, l))];
+    });
+    if (!cards.length) continue;
+    sections.push({ type: "grid", cards: [heading(area, areaIcon(devices)), grid(cards, 2)] });
   }
   if (!sections.length) sections.push({ type: "grid", cards: [{ type: "markdown", content: T(l, "no_sensors") }] });
   return { title: T(l, "sensors"), path: "sensorer", icon: "mdi:thermometer", type: "sections", max_columns: 3, sections };
 }
 
-function rulesView(h, l) {
+function rulesView(h, l, lux, hass) {
   const cards = [heading(T(l, "rules"), "mdi:robot"), { type: "markdown", content: T(l, "rules_help") }];
-  cards.push(h.rules.length
-    ? { type: "entities", show_header_toggle: false, state_color: true, entities: h.rules }
-    : { type: "markdown", content: T(l, "no_rules") });
+  if (!h.rules.length) {
+    cards.push({ type: "markdown", content: T(l, "no_rules") });
+  } else if (lux) {
+    const w = `(${words(l)})`;
+    const tiles = h.rules.map((id) => luxTile({ entity: id, name: shortName(hass, id, h),
+      tap: id.startsWith("switch.") ? { action: "toggle" } : { action: "more-info" },
+      rgbJs: "'171,71,188'", onJs: "entity.state === 'on'",
+      stJs: `entity.state === 'unavailable' ? ${w}.unavailable : (entity.state === 'on' ? ${w}.on : ${w}.off)` }));
+    cards.push(grid(tiles, 2));
+  } else {
+    cards.push({ type: "entities", show_header_toggle: false, state_color: true,
+      entities: h.rules.map((id) => ({ entity: id, name: shortName(hass, id, h) })) });
+  }
   return { title: T(l, "rules"), path: "regler", icon: "mdi:robot", type: "sections", max_columns: 2,
     sections: [{ type: "grid", cards }] };
 }
 
 function techView(h, l) {
-  const date = (ts) => (ts ? `{{ (${ts} | timestamp_custom('%-d.%-m.%Y')) }} · ${T(l, "days_left", `{{ ((${ts} - as_timestamp(now())) / 86400) | round(0) | int }}`)}` : "–");
-  const st = (k) => (h.hub[k] ? `{{ states('${h.hub[k]}') }}` : "–");
-  const yn = (b) => T(l, b ? "yes" : "no");
-  const rows = [
-    [T(l, "hub"), h.title], [T(l, "host"), h.host || "–"], [T(l, "connection"), st("connection")],
-    [T(l, "access_mode"), st("access_mode")], [T(l, "version"), h.version || st("version")],
-    [T(l, "spec_revision"), st("spec_revision")],
-    [T(l, "hubkey"), `${date(h.hub_key_expires)} (${T(l, "renewed")})`],
-    [T(l, "token"), `${date(h.cloud_token_expires)} (${T(l, "renewed")})`],
-    [T(l, "appliances"), String(h.appliances)], [T(l, "invert"), yn(h.invert_covers)],
-    [T(l, "devices"), String(h.devices.length)],
-  ];
-  const left = [heading(T(l, "hub"), "mdi:router-wireless"),
-    { type: "markdown", content: "| | |\n|---|---|\n" + rows.map(([a, b]) => `| ${a} | ${b} |`).join("\n") }];
+  const date = (ts) => `{{ (${ts} | timestamp_custom('%-d.%-m.%Y')) }} · ${T(l, "days_left", `{{ ((${ts} - as_timestamp(now())) / 86400) | round(0) | int }}`)}`;
+  const tr = (id, map) => `{% set m = ${JSON.stringify(map)} %}{% set v = states('${id}') %}{{ m[v] if v in m else v }}`;
+  const rows = [[T(l, "host"), h.host || "–"]];
+  if (h.hub.connection) rows.push([T(l, "connection"), tr(h.hub.connection, { local: T(l, "local"), cloud: T(l, "cloud") })]);
+  if (h.hub.access_mode) rows.push([T(l, "access_mode"), tr(h.hub.access_mode, { full: T(l, "full"), read_only: T(l, "ro_mode") })]);
+  const version = h.version || (h.hub.version ? `{{ states('${h.hub.version}') }}` : null);
+  if (version) rows.push([T(l, "version"), version]);
+  if (h.hub.spec_revision) rows.push([T(l, "spec_revision"), `{{ states('${h.hub.spec_revision}') }}`]);
+  if (h.hub_key_expires) rows.push([T(l, "hubkey"), `${date(h.hub_key_expires)}<br><sub>${T(l, "renewed")}</sub>`]);
+  if (h.cloud_token_expires) rows.push([T(l, "token"), `${date(h.cloud_token_expires)}<br><sub>${T(l, "renewed")}</sub>`]);
+  rows.push([T(l, "devices"), String(h.devices.length)]);
+  if (h.appliances) rows.push([T(l, "appliances"), String(h.appliances)]);
+  if (h.invert_covers || h.devices.some((d) => d.entities.cover)) rows.push([T(l, "invert"), T(l, h.invert_covers ? "yes" : "no")]);
+  const left = [heading(h.title, "mdi:router-wireless"),
+    { type: "markdown", content: `| ${T(l, "hub")} | |\n|---|---|\n` + rows.map(([a, b]) => `| ${a} | ${b} |`).join("\n") }];
   if (h.hub.read_only) left.push({ type: "entities", show_header_toggle: false, state_color: true,
     entities: [{ entity: h.hub.read_only, name: T(l, "read_only") }] });
-  const right = [];
-  if (h.hub.connection) right.push(heading(T(l, "connection"), "mdi:lan-connect"),
-    { type: "history-graph", title: T(l, "connection_7d"), hours_to_show: 168, entities: [{ entity: h.hub.connection }] });
   const sections = [{ type: "grid", cards: left }];
-  if (right.length) sections.push({ type: "grid", cards: right });
+  if (h.hub.connection) sections.push({ type: "grid", cards: [
+    { type: "history-graph", title: T(l, "connection_7d"), hours_to_show: 168, entities: [{ entity: h.hub.connection, name: T(l, "connection") }] }] });
   return { title: T(l, "tech"), path: "teknik", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
 }
 
@@ -407,13 +452,13 @@ function diagnosticsView(h, l) {
     const r = d.entities.reachable
       ? `{{ '✅' if is_state('${d.entities.reachable}', 'on') else ('❌' if is_state('${d.entities.reachable}', 'off') else '–') }}` : "–";
     const b = d.entities.battery_low
-      ? `{{ '🪫 ${T(l, "battery_low")}' if is_state('${d.entities.battery_low}', 'on') else '${T(l, "battery_ok")}' }}` : "–";
+      ? `{{ '🪫' if is_state('${d.entities.battery_low}', 'on') else '' }}` : "";
     const s = d.entities.last_seen
       ? `{% set t = states('${d.entities.last_seen}') %}{{ relative_time(t | as_datetime) if t not in ['unknown', 'unavailable'] else '–' }}` : "–";
-    return `| ${esc(d.name)} | ${esc(d.area || T(l, "other"))} | ${r} | ${b} | ${s} |`;
+    return `| **${esc(d.name)}**<br><sub>${esc(d.area || T(l, "other"))}</sub> | ${r}${d.entities.battery_low ? " " + b : ""} | ${s} |`;
   };
   const table = { type: "markdown", content:
-    `| ${T(l, "device")} | ${T(l, "area")} | ${T(l, "status")} | ${T(l, "battery")} | ${T(l, "last_seen")} |\n|---|---|:---:|---|---|\n` +
+    `| ${T(l, "device")} | ${T(l, "status")} | ${T(l, "last_seen")} |\n|---|:---:|---|\n` +
     devs.map(row).join("\n") };
   return { title: T(l, "diagnostics"), path: "diagnostik", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
     sections: [
@@ -442,7 +487,7 @@ class CozifyHubDashboardStrategy extends HTMLElement {
     const h = hubs.find((x) => x.entry_id === config.entry_id) || hubs[0];
     const lux = config.luxury !== false && await defined("button-card", 1500);
     const views = [homeView(h, l, lux, hass), sensorsView(h, l, lux)];
-    if (config.advanced) views.push(rulesView(h, l), techView(h, l), diagnosticsView(h, l));
+    if (config.advanced) views.push(rulesView(h, l, lux, hass), techView(h, l), diagnosticsView(h, l));
     return { title: hubs.length > 1 ? h.title : NAME, views };
   }
 
