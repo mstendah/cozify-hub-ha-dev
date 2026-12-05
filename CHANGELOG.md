@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.6 - dev channel
+Beta programme: the diagnostics file is now safe to share and detailed enough to verify the 0.5.0 device families.
+* **New `beta_devices` section in the diagnostics.** Every device with a curtain, blind, valve, ventilation, fan,
+  air conditioner, setpoint, value, speaker or signal capability is listed with manufacturer, model, type, sorted
+  capabilities, its full raw `state` and `mode_capabilities` (air conditioners), so a tester's file can be checked
+  against our assumptions and turned into a test fixture.
+* **No names in the diagnostics.** Device, room, scene, rule and hub names (which can contain personal names) are
+  replaced with stable placeholders (`Device 1`, `Room 2`, ...); device ids become `dev-1`, ... in the same order
+  every time. The hub name and hub id are redacted like the token, key, email and address already were, and the
+  "device types without a dedicated platform" list no longer carries device names.
+* New [docs/BETA_TESTING.md](docs/BETA_TESTING.md) tells testers what to check per device family and how to send
+  the file.
+* Tests: 109.
+
 ## 0.5.5 - dev channel
 * **The dashboard updates reliably behind Cloudflare.** The dashboard script was loaded as
   `cozify-hub-dev-strategy.js?v=<version>`, and a proxy in front of Home Assistant (Cloudflare caches `.js` files for

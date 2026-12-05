@@ -253,3 +253,46 @@ async def test_read_only_mirrors(hass: HomeAssistant, ro_ctl):
     assert val("sensor", SPEAKER, "value_playVolume") == "40"
     assert val("binary_sensor", SPEAKER, "state_playMute") == "off"
     assert val("binary_sensor", VU, "state_fn_fireplace") == "off"
+
+
+# -- diagnostics ----------------------------------------------------------------------
+async def test_diagnostics_beta_section_is_anonymous(hass: HomeAssistant, entry, with_controls, monkeypatch):
+    import json
+
+    from custom_components.cozify_hub_dev.diagnostics import async_get_config_entry_diagnostics
+
+    # Real devices have models distinct from their names; also put a room name into a state value.
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    c = entry.runtime_data
+    for n, dev_id in enumerate(list(c.devices)):
+        c.devices[dev_id] = {**copy.deepcopy(c.devices[dev_id]), "model": f"Model {n}"}
+    c.devices[CURTAIN]["state"]["note"] = "Moved by Office"
+    c.devices[CURTAIN]["room"] = [next(iter(c.rooms))]
+
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    beta = {b["id"]: b for b in diag["beta_devices"]}
+    assert len(beta) == len(EXTRA)
+    curtain = next(b for b in diag["beta_devices"] if b["state"].get("liftPct") == 30)
+    assert curtain["label"].startswith("Device ")
+    assert curtain["capabilities"] == sorted(curtain["capabilities"])
+    assert {"LIFT", "TILT", "SHUTTER"} <= set(curtain["capabilities"])
+    assert curtain["state"]["type"] == "STATE_SHUTTER"
+    assert curtain["state"]["note"] == "Moved by [name]"
+    assert curtain["room"].startswith("Room ")
+    assert curtain["manufacturer"] == "Test"
+    aircon = next(b for b in diag["beta_devices"] if "AIRCON" in b["capabilities"])
+    assert aircon["mode_capabilities"] == EXTRA[AIRCON]["mode_capabilities"]
+    assert "mode_capabilities" not in curtain
+    # Ids are placeholders, and stable between downloads.
+    assert all(k.startswith("dev-") for k in diag["devices"])
+    assert diag == await async_get_config_entry_diagnostics(hass, entry)
+
+    dump = json.dumps(diag)
+    names = [d["name"] for d in c.devices.values()] + [r["name"] for r in c.rooms.values()]
+    names += [s["name"] for s in c.scenes.values()] + [r["config"]["name"] for r in c.rules.values()]
+    names += ["Test Hub"]
+    for name in names:
+        assert name not in dump, name
+    for dev_id in list(c.devices) + list(c.rooms) + list(c.scenes) + list(c.rules) + [HUB_ID]:
+        assert dev_id not in dump, dev_id
