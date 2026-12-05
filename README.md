@@ -127,14 +127,15 @@ strategy:
   advanced: true     # optional
 ```
 
-* **Normal:** *Home* with lights on / power / offline at the top, the hub scenes as buttons and one section per
-  Home Assistant area with the lights, sockets, thermostats, heat pumps, curtains, fans and valves of that room
-  (temperature, humidity and CO₂ as badges in the room heading). *Sensors* shows one tile per device (main value
-  large, the others below) and every motion/door/leak/smoke sensor, per room.
-* **Advanced** adds *Rules* (switch hub rules on and off), *Technology* (connection, firmware, access mode, HubKey
-  and cloud login expiry, read-only switch, 7-day connection history) and *Diagnostics* (devices that are
-  unreachable or have a low battery first, then a compact list of every device per room with status, battery
-  warning and when an unreachable device was last heard from).
+* **Normal:** *Home* starts with the large consumers that are on (flame and name), a red chip when devices stop
+  answering, lights on and power (from the electricity meter when there is one), and the hub scenes as buttons.
+  Below, one section per Home Assistant area with compact tiles for the lights, sockets, thermostats, heat pumps,
+  curtains, fans and valves of that room (temperature, humidity and CO₂ in the heading). Devices that do not answer
+  are left out of *Home*. *Sensors* shows one tile per device (main value large, the others below) and every
+  motion/door/leak/smoke sensor, per room.
+* **Advanced** adds *Rules* (switch hub rules on and off), *Technology* (address, connection, access mode, firmware,
+  HubKey and cloud login expiry, read-only switch, 7-day connection history) and *Diagnostics* (what needs attention,
+  with when an unreachable device was last heard from, and every device per room with a status dot).
 * **Luxury** (default on) uses glowing `custom:button-card` tiles when button-card is installed from the
   Marketplace; without it the built-in tile cards are used.
 * Swedish, Finnish and English; the language follows Home Assistant unless set in the strategy editor. With several

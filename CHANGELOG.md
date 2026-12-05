@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.4 - dev channel
+Dashboard: calmer, shorter and more luxurious after a review on a live installation.
+* **Devices that do not answer are left out of *Home*.** They are listed under *Diagnostics*; a room where nothing
+  answers disappears, and so do room badges without a value. Instead, one small red chip at the top
+  ("12 not answering ›") opens *Diagnostics*.
+* **Active now:** at the very top, a flame and the name of every large consumer that is on (over 100 W, a heating
+  thermostat or a running known appliance), without watts. The red *Offline* tile is gone.
+* **Compact tiles:** three per row on a phone (icon, name, state; brightness or current → target temperature),
+  so *Home* is about half as long. Active tiles glow and colour their state.
+* **Power** at the top comes from the electricity meter when the hub has one (a device that measures but controls
+  nothing), so sockets are not counted twice.
+* ***Technology* and *Diagnostics* are glass panels** with coloured status dots instead of tables and emoji:
+  the *Needs attention* panel glows red while something needs attention and green when all is well, HubKey and cloud
+  login turn amber/red as they near expiry, and the device list is a compact list of names per room.
+
 ## 0.5.3 - dev channel
 * Dashboard: powers from 1000 W are shown in kW on the *Sensors* tiles (as at the top of *Home*), missing values are
   left out of a tile's second line instead of showing a dash, and "last seen" is shown once (under *Needs
