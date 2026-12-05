@@ -23,7 +23,7 @@ const NAME = "Cozify Hub (dev)";
 
 const STR = {
   en: {
-    not_answering: "{0} not answering", active_now: "Active now", from_meter: "from the electricity meter", now: "now", seen: "last seen", local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
+    not_answering: "{0} not answering", active_now: "Active now", cloud_login: "Cloud login", from_meter: "from the electricity meter", now: "now", seen: "last seen", local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
     home: "Home", sensors: "Sensors", rules: "Rules", tech: "Technology", diagnostics: "Diagnostics",
     other: "Other", scenes: "Scenes", lights_on: "Lights", power_now: "Power", offline: "Offline",
     all_ok: "all reachable", of_devices: "of {0} devices", of_lights: "of {0} lights", sockets: "metering devices",
@@ -45,7 +45,7 @@ const STR = {
     strategy_desc: "Rooms with lights, switches, climate, curtains and sensors. Switch on Advanced for rules, technology and diagnostics.",
   },
   sv: {
-    not_answering: "{0} svarar inte", active_now: "Aktiva nu", from_meter: "från elmätaren", now: "nu", seen: "senast", local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
+    not_answering: "{0} svarar inte", active_now: "Aktiva nu", cloud_login: "Molninloggning", from_meter: "från elmätaren", now: "nu", seen: "senast", local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
     home: "Hem", sensors: "Sensorer", rules: "Regler", tech: "Teknik", diagnostics: "Diagnostik",
     other: "Övrigt", scenes: "Scener", lights_on: "Lampor", power_now: "Effekt", offline: "Offline",
     all_ok: "alla nåbara", of_devices: "av {0} enheter", of_lights: "av {0} lampor", sockets: "mätande enheter",
@@ -67,7 +67,7 @@ const STR = {
     strategy_desc: "Rum med lampor, brytare, klimat, gardiner och sensorer. Slå på Avancerat för regler, teknik och diagnostik.",
   },
   fi: {
-    not_answering: "{0} ei vastaa", active_now: "Päällä nyt", from_meter: "sähkömittarista", now: "nyt", seen: "viimeksi", local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
+    not_answering: "{0} ei vastaa", active_now: "Päällä nyt", cloud_login: "Pilvikirjautuminen", from_meter: "sähkömittarista", now: "nyt", seen: "viimeksi", local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
     home: "Koti", sensors: "Anturit", rules: "Säännöt", tech: "Tekniikka", diagnostics: "Diagnostiikka",
     other: "Muut", scenes: "Tilanteet", lights_on: "Valot", power_now: "Teho", offline: "Ei yhteyttä",
     all_ok: "kaikki tavoitettavissa", of_devices: "/ {0} laitetta", of_lights: "/ {0} valoa", sockets: "mittaavaa laitetta",
@@ -503,7 +503,7 @@ function luxPanel({ entity, update, htmlJs, rgbJs }) {
         { "box-shadow": `[[[ return '0 0 18px rgba(' + (${rgbJs}) + ',0.25)'; ]]]` }],
       grid: [{ "grid-template-areas": "\"body\"" }],
       custom_fields: { body: [{ "justify-self": "stretch" }, { "text-align": "left" }, { "font-size": "14px" }, { "line-height": "1.45" },
-        { "white-space": "normal" }, { "overflow-wrap": "anywhere" }, { "min-width": "0" }] },
+        { "white-space": "normal" }, { "overflow-wrap": "break-word" }, { "min-width": "0" }] },
     },
   };
 }
@@ -577,7 +577,7 @@ function luxTechView(h, l) {
     ver: h.hub.version, spec: h.hub.spec_revision,
   };
   const L = Object.fromEntries(["host", "connection", "access_mode", "version", "spec_revision", "hubkey", "token", "devices",
-    "appliances", "invert", "local", "cloud", "full", "ro_mode", "days_left", "renewed", "yes", "no"].map((k) => [k, T(l, k)]));
+    "appliances", "invert", "local", "cloud", "full", "ro_mode", "days_left", "renewed", "yes", "no", "cloud_login"].map((k) => [k, T(l, k)]));
   const update = [H.conn, H.access, H.ver, H.spec].filter(Boolean);
   const html = `${PANEL_JS}
     const H = ${JSON.stringify(H)}, L = ${JSON.stringify(L)};
@@ -587,14 +587,14 @@ function luxTechView(h, l) {
       '<div style="flex:1;color:var(--secondary-text-color)">' + label + '</div><div style="text-align:right">' + value + '</div></div>';
     const exp = (ts) => { const days = Math.round((ts * 1000 - Date.now()) / 86400000); const d = new Date(ts * 1000);
       return [days > 7 ? GREEN : days > 2 ? AMBER : RED,
-        d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear() + '<br>' + muted(L.days_left.replace('{0}', days) + ' · ' + L.renewed)]; };
+        d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear() + '<br>' + muted(L.days_left.replace('{0}', days)) + '<br>' + muted(L.renewed)]; };
     let out = line(GREY, L.host, H.host);
     const c = st(H.conn); if (c) out += line(c === 'local' ? GREEN : AMBER, L.connection, c === 'local' ? L.local : c === 'cloud' ? L.cloud : c);
     const a = st(H.access); if (a) out += line(a === 'full' ? GREEN : AMBER, L.access_mode, a === 'full' ? L.full : L.ro_mode);
     const v = H.version || st(H.ver); if (v) out += line(GREY, L.version, v);
     const sp = st(H.spec); if (sp && sp !== 'unknown') out += line(GREY, L.spec_revision, sp);
-    if (H.hubkey) { const [rgb, t] = exp(H.hubkey); out += line(rgb, L.hubkey, t); }
-    if (H.token) { const [rgb, t] = exp(H.token); out += line(rgb, L.token, t); }
+    if (H.hubkey) { const [rgb, t] = exp(H.hubkey); out += line(rgb, 'HubKey', t); }
+    if (H.token) { const [rgb, t] = exp(H.token); out += line(rgb, L.cloud_login, t); }
     out += line(GREY, L.devices, H.devices);
     if (H.appliances) out += line(GREY, L.appliances, H.appliances);
     if (H.covers || H.invert) out += line(GREY, L.invert, H.invert ? L.yes : L.no);
