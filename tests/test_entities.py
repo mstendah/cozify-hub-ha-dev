@@ -81,7 +81,7 @@ async def test_delta_updates_state_and_doorbell_event(hass: HomeAssistant, setup
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=20))
     await hass.async_block_till_done()
     assert events and events[-1]["device_id"] == DOORBELL
-    assert hass.states.get(_ent(hass, "event", f"{DOORBELL}_alert_event")).attributes["event_type"] == "pressed"
+    assert hass.states.get(_ent(hass, "event", f"{DOORBELL}_alert_event")).attributes["event_type"] == "ring"
 
 
 async def test_unreachable_device_unavailable(hass: HomeAssistant, setup):

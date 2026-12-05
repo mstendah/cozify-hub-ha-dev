@@ -17,7 +17,7 @@ from .const import APPLIANCE_SCHEMA_VERSION
 from .coordinator import CozifyCoordinator
 from .entity import CozifyEntity, setup_device_platform
 from .entity_defs import CONTROL_CAPABILITIES, CURATED_ATTRS, CURATED_BINARY, BinaryDef
-from .readonly import PowerBinarySensor, add_rule_mirrors, has_power
+from .readonly import PowerBinarySensor, add_rule_mirrors, has_power, mirror_binary_sensors
 from .sensor import _humanize
 
 
@@ -131,6 +131,8 @@ async def async_setup_entry(
         ents: list = [CozifyBinarySensor(c, dev_id, d) for d in _defs_for(c, dev_id)]
         if read_only and has_power(c.capabilities(dev_id)):
             ents.append(PowerBinarySensor(c, dev_id))
+        if read_only:
+            ents += mirror_binary_sensors(c, dev_id)
         if dev_id in c.appliances.device_ids:
             ents.append(ApplianceRunningSensor(c, dev_id))
         return ents

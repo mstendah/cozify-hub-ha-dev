@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
 )
 from .coordinator import CozifyCoordinator
+from .dashboard import async_setup_dashboard
 from .services import async_register_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,11 +35,15 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.BINARY_SENSOR,
     Platform.CLIMATE,
+    Platform.COVER,
     Platform.EVENT,
+    Platform.FAN,
     Platform.LIGHT,
+    Platform.NUMBER,
     Platform.SCENE,
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.VALVE,
 ]
 # Read-only hubs get no controllable entities at all: states are mirrored as
 # sensors / binary sensors, so nothing in the UI can write to the hub.
@@ -61,6 +66,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_services(hass)
+    await async_setup_dashboard(hass)
     return True
 
 

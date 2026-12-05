@@ -90,6 +90,12 @@ row: {type: simple-entity, entity: binary_sensor.hub_rule_device_monitor, name: 
 | `CONTROL_LIGHT` (+ `COLOR_HS`, `COLOR_TEMP`, `BRIGHTNESS`, `TRANSITION`) | `light` |
 | `ON_OFF` (sockets, relays) | `switch` (`binary_sensor` Power in read-only mode) |
 | `CONTROL_TEMPERATURE` | `climate` (heat, target temperature); `sensor` target temperature in read-only mode |
+| `LIFT`, `TILT`, `SHUTTER` (curtains, blinds, shutters) | `cover` (position, tilt, opening/closing); `sensor` Position in read-only mode |
+| `VALVE` | `valve` (position); `sensor` Opening in read-only mode |
+| `VU`, `FAN_MODE` (ventilation units, fans) | `fan` (presets traveling/away/home/boost/auto, speed min…max); `sensor` mode/fan mode in read-only mode |
+| `AIRCON` (air conditioners, air-to-air heat pumps) | `climate` (off/auto/cool/dry/heat, low heat preset, fan, horizontal swing, model limits from `mode_capabilities`); `sensor` Mode and Target temperature in read-only mode |
+| `SETPOINT_TEMPERATURE`, `SETPOINT`, `RW_VALUE`, `PLAY_VOLUME`, `REC_VOLUME` | `number`; `sensor` in read-only mode |
+| `PLAY_MUTE`, `REC_MUTE`, `VU_FN_FIREPLACE`, `SIGNAL` (without `ON_OFF`) | `switch`; `binary_sensor` in read-only mode |
 | `ANALOG_VALUE` (e.g. valve position "ohjaus (%)") | `sensor` (unit % if the device name contains "(%)") |
 | `TEMPERATURE`, `HUMIDITY`, `CO2`, `PRESSURE`, `LUX`, power/energy/current/phase values, battery | `sensor` |
 | `MOTION`, `CONTACT`, `MOISTURE`, `SMOKE`, `TWILIGHT`, `SIREN`, battery low, reachable | `binary_sensor` |
@@ -99,8 +105,42 @@ row: {type: simple-entity, entity: binary_sensor.hub_rule_device_monitor, name: 
 | Hub rules | `switch` ("Rule: ..."), or `binary_sensor` in read-only mode |
 | Everything else the docs define | disabled, diagnostic generic `sensor`/`binary_sensor` (enable what you need) |
 
-Not yet supported (shown in diagnostics): aircon, shutters/covers, cameras, speakers/media. They need
-verified command semantics; use `cozify_hub_dev.send_command` for raw access meanwhile.
+All controllable families are commanded with `CMD_DEVICE` and the state type the device reports (`STATE_SHUTTER`,
+`STATE_VALVE`, `STATE_VENTILATION`, `STATE_AIRCON`, …), as the API documentation describes. They have been
+verified against the documentation and in tests, not yet against every device model:
+
+* **Curtains:** `liftPct` 100 is shown as open. If yours shows open when it is closed, turn on *Reverse curtain and
+  blind positions* under *Configure*. The API documents no stop command, so there is no stop button. A shutter that
+  reports no position (for example a 433 MHz Somfy) gets open/close only, with the last commanded state.
+* **Valves:** `openPct` is documented as 0.0 to 1.0; a valve that reports values above 1 is treated as 0 to 100.
+
+Not yet supported (shown in diagnostics): cameras and media players; use `cozify_hub_dev.send_command` for raw access.
+
+## Ready-made dashboard
+
+The integration ships a dashboard strategy. From Home Assistant 2026.5 choose *Settings → Dashboards → Add
+dashboard → Cozify Hub (dev)* (under Community dashboards). On older versions create a dashboard with:
+
+```yaml
+strategy:
+  type: custom:cozify-hub-dev
+  advanced: true     # optional
+```
+
+* **Normal:** *Home* with lights on / power / offline at the top, the hub scenes as buttons and one section per
+  Home Assistant area with the lights, sockets, thermostats, heat pumps, curtains, fans and valves of that room
+  (temperature, humidity and CO₂ as badges in the room heading). *Sensors* shows every measurement and
+  motion/door/leak/smoke sensor per room.
+* **Advanced** adds *Rules* (switch hub rules on and off), *Technology* (connection, firmware, access mode, HubKey
+  and cloud login expiry, read-only switch, 7-day connection history) and *Diagnostics* (devices that are
+  unreachable or have a low battery first, then every device with status, battery and last seen).
+* **Luxury** (default on) uses glowing `custom:button-card` tiles when button-card is installed from the
+  Marketplace; without it the built-in tile cards are used.
+* Swedish, Finnish and English; the language follows Home Assistant unless set in the strategy editor. With several
+  hubs, pick one under *Hub*.
+
+In read-only mode the *Home* tiles show states without controlling anything. Entities are found through the
+websocket command `cozify_hub_dev/dashboard`, so renaming entities, devices or areas does not break the dashboard.
 
 ### Doorbell example
 
@@ -109,7 +149,7 @@ automation:
   - alias: Blink the hall light when someone rings
     triggers:
       - trigger: state
-        entity_id: event.front_door_doorbell
+        entity_id: event.front_door_doorbell   # event_type "ring" (other alert devices: "pressed")
     actions:
       - action: light.turn_on
         target: {entity_id: light.hall}

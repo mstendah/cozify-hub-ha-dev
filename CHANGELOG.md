@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.5.0 - dev channel
+* **Every device family in the API documentation is now supported.** Earlier versions only controlled lights,
+  sockets/relays, thermostats and scenes; other families either got no entity or a plain on/off switch:
+  * **Curtains, blinds and shutters** (`LIFT`, `TILT`, `SHUTTER`) are `cover` entities with position, tilt and
+    opening/closing state (`STATE_SHUTTER`). Before, they had no entity at all. Shutters without a position get
+    open/close. New option *Reverse curtain and blind positions* (shown when the hub has curtains) for motors that
+    count the other way. No stop button: the API documents no stop command.
+  * **Valves** (`VALVE`) are `valve` entities with position (`STATE_VALVE.openPct`, 0.0 to 1.0; values above 1 are
+    treated as percent).
+  * **Ventilation units and fans** (`VU`, `FAN_MODE`) are `fan` entities: presets traveling/away/home/boost (and auto),
+    speed min…max as a percentage. The fireplace function (`VU_FN_FIREPLACE`) is a switch.
+  * **Air conditioners and air-to-air heat pumps** (`AIRCON`) are `climate` entities: off/auto/cool/dry/heat, a
+    *low heat* preset, fan modes, horizontal swing and the temperature range per mode from the device's
+    `mode_capabilities`. Commands carry the whole desired state, as IR units need. Before, they were a plain switch.
+  * **Writable values** are `number` entities (setpoints, read/write values, speaker and microphone volume) and
+    `switch` entities (mute, microphone mute, signal outputs without `ON_OFF`).
+  * In **read-only mode** each of these is mirrored as a sensor or binary sensor (position, opening, ventilation
+    mode, fan mode, aircon mode, target temperature, values), so nothing can write to the hub.
+* **Ready-made dashboard** (strategy `custom:cozify-hub-dev`, under Community dashboards from HA 2026.5), modelled on
+  the Cozify HAN dashboard: *Home* and *Sensors* per Home Assistant area, plus *Rules*, *Technology* and
+  *Diagnostics* with *Advanced*. Luxury glowing tiles with button-card, built-in tiles without it; Swedish, Finnish
+  and English. New websocket command `cozify_hub_dev/dashboard`.
+* **Doorbells report `ring`** instead of `pressed` (Home Assistant requires it for doorbell event entities from
+  2027.4). Other alert devices still report `pressed`. Automations that match `event_type: pressed` on a doorbell
+  must be changed to `ring`; triggers on the entity state are not affected.
+* Tests: 106 (new `test_controls.py`, `test_dashboard.py`).
+
 ## 0.4.3 - dev channel
 * **Same icon as the production Cozify HUB integration.** The integration icon (shown in Home Assistant and in the
   Marketplace) is now the Cozify hub picture used by Cozify HUB (`PilcQ/cozify_hub`), scaled to 256 and 512 px,

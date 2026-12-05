@@ -18,6 +18,8 @@ CONF_CLIENT_ID = "client_id"
 CONF_PREFER_LOCAL = "prefer_local"
 # Read-only mode: nothing is ever written to the hub (set at setup, changeable in options).
 CONF_READ_ONLY = "read_only"
+# Curtains whose liftPct counts the other way (0 = open) get their position reversed.
+CONF_INVERT_COVERS = "invert_covers"
 # Hub devices whose on/off is announced as appliance ground truth for Cozify HAN.
 CONF_APPLIANCE_DEVICES = "appliance_devices"
 

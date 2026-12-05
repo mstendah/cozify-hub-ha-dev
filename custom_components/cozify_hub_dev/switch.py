@@ -12,6 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_READ_ONLY, DOMAIN
+from .controls import DEDICATED_CAPS, ControlDef, control_defs, device_command
 from .coordinator import CozifyCoordinator
 from .entity import CozifyEntity, CozifyHubEntity, setup_device_platform
 
@@ -19,8 +20,34 @@ from .entity import CozifyEntity, CozifyHubEntity, setup_device_platform
 def is_switch_device(caps: set[str]) -> bool:
     return (
         "ON_OFF" in caps
-        and not caps & {"CONTROL_LIGHT", "AIRCON", "SHUTTER", "LIFT", "PLAY", "PAUSE", "RECORD_VIDEO"}
+        and not caps & ({"CONTROL_LIGHT", "PLAY", "PAUSE", "RECORD_VIDEO"} | DEDICATED_CAPS)
     )
+
+
+class CozifyControlSwitch(CozifyEntity, SwitchEntity):
+    """A writable boolean: mute, microphone mute, fireplace function, signal output."""
+
+    def __init__(self, coordinator: CozifyCoordinator, device_id: str, d: ControlDef) -> None:
+        super().__init__(coordinator, device_id, f"set_{d.key}")
+        self._def = d
+        self._attr_name = d.name
+
+    @property
+    def is_on(self) -> bool | None:
+        value = self.dev_state.get(self._def.key)
+        return None if value is None else bool(value)
+
+    async def _set(self, on: bool) -> None:
+        await self.coordinator.async_send(
+            [device_command(self.device_id, self.dev_state, self._def.cap, **{self._def.key: on})],
+            {self.device_id: {self._def.key: on}},
+        )
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self._set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self._set(False)
 
 
 class CozifySwitch(CozifyEntity, SwitchEntity):
@@ -143,10 +170,13 @@ async def async_setup_entry(
     async_add_entities([ReadOnlySwitch(coordinator, entry)])
     if is_read_only(entry):
         return  # nothing else that could write to the hub
-    setup_device_platform(
-        hass, entry, async_add_entities,
-        lambda c, dev_id: [CozifySwitch(c, dev_id)] if is_switch_device(c.capabilities(dev_id)) else [],
-    )
+    def build(c: CozifyCoordinator, dev_id: str) -> list:
+        caps = c.capabilities(dev_id)
+        ents: list = [CozifySwitch(c, dev_id)] if is_switch_device(caps) else []
+        ents += [CozifyControlSwitch(c, dev_id, d) for d in control_defs(caps, "switch")]
+        return ents
+
+    setup_device_platform(hass, entry, async_add_entities, build)
 
     known: set[str] = set()
 

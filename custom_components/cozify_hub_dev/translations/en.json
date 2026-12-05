@@ -61,10 +61,12 @@
           "host": "Hub IP address / hostname (optional)",
           "prefer_local": "Prefer local connection",
           "read_only": "Read-only (never write to the hub; controllable entities are replaced by sensors)",
-          "appliance_devices": "Known appliances (ground truth for Cozify HAN)"
+          "appliance_devices": "Known appliances (ground truth for Cozify HAN)",
+          "invert_covers": "Reverse curtain and blind positions"
         },
         "data_description": {
-          "appliance_devices": "Not learning: you tell which hub device drives which appliance (the plug the dishwasher is in, the sauna heater relay, a thermostat running an electric radiator). Each gets an 'Appliance running' sensor and every start and stop is announced as the event cozify_hub_dev_appliance, so Cozify HAN can use them as the known answer when it learns from the meter data. Meters and lights are not listed. Nothing is written to the hub."
+          "appliance_devices": "Not learning: you tell which hub device drives which appliance (the plug the dishwasher is in, the sauna heater relay, a thermostat running an electric radiator). Each gets an 'Appliance running' sensor and every start and stop is announced as the event cozify_hub_dev_appliance, so Cozify HAN can use them as the known answer when it learns from the meter data. Meters and lights are not listed. Nothing is written to the hub.",
+          "invert_covers": "Turn on if your curtains show open when they are closed (the motor reports 0 as open). Applies to position, open/close and the read-only position sensor."
         }
       }
     }

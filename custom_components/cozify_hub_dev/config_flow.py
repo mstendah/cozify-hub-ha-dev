@@ -45,6 +45,7 @@ from .const import (
     CONF_HUB_ID,
     CONF_HUB_KEY,
     CONF_HUB_NAME,
+    CONF_INVERT_COVERS,
     CONF_PREFER_LOCAL,
     CONF_READ_ONLY,
     DOMAIN,
@@ -291,11 +292,18 @@ class CozifyOptionsFlow(OptionsFlow):
         opts = self.config_entry.options
         data = self.config_entry.data
         choices = self._appliance_choices()
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        has_covers = bool(opts.get(CONF_INVERT_COVERS)) or (
+            coordinator is not None
+            and any(coordinator.capabilities(d) & {"LIFT"} for d in coordinator.devices)
+        )
         if user_input is not None:
             host = (user_input.get(CONF_HOST) or "").strip() or None
+            extra = {CONF_INVERT_COVERS: bool(user_input[CONF_INVERT_COVERS])} if CONF_INVERT_COVERS in user_input else {}
             return self.async_create_entry(
                 data={
                     **opts,
+                    **extra,
                     CONF_HOST: host,
                     CONF_PREFER_LOCAL: user_input[CONF_PREFER_LOCAL],
                     CONF_READ_ONLY: user_input[CONF_READ_ONLY],
@@ -312,6 +320,8 @@ class CozifyOptionsFlow(OptionsFlow):
                 CONF_READ_ONLY, default=opts.get(CONF_READ_ONLY, data.get(CONF_READ_ONLY, False))
             ): bool,
         }
+        if has_covers:
+            schema[vol.Required(CONF_INVERT_COVERS, default=bool(opts.get(CONF_INVERT_COVERS, False)))] = bool
         if choices:
             schema[vol.Optional(CONF_APPLIANCE_DEVICES, default=list(opts.get(CONF_APPLIANCE_DEVICES) or []))] = (
                 SelectSelector(

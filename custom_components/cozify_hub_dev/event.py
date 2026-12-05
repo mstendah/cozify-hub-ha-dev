@@ -20,9 +20,13 @@ class CozifyAlertEvent(CozifyEntity, EventEntity):
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id, "alert_event")
         model = (coordinator.devices[device_id].get("type") or "").upper()
+        self._event = "pressed"
         if model == "DOORBELL":
+            # Home Assistant expects doorbells to report "ring" (required from 2027.4).
             self._attr_device_class = EventDeviceClass.DOORBELL
             self._attr_name = "Doorbell"
+            self._event = "ring"
+        self._attr_event_types = [self._event]
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -36,7 +40,7 @@ class CozifyAlertEvent(CozifyEntity, EventEntity):
 
     @callback
     def _fire(self, marker: int) -> None:
-        self._trigger_event("pressed", {"timestamp": marker})
+        self._trigger_event(self._event, {"timestamp": marker})
         self.async_write_ha_state()
 
 

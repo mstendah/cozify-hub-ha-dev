@@ -108,14 +108,18 @@ async def async_setup_entry(
 ) -> None:
     coordinator: CozifyCoordinator = entry.runtime_data
     from . import is_read_only
-    from .readonly import SetpointSensor, has_setpoint
+    from .const import CONF_INVERT_COVERS
+    from .readonly import SetpointSensor, has_setpoint, mirror_sensors
 
     read_only = is_read_only(entry)
+    invert = bool(entry.options.get(CONF_INVERT_COVERS, False))
 
     def build(c: CozifyCoordinator, dev_id: str) -> list:
         ents: list = [CozifySensor(c, dev_id, d) for d in _sensor_defs_for(c, dev_id)]
-        if read_only and has_setpoint(c.capabilities(dev_id)):
-            ents.append(SetpointSensor(c, dev_id))
+        if read_only:
+            if has_setpoint(c.capabilities(dev_id)):
+                ents.append(SetpointSensor(c, dev_id))
+            ents += mirror_sensors(c, dev_id, invert)
         return ents
 
     setup_device_platform(hass, entry, async_add_entities, build)

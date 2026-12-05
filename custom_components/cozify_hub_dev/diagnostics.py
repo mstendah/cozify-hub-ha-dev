@@ -24,7 +24,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry) -> dict
         for cap in caps:
             if not spec.is_known_capability(cap):
                 unknown_caps[cap] = unknown_caps.get(cap, 0) + 1
-        if caps & {"AIRCON", "SHUTTER", "LIFT", "RECORD_VIDEO", "PLAY", "PLAY_VOLUME"}:
+        if caps & {"RECORD_VIDEO", "PLAY", "PAUSE"}:
             unsupported.setdefault(str(dev.get("type")), []).append(str(dev.get("name")))
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
