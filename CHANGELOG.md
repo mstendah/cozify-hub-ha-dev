@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 - dev channel
+* **Diagnostics fits every screen.** The device table was wider than an iPhone and was cut off on the right. It is now a
+  compact list per room (✅ / ❌, 🪫 for a low battery, and when an unreachable device was last heard from) that wraps
+  instead of scrolling sideways. On a computer *Needs attention* and *Devices* sit side by side.
+
 ## 0.5.1 - dev channel
 Polish after testing the dashboard on a live installation (iPhone first, then desktop):
 * Scene and rule names no longer repeat the hub name ("Cozify Hub Home, Mikael Rule: Fridge too warm" is now
