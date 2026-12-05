@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.5 - dev channel
+* **The dashboard updates reliably behind Cloudflare.** The dashboard script was loaded as
+  `cozify-hub-dev-strategy.js?v=<version>`, and a proxy in front of Home Assistant (Cloudflare caches `.js` files for
+  four hours) kept serving the old script after an update. The address now also carries a hash of the file, so every
+  change gets a new address that no cache has seen. Needs one restart of Home Assistant to take effect.
+* Tests: 108.
+
 ## 0.5.4 - dev channel
 Dashboard: calmer, shorter and more luxurious after a review on a live installation.
 * **Devices that do not answer are left out of *Home*.** They are listed under *Diagnostics*; a room where nothing

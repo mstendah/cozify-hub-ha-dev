@@ -107,3 +107,14 @@ async def test_strategy_renders_normal_and_advanced(hass, ctl):  # noqa: F811
 
     empty = _render({"hubs": []}, {})
     assert "Ingen Cozify Hub (dev)" in json.dumps(empty, ensure_ascii=False)
+
+
+def test_script_url_changes_with_the_file(tmp_path):
+    from custom_components.cozify_hub_dev.dashboard import _file_hash
+
+    f = tmp_path / "x.js"
+    f.write_text("a")
+    first = _file_hash(f)
+    f.write_text("b")
+    assert first != _file_hash(f) and len(first) == 10
+    assert _file_hash(tmp_path / "missing.js") == "0"

@@ -11,6 +11,7 @@ renamed to, and it groups devices by their Home Assistant area.
 """
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -48,8 +49,17 @@ async def async_setup_dashboard(hass: HomeAssistant) -> None:
     folder = Path(__file__).parent / "frontend"
     await hass.http.async_register_static_paths(
         [StaticPathConfig(URL_BASE, str(folder), cache_headers=False)])
-    # The version in the URL makes browsers fetch the new file after an update.
-    add_extra_js_url(hass, f"{URL_BASE}/{JS_FILE}?v={integration.version}")
+    # The URL carries the version and a hash of the file, so browsers and caching proxies in front of
+    # Home Assistant (Cloudflare caches .js for hours) fetch the new file after every change.
+    digest = await hass.async_add_executor_job(_file_hash, folder / JS_FILE)
+    add_extra_js_url(hass, f"{URL_BASE}/{JS_FILE}?v={integration.version}-{digest}")
+
+
+def _file_hash(path: Path) -> str:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+    except OSError:
+        return "0"
 
 
 def _expires(token: str | None) -> int | None:
