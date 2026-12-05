@@ -1,0 +1,9 @@
+---
+# Opens a pull request when a GitHub Action used by the workflows gets a new version,
+# so deprecation warnings (such as Node.js versions) are fixed before they pile up.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
