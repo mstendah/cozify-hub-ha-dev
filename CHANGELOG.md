@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 - dev channel
+* **Same icon as the production Cozify HUB integration.** The integration icon (shown in Home Assistant and in the
+  Marketplace) is now the Cozify hub picture used by Cozify HUB (`PilcQ/cozify_hub`), scaled to 256 and 512 px,
+  instead of the generic blue rings.
+
 ## 0.4.2 - dev channel
 * **HubKeys are renewed before they expire.** Diagnostics on a live installation showed that a HubKey expires like
   the cloud token (about four weeks) and is tied to the cloud session it was fetched with: a hub whose token had been
