@@ -23,7 +23,7 @@ const NAME = "Cozify Hub (dev)";
 
 const STR = {
   en: {
-    now: "now", local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
+    now: "now", seen: "last seen", local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
     home: "Home", sensors: "Sensors", rules: "Rules", tech: "Technology", diagnostics: "Diagnostics",
     other: "Other", scenes: "Scenes", lights_on: "Lights", power_now: "Power", offline: "Offline",
     all_ok: "all reachable", of_devices: "of {0} devices", of_lights: "of {0} lights", sockets: "metering devices",
@@ -45,7 +45,7 @@ const STR = {
     strategy_desc: "Rooms with lights, switches, climate, curtains and sensors. Switch on Advanced for rules, technology and diagnostics.",
   },
   sv: {
-    now: "nu", local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
+    now: "nu", seen: "senast", local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
     home: "Hem", sensors: "Sensorer", rules: "Regler", tech: "Teknik", diagnostics: "Diagnostik",
     other: "Övrigt", scenes: "Scener", lights_on: "Lampor", power_now: "Effekt", offline: "Offline",
     all_ok: "alla nåbara", of_devices: "av {0} enheter", of_lights: "av {0} lampor", sockets: "mätande enheter",
@@ -67,7 +67,7 @@ const STR = {
     strategy_desc: "Rum med lampor, brytare, klimat, gardiner och sensorer. Slå på Avancerat för regler, teknik och diagnostik.",
   },
   fi: {
-    now: "nyt", local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
+    now: "nyt", seen: "viimeksi", local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
     home: "Koti", sensors: "Anturit", rules: "Säännöt", tech: "Tekniikka", diagnostics: "Diagnostiikka",
     other: "Muut", scenes: "Tilanteet", lights_on: "Valot", power_now: "Teho", offline: "Ei yhteyttä",
     all_ok: "kaikki tavoitettavissa", of_devices: "/ {0} laitetta", of_lights: "/ {0} valoa", sockets: "mittaavaa laitetta",
@@ -438,37 +438,32 @@ function techView(h, l) {
   return { title: T(l, "tech"), path: "teknik", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
 }
 
+// A compact list rather than a table: the lines wrap on a phone and need no horizontal scrolling.
 function diagnosticsView(h, l) {
-  const devs = h.devices.filter((d) => d.entities.reachable || d.entities.battery_low || d.entities.last_seen);
-  const esc = (s) => String(s).replace(/\|/g, "/").replace(/'/g, "’");
-  const problems = devs.flatMap((d) => {
-    const out = [];
-    if (d.entities.reachable) out.push(`{% if is_state('${d.entities.reachable}', 'off') %}- **${esc(d.name)}** (${esc(d.area || T(l, "other"))}): ${T(l, "unreachable")}\n{% endif %}`);
-    if (d.entities.battery_low) out.push(`{% if is_state('${d.entities.battery_low}', 'on') %}- **${esc(d.name)}** (${esc(d.area || T(l, "other"))}): ${T(l, "battery")} ${T(l, "battery_low")}\n{% endif %}`);
-    return out;
-  });
+  const devs = h.devices.filter((d) => d.entities.reachable || d.entities.battery_low);
+  const esc = (s) => String(s).replace(/[|*_`]/g, " ").replace(/'/g, "’");
+  // when the hub last heard from a device that stopped answering
+  const seen = (d) => (d.entities.reachable
+    ? `{% set t = state_attr('${d.entities.reachable}', 'last_seen') %}{{ ' · ${T(l, "seen")} ' ~ (t | as_datetime | as_local).strftime('%-d.%-m. %H:%M') if t else '' }}`
+    : "");
+  const offline = (d) => (d.entities.reachable ? `is_state('${d.entities.reachable}', 'off')` : "false");
+  const low = (d) => (d.entities.battery_low ? `is_state('${d.entities.battery_low}', 'on')` : "false");
+  const area = (d) => esc(d.area || T(l, "other"));
+
+  const problems = devs.map((d) =>
+    `{% if ${offline(d)} %}❌ **${esc(d.name)}** · ${area(d)}${seen(d)}  \n{% endif %}` +
+    `{% if ${low(d)} %}🪫 **${esc(d.name)}** · ${area(d)} · ${T(l, "battery")} ${T(l, "battery_low")}  \n{% endif %}`).join("");
   const attention = { type: "markdown", content:
-    `{% set p %}${problems.join("")}{% endset %}{{ p if p | trim else '${T(l, "no_problems")}' }}` };
-  const row = (d) => {
-    const r = d.entities.reachable
-      ? `{{ '✅' if is_state('${d.entities.reachable}', 'on') else ('❌' if is_state('${d.entities.reachable}', 'off') else '–') }}` : "–";
-    const b = d.entities.battery_low
-      ? `{{ '🪫' if is_state('${d.entities.battery_low}', 'on') else '' }}` : "";
-    // last seen: the diagnostic sensor when enabled, otherwise when the device stopped answering
-    const s = d.entities.last_seen
-      ? `{% set t = states('${d.entities.last_seen}') %}{{ relative_time(t | as_datetime) if t not in ['unknown', 'unavailable'] else '–' }}`
-      : d.entities.reachable
-        ? `{% set t = state_attr('${d.entities.reachable}', 'last_seen') %}{{ '${T(l, "now")}' if is_state('${d.entities.reachable}', 'on') else ((t | as_datetime | as_local).strftime('%-d.%-m. %H:%M') if t else '–') }}`
-        : "–";
-    return `| **${esc(d.name)}**<br><sub>${esc(d.area || T(l, "other"))}</sub> | ${r}${d.entities.battery_low ? " " + b : ""} | ${s} |`;
-  };
-  const table = { type: "markdown", content:
-    `| ${T(l, "device")} | ${T(l, "status")} | ${T(l, "last_seen")} |\n|---|:---:|---|\n` +
-    devs.map(row).join("\n") };
+    `{% set p %}${problems}{% endset %}{{ p if p | trim else '✅ ${T(l, "no_problems")}' }}` };
+
+  const groups = [...byArea(devs, l)].map(([a, list]) => `**${esc(a)}**  \n` + list.map((d) =>
+    `{{ '❌' if ${offline(d)} else '✅' }} ${esc(d.name)}{{ ' 🪫' if ${low(d)} else '' }}` +
+    `{% if ${offline(d)} %}${seen(d)}{% endif %}`).join("  \n"));
+  const list = { type: "markdown", content: groups.join("\n\n") };
   return { title: T(l, "diagnostics"), path: "diagnostik", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
     sections: [
       { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"), attention] },
-      { type: "grid", column_span: 2, cards: [heading(T(l, "devices"), "mdi:format-list-bulleted"), table] }] };
+      { type: "grid", cards: [heading(T(l, "devices"), "mdi:format-list-bulleted"), list] }] };
 }
 
 async function defined(tag, ms) {
