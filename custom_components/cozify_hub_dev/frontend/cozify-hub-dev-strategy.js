@@ -322,42 +322,48 @@ const CHIP = (rgb) => `display:inline-flex;align-items:center;gap:6px;padding:6p
   `border:1px solid rgba(${rgb},0.7);box-shadow:0 0 12px rgba(${rgb},0.35);color:var(--primary-text-color)`;
 const hasControl = (d) => ["switch", "light", "power", "climate"].some((k) => d.entities[k]);
 
-// The row at the very top: a flame and the name of every large consumer that is on (no watts), and, when
-// devices stop answering, one small red chip that opens Diagnostics. Hidden when there is nothing to show.
-function statusRow(h, l, diagnosticsPath) {
-  const esc = (x) => String(x).replace(/[<>&"]/g, "");
-  const consumers = h.devices.filter((d) => d.entities.active_power && hasControl(d))
-    .map((d) => ({ n: esc(d.name), p: d.entities.active_power }));
-  const heaters = h.devices.filter((d) => d.entities.climate).map((d) => ({ n: esc(d.name), c: d.entities.climate }));
-  const appliances = h.devices.filter((d) => d.entities.appliance_running).map((d) => ({ n: esc(d.name), a: d.entities.appliance_running }));
-  const reach = h.devices.map((d) => d.entities.reachable).filter(Boolean);
-  const update = [...consumers.map((x) => x.p), ...heaters.map((x) => x.c), ...appliances.map((x) => x.a), ...reach];
-  if (!update.length) return null;
-  // inside an HTML attribute inside a single-quoted string: quotes as &quot;
-  const go = `event.stopPropagation();history.pushState(null,&quot;&quot;,&quot;${diagnosticsPath}&quot;);` +
-    `window.dispatchEvent(new CustomEvent(&quot;location-changed&quot;));`;
-  const html = `[[[
-    const C = ${JSON.stringify(consumers)}, H = ${JSON.stringify(heaters)}, A = ${JSON.stringify(appliances)}, R = ${JSON.stringify(reach)};
-    const on = [];
-    for (const x of C) { const v = parseFloat((states[x.p] || {}).state); if (v > ${BIG_CONSUMER_W}) on.push(x.n); }
-    for (const x of H) { if (((states[x.c] || {}).attributes || {}).hvac_action === 'heating' && !on.includes(x.n)) on.push(x.n); }
-    for (const x of A) { if ((states[x.a] || {}).state === 'on' && !on.includes(x.n)) on.push(x.n); }
-    const off = R.filter((id) => (states[id] || {}).state === 'off').length;
-    let out = on.map((n) => '<span style="${CHIP("255,112,67")}"><ha-icon icon="mdi:fire" style="--mdc-icon-size:16px;color:rgb(255,112,67)"></ha-icon>' + n + '</span>').join('');
-    if (off) out += '<span style="${CHIP("239,83,80")};cursor:pointer" onclick="${go}"><ha-icon icon="mdi:lan-disconnect" style="--mdc-icon-size:16px;color:rgb(239,83,80)"></ha-icon>' + '${T(l, "not_answering")}'.replace('{0}', off) + '</span>';
-    return out ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + out + '</div>' : '';
-  ]]]`;
+// The very top of Home: a flame and the name of every large consumer that is on (no watts) and, when
+// devices stop answering, one small red chip that opens Diagnostics. Each card disappears when empty.
+const chipHtml = (rgb, icon, textJs) => `'<span style="${CHIP(rgb)}"><ha-icon icon="${icon}" style="--mdc-icon-size:16px;color:rgb(${rgb})"></ha-icon>' + ${textJs} + '</span>'`;
+function chipCard({ update, htmlJs, tap }) {
   return {
     type: "custom:button-card", entity: update[0], triggers_update: update, show_name: false, show_icon: false,
-    show_state: false, tap_action: { action: "none" }, hold_action: { action: "none" },
-    custom_fields: { chips: html },
+    show_state: false, tap_action: tap || { action: "none" }, hold_action: { action: "none" },
+    custom_fields: { chips: `[[[ ${htmlJs} ]]]` },
     styles: {
-      card: [{ background: "none" }, { border: "none" }, { "box-shadow": "none" }, { padding: "0" }, { overflow: "visible" }],
+      card: [{ background: "none" }, { border: "none" }, { "box-shadow": "none" }, { padding: "0" }, { overflow: "visible" },
+        { display: `[[[ ${htmlJs.replace(/return /g, "const __r = ")}; return __r ? 'block' : 'none'; ]]]` }],
       grid: [{ "grid-template-areas": "\"chips\"" }],
       custom_fields: { chips: [{ "justify-self": "start" }] },
     },
     grid_options: { columns: "full", rows: "auto" },
   };
+}
+
+function statusCards(h, l, diagnosticsPath) {
+  const esc = (x) => String(x).replace(/[<>&"']/g, "");
+  const consumers = h.devices.filter((d) => d.entities.active_power && hasControl(d))
+    .map((d) => ({ n: esc(d.name), p: d.entities.active_power }));
+  const heaters = h.devices.filter((d) => d.entities.climate).map((d) => ({ n: esc(d.name), c: d.entities.climate }));
+  const appliances = h.devices.filter((d) => d.entities.appliance_running).map((d) => ({ n: esc(d.name), a: d.entities.appliance_running }));
+  const reach = h.devices.map((d) => d.entities.reachable).filter(Boolean);
+  const cards = [];
+  const active = [...consumers.map((x) => x.p), ...heaters.map((x) => x.c), ...appliances.map((x) => x.a)];
+  if (active.length) {
+    cards.push(chipCard({ update: active, htmlJs: `
+      const C = ${JSON.stringify(consumers)}, H = ${JSON.stringify(heaters)}, A = ${JSON.stringify(appliances)};
+      const on = [];
+      for (const x of C) { if (parseFloat((states[x.p] || {}).state) > ${BIG_CONSUMER_W}) on.push(x.n); }
+      for (const x of H) { if (((states[x.c] || {}).attributes || {}).hvac_action === 'heating' && !on.includes(x.n)) on.push(x.n); }
+      for (const x of A) { if ((states[x.a] || {}).state === 'on' && !on.includes(x.n)) on.push(x.n); }
+      return on.length ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + on.map((n) => ${chipHtml("255,112,67", "mdi:fire", "n")}).join('') + '</div>' : '';` }));
+  }
+  if (reach.length) {
+    cards.push(chipCard({ update: reach, tap: { action: "navigate", navigation_path: diagnosticsPath }, htmlJs: `
+      const n = ${JSON.stringify(reach)}.filter((id) => (states[id] || {}).state === 'off').length;
+      return n ? ${chipHtml("239,83,80", "mdi:lan-disconnect", `'${T(l, "not_answering")}'.replace('{0}', n) + ' ›'`)} : '';` }));
+  }
+  return cards;
 }
 
 // Section cards placed on the 12-column section grid: 4 = three per row on a phone.
@@ -369,8 +375,7 @@ function homeView(h, l, lux, hass) {
   const top = [];
   if (h.read_only) top.push(full({ type: "markdown", content: `**${T(l, "read_only")}.** ${T(l, "read_only_note")}` }));
   if (lux) {
-    const status = statusRow(h, l, "diagnostik");
-    if (status) top.push(status);
+    top.push(...statusCards(h, l, "diagnostik"));
     const hero = [];
     const lights = h.devices.map((d) => d.entities.light).filter(Boolean);
     // the electricity meter (a device that measures power but controls nothing) is the whole home;
@@ -406,7 +411,8 @@ function homeView(h, l, lux, hass) {
     if (!controls.length) continue;
     const badges = BADGE_KEYS.flatMap((k) => {
       const id = devices.map((d) => d.entities[k]).find(Boolean);
-      return id ? [{ type: "entity", entity: id, show_state: true, show_icon: true }] : [];
+      return id ? [{ type: "entity", entity: id, show_state: true, show_icon: true,
+        visibility: [{ condition: "state", entity: id, state_not: "unavailable" }] }] : [];
     });
     // devices that do not answer are left out here (they are listed under Diagnostics);
     // a room where nothing answers disappears
