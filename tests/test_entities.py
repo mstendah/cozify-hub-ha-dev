@@ -133,3 +133,21 @@ async def test_analog_value_sensor(hass: HomeAssistant, setup):
     # the value is no longer duplicated as a disabled generic diagnostic sensor
     reg = er.async_get(hass)
     assert not [e for e in reg.entities.values() if e.unique_id.endswith(f"{VALVE}_x_value")]
+
+
+async def test_unreachable_device_reports_last_seen(hass, fake_hub, setup):
+    from homeassistant.helpers import entity_registry as er
+
+    from custom_components.cozify_hub_dev.const import DOMAIN
+
+    from .conftest import HUB_ID, LIGHT
+
+    hub = fake_hub["hub"]
+    ent = er.async_get(hass).async_get_entity_id("binary_sensor", DOMAIN, f"{HUB_ID}_{LIGHT}_reachable")
+    assert "last_seen" not in hass.states.get(ent).attributes
+    hub.push_device_delta(LIGHT, {**hub.devices_data[LIGHT]["state"], "reachable": False, "lastSeen": 1796454000000})
+    await hass.config_entries.async_entries(DOMAIN)[0].runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    st = hass.states.get(ent)
+    assert st.state == "off"
+    assert st.attributes["last_seen"].startswith("2026-12-05T")

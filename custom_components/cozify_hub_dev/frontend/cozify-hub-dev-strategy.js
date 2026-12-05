@@ -458,7 +458,7 @@ function diagnosticsView(h, l) {
     const s = d.entities.last_seen
       ? `{% set t = states('${d.entities.last_seen}') %}{{ relative_time(t | as_datetime) if t not in ['unknown', 'unavailable'] else '–' }}`
       : d.entities.reachable
-        ? `{{ '${T(l, "now")}' if is_state('${d.entities.reachable}', 'on') else relative_time(states.${d.entities.reachable}.last_changed) }}`
+        ? `{% set t = state_attr('${d.entities.reachable}', 'last_seen') %}{{ '${T(l, "now")}' if is_state('${d.entities.reachable}', 'on') else ((t | as_datetime | as_local).strftime('%-d.%-m. %H:%M') if t else '–') }}`
         : "–";
     return `| **${esc(d.name)}**<br><sub>${esc(d.area || T(l, "other"))}</sub> | ${r}${d.entities.battery_low ? " " + b : ""} | ${s} |`;
   };

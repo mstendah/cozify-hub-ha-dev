@@ -129,11 +129,12 @@ strategy:
 
 * **Normal:** *Home* with lights on / power / offline at the top, the hub scenes as buttons and one section per
   Home Assistant area with the lights, sockets, thermostats, heat pumps, curtains, fans and valves of that room
-  (temperature, humidity and CO₂ as badges in the room heading). *Sensors* shows every measurement and
-  motion/door/leak/smoke sensor per room.
+  (temperature, humidity and CO₂ as badges in the room heading). *Sensors* shows one tile per device (main value
+  large, the others below) and every motion/door/leak/smoke sensor, per room.
 * **Advanced** adds *Rules* (switch hub rules on and off), *Technology* (connection, firmware, access mode, HubKey
   and cloud login expiry, read-only switch, 7-day connection history) and *Diagnostics* (devices that are
-  unreachable or have a low battery first, then every device with status, battery and last seen).
+  unreachable or have a low battery first, then every device with its room, status, battery warning and when an
+  unreachable device was last heard from).
 * **Luxury** (default on) uses glowing `custom:button-card` tiles when button-card is installed from the
   Marketplace; without it the built-in tile cards are used.
 * Swedish, Finnish and English; the language follows Home Assistant unless set in the strategy editor. With several

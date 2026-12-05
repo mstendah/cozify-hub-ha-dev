@@ -11,6 +11,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
 from . import spec
 from .const import APPLIANCE_SCHEMA_VERSION
@@ -41,6 +42,18 @@ class CozifyBinarySensor(CozifyEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         value = self._def.value(self.dev_state)
         return None if value is None else bool(value)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        # When a device stops answering, say when the hub last heard from it. Only then:
+        # lastSeen changes on every report of a reachable device and would flood the recorder.
+        if self._def.key != "reachable" or self.dev_state.get("reachable") is not False:
+            return None
+        try:
+            seen = dt_util.utc_from_timestamp(int(self.dev_state["lastSeen"]) / 1000)
+        except (KeyError, TypeError, ValueError):
+            return None
+        return {"last_seen": seen.isoformat()}
 
 
 class ApplianceRunningSensor(CozifyEntity, BinarySensorEntity):

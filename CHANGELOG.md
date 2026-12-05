@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.1 - dev channel
+Polish after testing the dashboard on a live installation (iPhone first, then desktop):
+* Scene and rule names no longer repeat the hub name ("Cozify Hub Home, Mikael Rule: Fridge too warm" is now
+  "Fridge too warm"). Rules are glowing tiles that switch the rule on and off with a tap.
+* *Sensors* shows one tile per device: the main value large (temperature, power, CO₂ …) and the rest on the line
+  below, instead of one tile per value. Unavailable values are grey. Battery voltage is left out.
+* Room headings use the area's own icon. Device names wrap to two lines instead of being cut off.
+* *Technology* lists only what the hub has, in plain words (local / via the cloud, full control / read-only).
+* *Diagnostics* fits a phone: device and room in one column, status with a battery warning, and when an unreachable
+  device was last heard from.
+* The connectivity binary sensor of an unreachable device has a `last_seen` attribute (only while it is
+  unreachable, so the recorder is not flooded by reachable devices).
+* Tests: 107.
+
 ## 0.5.0 - dev channel
 * **Every device family in the API documentation is now supported.** Earlier versions only controlled lights,
   sockets/relays, thermostats and scenes; other families either got no entity or a plain on/off switch:
