@@ -14,11 +14,18 @@ A user of the current production integration (`cozify_hub` 0.1.x) moves to this 
 
 Nothing is deleted, the user sees what will happen before it happens, and it can be undone.
 
+## Version numbering
+
+The production release is **1.0.0**, not 0.2: the major version tells users of 0.1.x that this is a new
+generation (new entities, a migration, a doorbell behaviour change), and Marketplace shows it as a clear upgrade.
+The dev channel (`cozify_hub_dev`) keeps its 0.x numbers until then. After 1.0.0: fixes 1.0.x, features 1.x.0,
+and a new major only for a change that needs user action. The migration in situation A ships in 1.0.0 itself.
+
 ## Two situations, one core
 
 | | A. Production upgrade | B. Trying the dev build |
 |---|---|---|
-| When | this code is released as `cozify_hub` 0.2+ | a tester installs `cozify_hub_dev` next to 0.1.x |
+| When | this code is released as `cozify_hub` 1.0.0 | a tester installs `cozify_hub_dev` next to 0.1.x |
 | Domain | stays `cozify_hub` | changes to `cozify_hub_dev` |
 | Trigger | automatic, at the first start after the update | offered in the config flow, user confirms |
 | HA mechanism | `async_migrate_entry` (config entry version 1 -> 2) | `er.async_update_entity_platform` |
