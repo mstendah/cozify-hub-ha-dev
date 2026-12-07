@@ -238,7 +238,11 @@ def placeholders(hass: HomeAssistant, entry, present: dict[str, int] | None = No
     }
 
 
-def async_remove_issue(hass: HomeAssistant, entry) -> None:
+def async_remove_issue(hass: HomeAssistant, entry, *, keep_ignored: bool = False) -> None:
+    if keep_ignored:
+        issue = ir.async_get(hass).async_get_issue(DOMAIN, issue_id(entry))
+        if issue is not None and issue.dismissed_version is not None:
+            return
     ir.async_delete_issue(hass, DOMAIN, issue_id(entry))
 
 

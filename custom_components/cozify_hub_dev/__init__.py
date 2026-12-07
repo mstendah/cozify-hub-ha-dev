@@ -130,7 +130,8 @@ async def _options_updated(hass: HomeAssistant, entry: CozifyConfigEntry) -> Non
 async def async_unload_entry(hass: HomeAssistant, entry: CozifyConfigEntry) -> bool:
     ok = await hass.config_entries.async_unload_platforms(entry, entry.runtime_data.loaded_platforms)
     if ok:
-        beta.async_remove_issue(hass, entry)
+        # An ignored issue is kept, so that "Ignore" survives reloads and restarts.
+        beta.async_remove_issue(hass, entry, keep_ignored=True)
         beta.forget_report(hass, entry.entry_id)
     return ok
 

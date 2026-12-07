@@ -301,3 +301,18 @@ def test_beta_texts_complete_in_every_language():
             assert "{mailto}" in send[step]["description"] and "{email}" in send[step]["description"]
         assert "{download}" in send["send"]["description"]
         assert "{download}" not in send["send_without_file"]["description"]
+
+
+async def test_ignore_survives_a_reload(hass, ctl):  # noqa: F811
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.cozify_hub_dev import beta
+    from custom_components.cozify_hub_dev.const import DOMAIN
+
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    reg = ir.async_get(hass)
+    reg.async_ignore(DOMAIN, beta.issue_id(entry), True)
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    issue = reg.async_get_issue(DOMAIN, beta.issue_id(entry))
+    assert issue is not None and issue.dismissed_version is not None
