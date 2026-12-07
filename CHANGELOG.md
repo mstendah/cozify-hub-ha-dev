@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.5 - dev channel
+English-first dashboard addresses.
+* **The dashboard tabs have English web addresses.** For example `/home`, `/sensors`, `/rules`, `/technology`,
+  `/diagnostics` and `/settings` instead of the Swedish names used before. The texts on the tabs still follow the
+  language of Home Assistant. If you have bookmarked a tab address or linked to one from another dashboard, update
+  the link.
+
 ## 0.6.4 - dev channel
 A Settings tab in the look of Cozify HAN.
 * **A new Settings tab** on the dashboard, always the last one. It has the read-only switch, now as a glowing card with

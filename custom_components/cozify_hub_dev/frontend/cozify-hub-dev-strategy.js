@@ -411,7 +411,7 @@ function homeView(h, l, lux, hass) {
   const top = [];
   if (h.read_only) top.push(full({ type: "markdown", content: `**${T(l, "read_only")}.** ${T(l, "read_only_note")}` }));
   if (lux) {
-    top.push(...statusCards(h, l, "diagnostik"));
+    top.push(...statusCards(h, l, "diagnostics"));
     const hero = [];
     const lights = h.devices.map((d) => d.entities.light).filter(Boolean);
     // the electricity meter (a device that measures power but controls nothing) is the whole home;
@@ -461,7 +461,7 @@ function homeView(h, l, lux, hass) {
           lux ? sized(controlTile(k, id, name, l, h.read_only), 4) : sized(plainControl(k, id, name), 6), id))],
     });
   }
-  return { title: T(l, "home"), path: "hem", icon: "mdi:home", type: "sections", max_columns: 3, sections };
+  return { title: T(l, "home"), path: "home", icon: "mdi:home", type: "sections", max_columns: 3, sections };
 }
 
 const PRIMARY = ["temperature", "active_power", "co2", "humidity", "lux", "pressure", "analog_value", "heating_demand",
@@ -509,7 +509,7 @@ function sensorsView(h, l, lux) {
       cards: [heading(area, areaIcon(devices)), grid(tiles.map(([c, id]) => whenAnswers(c, id)), 2)] });
   }
   if (!sections.length) sections.push({ type: "grid", cards: [{ type: "markdown", content: T(l, "no_sensors") }] });
-  return { title: T(l, "sensors"), path: "sensorer", icon: "mdi:thermometer", type: "sections", max_columns: 3, sections };
+  return { title: T(l, "sensors"), path: "sensors", icon: "mdi:thermometer", type: "sections", max_columns: 3, sections };
 }
 
 function rulesView(h, l, lux, hass) {
@@ -542,7 +542,7 @@ function rulesView(h, l, lux, hass) {
     cards.push({ type: "entities", show_header_toggle: false, state_color: true,
       entities: h.rules.map((id) => ({ entity: id, name: shortName(hass, id, h) })) });
   }
-  return { title: T(l, "rules"), path: "regler", icon: "mdi:robot", type: "sections", max_columns: 2,
+  return { title: T(l, "rules"), path: "rules", icon: "mdi:robot", type: "sections", max_columns: 2,
     sections: [{ type: "grid", cards }] };
 }
 
@@ -595,7 +595,7 @@ function techView(h, l, lux) {
   // no title on the graph itself: it renders twice the size of the other headings
   if (h.hub.connection) sections.push({ type: "grid", cards: [heading(T(l, "connection_7d"), "mdi:lan-connect"),
     { type: "history-graph", hours_to_show: 168, entities: [{ entity: h.hub.connection, name: T(l, "connection") }] }] });
-  return { title: T(l, "tech"), path: "teknik", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
+  return { title: T(l, "tech"), path: "technology", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
 }
 
 // A compact list rather than a table: the lines wrap on a phone and need no horizontal scrolling.
@@ -620,7 +620,7 @@ function diagnosticsView(h, l, lux, problemReport) {
   const groups = [...byArea(devs, l)].map(([a, list]) => `**${esc(a)}**  \n` + list.map((d) =>
     `{{ '❌' if ${offline(d)} else '✅' }} ${esc(d.name)}{{ ' 🪫' if ${low(d)} else '' }}`).join("  \n"));
   const list = { type: "markdown", content: groups.join("\n\n") };
-  return { title: T(l, "diagnostics"), path: "diagnostik", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
+  return { title: T(l, "diagnostics"), path: "diagnostics", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
     sections: [
       { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"), attention,
         ...(problemReport ? [{ type: "button", name: T(l, "report_problem"), icon: "mdi:email-alert-outline",
@@ -648,7 +648,7 @@ function settingsView(h, l, lux, problemReport) {
     ...(problemReport ? [link(T(l, "report_problem"), T(l, "report_problem_d"), "mdi:email-fast-outline", "129,199,132", integration)] : []),
     link(T(l, "set_repairs"), T(l, "set_repairs_d"), "mdi:wrench-outline", "239,154,154", "/config/repairs"),
     full({ type: "markdown", text_only: true, content: `<font color="gray">${T(l, "set_note")}</font>` })];
-  return { title: T(l, "settings"), path: "installningar", icon: "mdi:cog-outline", type: "sections", max_columns: 2,
+  return { title: T(l, "settings"), path: "settings", icon: "mdi:cog-outline", type: "sections", max_columns: 2,
     sections: [{ type: "grid", cards }] };
 }
 
@@ -689,7 +689,7 @@ function luxTechView(h, l) {
   // no title on the graph itself: it renders twice the size of the other headings
   if (h.hub.connection) sections.push({ type: "grid", cards: [heading(T(l, "connection_7d"), "mdi:lan-connect"),
     { type: "history-graph", hours_to_show: 168, entities: [{ entity: h.hub.connection, name: T(l, "connection") }] }] });
-  return { title: T(l, "tech"), path: "teknik", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
+  return { title: T(l, "tech"), path: "technology", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
 }
 
 function luxDiagnosticsView(h, l, problemReport) {
@@ -717,7 +717,7 @@ function luxDiagnosticsView(h, l, problemReport) {
       '<div style="display:flex;flex-wrap:wrap;gap:4px 14px">' + g.d.map((d) =>
         '<span style="display:inline-flex;gap:7px;align-items:flex-start">' + dot(off(d) ? RED : low(d) ? AMBER : GREEN) + '<span>' + d.n + '</span></span>').join('') +
       '</div>').join('');`;
-  return { title: T(l, "diagnostics"), path: "diagnostik", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
+  return { title: T(l, "diagnostics"), path: "diagnostics", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
     sections: [
       { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"),
         luxPanel({ entity: update[0], update, htmlJs: attention, rgbJs: `${problems} ? '239,83,80' : '102,187,106'` }),

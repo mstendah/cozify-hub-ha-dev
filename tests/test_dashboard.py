@@ -32,7 +32,7 @@ async def test_websocket_lists_devices_by_area(hass, setup, hass_ws_client):
     devreg = dr.async_get(hass)
     lamp = _device(hass, LIGHT)
     area = ar.async_get(hass).async_create("Vardagsrum")
-    devreg.async_update_device(lamp.id, area_id=area.id, name_by_user="Läslampa")
+    devreg.async_update_device(lamp.id, area_id=area.id, name_by_user="Reading lamp")
 
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": f"{DOMAIN}/dashboard"})
@@ -46,7 +46,7 @@ async def test_websocket_lists_devices_by_area(hass, setup, hass_ws_client):
     assert hub["scenes"] and all(s.startswith("scene.") for s in hub["scenes"]) and SCENE
 
     by_name = {d["name"]: d for d in hub["devices"]}
-    lamp_item = by_name["Läslampa"]
+    lamp_item = by_name["Reading lamp"]
     assert lamp_item["area"] == "Vardagsrum"
     assert lamp_item["entities"]["light"].startswith("light.")
     assert "reachable" in lamp_item["entities"]
@@ -90,18 +90,18 @@ def _render(payload: dict, config: dict, states: dict | None = None) -> dict:
 async def test_strategy_renders_normal_and_advanced(hass, ctl):  # noqa: F811
     devreg = dr.async_get(hass)
     lamp = _device(hass, LIGHT)
-    devreg.async_update_device(lamp.id, area_id=ar.async_get(hass).async_create("Kök").id)
+    devreg.async_update_device(lamp.id, area_id=ar.async_get(hass).async_create("Kitchen").id)
     payload = {"hubs": hubs(hass)}
 
     normal = _render(payload, {})
-    assert [v["path"] for v in normal["views"]] == ["hem", "sensorer", "installningar"]
+    assert [v["path"] for v in normal["views"]] == ["home", "sensors", "settings"]
     assert normal["views"][0]["title"] == "Hem"
     text = json.dumps(normal, ensure_ascii=False)
-    assert "custom:button-card" in text and "Kök" in text and "Övrigt" in text
+    assert "custom:button-card" in text and "Kitchen" in text and "Övrigt" in text
     assert "scene.turn_on" in text
 
     advanced = _render(payload, {"advanced": True, "language": "fi"})
-    assert [v["path"] for v in advanced["views"]] == ["hem", "sensorer", "regler", "teknik", "diagnostik", "installningar"]
+    assert [v["path"] for v in advanced["views"]] == ["home", "sensors", "rules", "technology", "diagnostics", "settings"]
     assert advanced["views"][0]["title"] == "Koti"
 
     plain = _render(payload, {"luxury": False, "language": "en"})
@@ -143,10 +143,10 @@ def _by_path(cfg, path):
 
 def test_orphans_are_pruned_and_unnamed_devices_named():
     payload = _hub(
-        [_dev(1, "Lamp", "Kök", light="light.a", temperature="sensor.t1"),
-         _dev(2, "Ghost", "Kök", light="light.gone"),
-         _dev(3, "?", "Kök", temperature="sensor.t3"),
-         _dev(4, "", "Kök", temperature="sensor.t4")],
+        [_dev(1, "Lamp", "Kitchen", light="light.a", temperature="sensor.t1"),
+         _dev(2, "Ghost", "Kitchen", light="light.gone"),
+         _dev(3, "?", "Kitchen", temperature="sensor.t3"),
+         _dev(4, "", "Kitchen", temperature="sensor.t4")],
         rules=["switch.r1", "switch.r_gone"], scenes=["scene.s1", "scene.s_gone"])
     states = {i: _st() for i in ["light.a", "sensor.t1", "sensor.t3", "sensor.t4", "switch.r1", "scene.s1", "sensor.conn"]}
     text = json.dumps(_render(payload, {"advanced": True, "language": "en"}, states))
@@ -162,13 +162,13 @@ def test_orphans_are_pruned_and_unnamed_devices_named():
 
 def test_sensors_hide_silent_devices_and_room_badges_skip_fridges():
     payload = _hub([
-        _dev(1, "Jääkaappi", "Kök", temperature="sensor.fridge_t", humidity="sensor.fridge_h"),
-        _dev(2, "Ilma", "Kök", temperature="sensor.air_t", pressure="sensor.air_p", energy_today="sensor.air_e",
+        _dev(1, "Jääkaappi", "Kitchen", temperature="sensor.fridge_t", humidity="sensor.fridge_h"),
+        _dev(2, "Air", "Kitchen", temperature="sensor.air_t", pressure="sensor.air_p", energy_today="sensor.air_e",
              light="light.k"),
         _dev(3, "Ensam kyl", "Skafferi", temperature="sensor.only_fridge_t", switch="switch.sk"),
     ])
     cfg = _render(payload, {"language": "en"})
-    sensors = _by_path(cfg, "sensorer")
+    sensors = _by_path(cfg, "sensors")
     for section in sensors["sections"]:
         assert section["visibility"][0]["condition"] == "or"
         tiles = section["cards"][1]["cards"]
@@ -179,21 +179,21 @@ def test_sensors_hide_silent_devices_and_room_badges_skip_fridges():
             assert [c["state_not"] for c in cond["conditions"]] == ["unavailable", "unknown"]
             assert {c["entity"] for c in cond["conditions"]} == {tile["entity"]}
     plain = _render(payload, {"language": "en", "luxury": False})
-    assert all("visibility" in t for s in _by_path(plain, "sensorer")["sections"] for t in s["cards"][1]["cards"])
+    assert all("visibility" in t for s in _by_path(plain, "sensors")["sections"] for t in s["cards"][1]["cards"])
 
-    home = _by_path(cfg, "hem")
+    home = _by_path(cfg, "home")
     badges = {s["cards"][0]["heading"]: s["cards"][0].get("badges", []) for s in home["sections"][1:]}
-    assert [b["entity"] for b in badges["Kök"]] == ["sensor.air_t"]  # no humidity: only the fridge has it
+    assert [b["entity"] for b in badges["Kitchen"]] == ["sensor.air_t"]  # no humidity: only the fridge has it
     assert badges["Skafferi"] == []  # the only temperature is a fridge
 
 
 def test_pressure_and_energy_formatting_in_templates():
-    payload = _hub([_dev(1, "Ilma", "Kök", temperature="sensor.t", pressure="sensor.p", energy_today="sensor.e")])
-    text = json.dumps(_by_path(_render(payload, {"language": "sv"}), "sensorer"), ensure_ascii=False)
+    payload = _hub([_dev(1, "Air", "Kitchen", temperature="sensor.t", pressure="sensor.p", energy_today="sensor.e")])
+    text = json.dumps(_by_path(_render(payload, {"language": "sv"}), "sensors"), ensure_ascii=False)
     assert "u === 'Pa'" in text and "' idag'" in text
     node = shutil.which("node")
     if node:  # evaluate the sub line for real
-        cfg = _by_path(_render(payload, {"language": "sv"}), "sensorer")
+        cfg = _by_path(_render(payload, {"language": "sv"}), "sensors")
         tile = cfg["sections"][0]["cards"][1]["cards"][0]
         sub = tile["custom_fields"]["sub"][3:-3]
         out = subprocess.run([node, "-e", f"""
@@ -206,29 +206,29 @@ def test_pressure_and_energy_formatting_in_templates():
 
 
 def test_rule_tiles_show_the_devices_they_use():
-    payload = _hub([_dev(1, "Termostat", "Kök", temperature="sensor.t"), _dev(2, "Lamp", "Kök", light="light.a"),
-                    _dev(3, "Pump", "Kök", switch="switch.p"), _dev(4, "Fläkt <b>", "Kök", fan="fan.f")],
+    payload = _hub([_dev(1, "Thermostat", "Kitchen", temperature="sensor.t"), _dev(2, "Lamp", "Kitchen", light="light.a"),
+                    _dev(3, "Pump", "Kitchen", switch="switch.p"), _dev(4, "Fan <b>", "Kitchen", fan="fan.f")],
                    rules=["switch.r1", "switch.r2", "switch.r3"])
     states = {i: _st() for i in ["sensor.t", "light.a", "switch.p", "fan.f", "sensor.conn"]}
     states["switch.r1"] = _st(inputs={"thermos": ["uuid-1"]}, outputs={"devices": ["uuid-2", "uuid-1"], "scenes": []})
     states["switch.r2"] = _st(inputs={"x": ["uuid-1", "uuid-2"]}, outputs={"devices": ["uuid-3", "uuid-4", "nope"]})
     states["switch.r3"] = _st(inputs={}, outputs={"devices": ["unknown"]})
-    rules = _by_path(_render(payload, {"advanced": True, "language": "en"}, states), "regler")
+    rules = _by_path(_render(payload, {"advanced": True, "language": "en"}, states), "rules")
     tiles = {t["entity"]: t for t in rules["sections"][0]["cards"][2]["cards"]}
     info = {k: t["custom_fields"]["info"] for k, t in tiles.items()}
-    assert info["switch.r1"] == '[[[ return "Termostat, Lamp"; ]]]'
-    assert info["switch.r2"] == '[[[ return "Termostat, Lamp +2"; ]]]'
+    assert info["switch.r1"] == '[[[ return "Thermostat, Lamp"; ]]]'
+    assert info["switch.r2"] == '[[[ return "Thermostat, Lamp +2"; ]]]'
     assert info["switch.r3"] == ""
     states["switch.r1"] = _st(inputs={"t": ["uuid-4"]})
-    esc = _by_path(_render(payload, {"advanced": True}, states), "regler")["sections"][0]["cards"][2]["cards"][0]
+    esc = _by_path(_render(payload, {"advanced": True}, states), "rules")["sections"][0]["cards"][2]["cards"][0]
     assert "&lt;b&gt;" in esc["custom_fields"]["info"]
 
 
 def test_technology_graph_has_no_title():
-    payload = _hub([_dev(1, "Lamp", "Kök", light="light.a")])
+    payload = _hub([_dev(1, "Lamp", "Kitchen", light="light.a")])
     payload["hubs"][0]["hub"]["read_only"] = "switch.ro"
     for lux in (True, False):
-        tech = _by_path(_render(payload, {"advanced": True, "luxury": lux, "language": "en"}), "teknik")
+        tech = _by_path(_render(payload, {"advanced": True, "luxury": lux, "language": "en"}), "technology")
         graph_section = tech["sections"][1]["cards"]
         assert graph_section[0]["type"] == "heading" and graph_section[0]["heading"] == "Connection, 7 days"
         graph = graph_section[1]
@@ -237,20 +237,20 @@ def test_technology_graph_has_no_title():
 
 
 def test_settings_view_has_the_switch_and_the_links():
-    payload = _hub([_dev(1, "Lamp", "Kök", light="light.a")])
+    payload = _hub([_dev(1, "Lamp", "Kitchen", light="light.a")])
     payload["hubs"][0]["hub"]["read_only"] = "switch.ro"
     payload["problem_report"] = True
     for advanced in (False, True):
         for lux in (True, False):
             cfg = _render(payload, {"advanced": advanced, "luxury": lux, "language": "en"})
-            settings = _by_path(cfg, "installningar")
+            settings = _by_path(cfg, "settings")
             assert cfg["views"][-1] is settings and settings["title"] == "Settings"
             text = json.dumps(settings)
             assert "switch.ro" in text and "Report a problem" in text and "/config/repairs" in text
             assert text.count("/config/integrations/integration/cozify_hub_dev") == 2     # settings and report
             assert ("custom:button-card" in text) is lux
     payload["problem_report"] = False
-    text = json.dumps(_by_path(_render(payload, {"language": "en"}), "installningar"))
+    text = json.dumps(_by_path(_render(payload, {"language": "en"}), "settings"))
     assert "Report a problem" not in text
 
 
@@ -267,14 +267,14 @@ def _find_navigation(o, path, found):
 
 def test_report_problem_button_only_when_the_flag_is_true():
     """One button in the Diagnostics view (luxury and plain), opening the integration page."""
-    payload = _hub([{"device_id": "d", "id": "1", "name": "Lamp", "area": "Kök", "area_icon": None,
+    payload = _hub([{"device_id": "d", "id": "1", "name": "Lamp", "area": "Kitchen", "area_icon": None,
                      "entities": {"reachable": "binary_sensor.lamp_reachable"}}])
     path = "/config/integrations/integration/cozify_hub_dev"
     for lux in (True, False):
         for flag, count in ((True, 1), (False, 0), (None, 0)):
             data = {**payload, **({} if flag is None else {"problem_report": flag})}
             cfg = _render(data, {"advanced": True, "luxury": lux, "language": "sv"})
-            view = next(v for v in cfg["views"] if v["path"] == "diagnostik")
+            view = next(v for v in cfg["views"] if v["path"] == "diagnostics")
             found: list = []
             _find_navigation(view, path, found)
             assert len(found) == count, (lux, flag)
@@ -328,7 +328,7 @@ def test_strategy_dictionaries_have_the_same_keys_in_every_language():
 
 def _rich_payload(read_only: bool = False) -> tuple[dict, dict]:
     payload = _hub(
-        [_dev(1, "Lamp", "Kök", light="light.a", temperature="sensor.t", reachable="binary_sensor.r1", battery_low="binary_sensor.b1",
+        [_dev(1, "Lamp", "Kitchen", light="light.a", temperature="sensor.t", reachable="binary_sensor.r1", battery_low="binary_sensor.b1",
               active_power="sensor.w", switch="switch.p", climate="climate.c", cover="cover.v", fan="fan.f", valve="valve.x",
               power="binary_sensor.pw", fan_speed="sensor.fs", motion="binary_sensor.m"),
          _dev(2, "Plug", None, active_power="sensor.w2", reachable="binary_sensor.r2")],
