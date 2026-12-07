@@ -1,4 +1,55 @@
 {
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cozify Hub (dev)",
+        "menu_options": {
+          "settings": "Yhteys ja asetukset",
+          "report_problem": "Ilmoita ongelmasta: valmis sähköposti tukeen"
+        }
+      },
+      "settings": {
+        "title": "Yhteys",
+        "description": "Home Assistant käyttää paikallista verkkoa, kun hubi on tavoitettavissa, ja siirtyy tarvittaessa Cozifyn pilvivälitykseen.",
+        "data": {
+          "host": "Hubin IP-osoite / isäntänimi (valinnainen)",
+          "prefer_local": "Suosi paikallista yhteyttä",
+          "read_only": "Vain luku (älä koskaan kirjoita hubiin; ohjattavat entiteetit korvataan antureilla)",
+          "appliance_devices": "Tunnetut kodinkoneet (oikea vastaus Cozify HAN:lle)",
+          "invert_covers": "Käännä verhojen ja kaihtimien asennot"
+        },
+        "data_description": {
+          "appliance_devices": "Ei oppimista: kerrot, mikä hubin laite ohjaa mitäkin kodinkonetta (pistorasia, jossa astianpesukone on, saunan kiukaan rele, sähköpatteria ohjaava termostaatti). Jokainen laite saa anturin Kodinkone käynnissä, ja jokainen käynnistys ja pysäytys ilmoitetaan tapahtumana cozify_hub_dev_appliance, jotta Cozify HAN voi käyttää niitä oikeana vastauksena oppiessaan mittaritiedoista. Mittareita ja valoja ei listata. Hubiin ei kirjoiteta mitään.",
+          "invert_covers": "Kytke päälle, jos verhosi näkyvät auki, kun ne ovat kiinni (moottori ilmoittaa 0:n auki). Koskee asentoa, auki/kiinni-komentoja ja vain luku -tilan asentoanturia."
+        }
+      },
+      "report_problem": {
+        "title": "Ilmoita ongelmasta",
+        "description": "Kerro omin sanoin, mikä on vialla. Seuraavalla sivulla saat valmiin sähköpostin osoitteeseen {address} ja siinä vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nMukana ei koskaan ole: sarjanumeroita, verkko-osoitteita, Wi-Fi-verkon nimiä, salasanoja tai avaimia, sähköpostiosoitteita eikä huoneiden nimiä.",
+        "data": {
+          "report_area": "Mistä on kyse?",
+          "report_when": "Milloin se tapahtui?",
+          "report_text": "Mitä tapahtui?",
+          "report_names": "Lähetä laitteideni, sääntöjeni ja tilanteideni nimet"
+        },
+        "data_description": {
+          "report_text": "Mitä teit, mitä odotit ja mitä näit sen sijaan.",
+          "report_names": "Nimien avulla voi löytää vian, esimerkiksi verhon, joka näkyy lamppuna. Kytke pois, jos haluat lähettää ne numeroituina (device 1, rule 1, scene 1)."
+        }
+      },
+      "report_fits": {
+        "title": "Lähetä raportti",
+        "description": "**1.** [Avaa sähköposti osoitteeseen {address}]({mailto})\n\nSe on valmiiksi täytetty. Lue se, lisää halutessasi jotain tietolohkon yläpuolelle ja lähetä se.\n\n**2.** Eikö sähköpostisovellus avautunut? [Lataa raporttitiedosto]({file}) ja liitä se sähköpostiin osoitteeseen **{address}** otsikolla **{subject}**. Latauslinkki toimii 30 minuuttia.\n\nPaina Lähetä, kun olet valmis."
+      },
+      "report_file": {
+        "title": "Lähetä raportti",
+        "description": "Tietoa on enemmän kuin sähköpostilinkkiin mahtuu, joten se lähetetään tiedostona.\n\n**1.** [Lataa raporttitiedosto]({file}) (linkki toimii 30 minuuttia)\n\n**2.** [Avaa sähköposti osoitteeseen {address}]({mailto}) ja liitä tiedosto ennen lähettämistä.\n\nEikö sähköpostisovellus avautunut? Kirjoita osoitteeseen **{address}** otsikolla **{subject}** ja liitä tiedosto.\n\nPaina Lähetä, kun olet valmis."
+      }
+    },
+    "abort": {
+      "not_available": "Ongelmasta ilmoittaminen ei ole käytettävissä tässä versiossa."
+    }
+  },
   "issues": {
     "beta_test": {
       "title": "Auta testaamaan Cozify-laitteitasi",
@@ -53,6 +104,25 @@
         "yes": "Kyllä",
         "no": "Ei",
         "not_tested": "Ei testattu"
+      }
+    },
+    "report_area": {
+      "options": {
+        "devices": "Laitteessa on vikaa",
+        "rules": "Sääntö ei toimi odotetusti",
+        "scenes": "Tilanne ei toimi odotetusti",
+        "values": "Arvot (lämpötila, teho, asennot) ovat väärin",
+        "connection": "Yhteys hubiin",
+        "dashboard": "Näkymä",
+        "other": "Jokin muu"
+      }
+    },
+    "report_when": {
+      "options": {
+        "hour": "Viimeisen tunnin aikana",
+        "today": "Tänään",
+        "day": "Viimeisen 24 tunnin aikana",
+        "week": "Viimeisen viikon aikana"
       }
     }
   }

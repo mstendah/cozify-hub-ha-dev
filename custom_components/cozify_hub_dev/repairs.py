@@ -76,13 +76,9 @@ class BetaTestFlow(RepairsFlow):
         )
 
     async def _async_show_send(self, entry) -> FlowResult:
-        report = beta.build_report(self.hass, entry, self._answers, self._notes)
-        beta.store_report(self.hass, entry.entry_id, report)
-        download = beta.download_path(self.hass, entry.entry_id)
-        holders = {
-            **beta.placeholders(self.hass, entry),
-            "mailto": beta.mailto_url(report, self.hass.config.language),
-        }
+        made = beta.build_mail(self.hass, entry, self._answers, self._notes)
+        download = made["file_url"]
+        holders = {**beta.placeholders(self.hass, entry), "mailto": made["mailto"]}
         if download:
             holders["download"] = download
         # Without a web server there is no file to link to: a variant of the step leaves that line out.
@@ -107,5 +103,4 @@ class BetaTestFlow(RepairsFlow):
         self.hass.config_entries.async_update_entry(
             entry, options={**entry.options, CONF_BETA_REPORTED: beta.integration_version(self.hass)}
         )
-        beta.forget_report(self.hass, entry.entry_id)
         return self.async_create_entry(data={})

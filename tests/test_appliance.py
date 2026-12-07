@@ -143,6 +143,7 @@ async def test_options_select_and_deselect(hass: HomeAssistant, entry, fake_hub)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "settings"})
     r = await hass.config_entries.options.async_configure(
         r["flow_id"], {"host": "192.0.2.10", "prefer_local": True, "read_only": True,
                        "appliance_devices": [SOCKET]},
@@ -154,6 +155,7 @@ async def test_options_select_and_deselect(hass: HomeAssistant, entry, fake_hub)
     assert _sensor(hass, SOCKET) and hass.states.get(_sensor(hass, SOCKET))
 
     r = await hass.config_entries.options.async_init(entry.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "settings"})
     r = await hass.config_entries.options.async_configure(
         r["flow_id"], {"host": "192.0.2.10", "prefer_local": True, "read_only": True, "appliance_devices": []},
     )

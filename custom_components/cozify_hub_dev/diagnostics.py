@@ -34,9 +34,12 @@ class Anonymizer:
 
     Numbering follows the sorted original ids, so the same installation gives the same
     placeholders in every download. The originals never reach the output.
+
+    ``keep`` lists kinds of names that scrub() leaves alone ("devices", "scenes", "rules"): the problem
+    report sends those on purpose unless the user turns that off. Room and hub names are always scrubbed.
     """
 
-    def __init__(self, c) -> None:
+    def __init__(self, c, keep: frozenset[str] | set[str] = frozenset()) -> None:
         self._ids: dict[str, str] = {}
         self._names: set[str] = set()
         for prefix, label, store in (
@@ -46,14 +49,17 @@ class Anonymizer:
             for n, key in enumerate(sorted(store), 1):
                 self._ids[key] = f"{prefix}-{n}"
                 self._ids[f"label:{key}"] = f"{label} {n}"
-        for dev in c.devices.values():
-            self._names.add(dev.get("name"))
+        if "devices" not in keep:
+            for dev in c.devices.values():
+                self._names.add(dev.get("name"))
         for room in c.rooms.values():
             self._names.add(room.get("name"))
-        for sc in c.scenes.values():
-            self._names.add(sc.get("name"))
-        for rule in c.rules.values():
-            self._names.add((rule.get("config") or {}).get("name"))
+        if "scenes" not in keep:
+            for sc in c.scenes.values():
+                self._names.add(sc.get("name"))
+        if "rules" not in keep:
+            for rule in c.rules.values():
+                self._names.add((rule.get("config") or {}).get("name"))
         self._names.add(getattr(c.client, "name", None))
         self._names = {n for n in self._names if isinstance(n, str) and len(n.strip()) >= 5}
 

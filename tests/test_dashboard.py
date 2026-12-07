@@ -234,3 +234,33 @@ def test_technology_graph_has_no_title_and_read_only_tile_is_wide():
         assert graph["type"] == "history-graph" and "title" not in graph
     tile = _by_path(_render(payload, {"advanced": True, "language": "en"}), "teknik")["sections"][0]["cards"][-1]
     assert tile["entity"] == "switch.ro" and tile["grid_options"]["columns"] == 12
+
+
+def _find_navigation(o, path, found):
+    if isinstance(o, dict):
+        if (o.get("tap_action") or {}).get("navigation_path") == path:
+            found.append(o)
+        for v in o.values():
+            _find_navigation(v, path, found)
+    elif isinstance(o, list):
+        for v in o:
+            _find_navigation(v, path, found)
+
+
+def test_report_problem_button_only_when_the_flag_is_true():
+    """One button in the Diagnostics view (luxury and plain), opening the integration page."""
+    payload = _hub([{"device_id": "d", "id": "1", "name": "Lamp", "area": "Kök", "area_icon": None,
+                     "entities": {"reachable": "binary_sensor.lamp_reachable"}}])
+    path = "/config/integrations/integration/cozify_hub_dev"
+    for lux in (True, False):
+        for flag, count in ((True, 1), (False, 0), (None, 0)):
+            data = {**payload, **({} if flag is None else {"problem_report": flag})}
+            cfg = _render(data, {"advanced": True, "luxury": lux, "language": "sv"})
+            view = next(v for v in cfg["views"] if v["path"] == "diagnostik")
+            found: list = []
+            _find_navigation(view, path, found)
+            assert len(found) == count, (lux, flag)
+            if count:
+                assert found[0]["name"] == "Rapportera ett problem" and len(view["sections"]) == 2
+                # at the end of the Needs attention section, no section of its own
+                assert view["sections"][0]["cards"][-1] is not None and view["sections"][0]["cards"][-1]["name"] == found[0]["name"]

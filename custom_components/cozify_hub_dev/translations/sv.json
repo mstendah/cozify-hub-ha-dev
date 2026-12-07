@@ -1,4 +1,55 @@
 {
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cozify Hub (dev)",
+        "menu_options": {
+          "settings": "Anslutning och inställningar",
+          "report_problem": "Rapportera ett problem: ett färdigt mejl till supporten"
+        }
+      },
+      "settings": {
+        "title": "Anslutning",
+        "description": "Home Assistant använder det lokala nätverket när huben går att nå och faller tillbaka på Cozifys molnrelä.",
+        "data": {
+          "host": "Hubbens IP-adress / värdnamn (valfritt)",
+          "prefer_local": "Föredra lokal anslutning",
+          "read_only": "Skrivskyddad (skriv aldrig till huben; styrbara entiteter ersätts av sensorer)",
+          "appliance_devices": "Kända apparater (facit för Cozify HAN)",
+          "invert_covers": "Vänd gardinernas och persiennernas lägen"
+        },
+        "data_description": {
+          "appliance_devices": "Ingen inlärning: du anger vilken enhet i huben som styr vilken apparat (uttaget diskmaskinen sitter i, bastuaggregatets relä, en termostat som styr en elradiator). Varje enhet får en sensor Apparat igång, och varje start och stopp meddelas som händelsen cozify_hub_dev_appliance, så att Cozify HAN kan använda dem som facit när den lär sig av mätardata. Mätare och lampor listas inte. Inget skrivs till huben.",
+          "invert_covers": "Slå på om dina gardiner visas som öppna när de är stängda (motorn rapporterar 0 som öppet). Gäller läge, öppna/stäng och den skrivskyddade lägessensorn."
+        }
+      },
+      "report_problem": {
+        "title": "Rapportera ett problem",
+        "description": "Berätta med egna ord vad som är fel. På nästa sida får du ett färdigt mejl till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nAldrig med: serienummer, nätverksadresser, wifi-namn, lösenord eller nycklar, e-postadresser och rummens namn.",
+        "data": {
+          "report_area": "Vad gäller det?",
+          "report_when": "När hände det?",
+          "report_text": "Vad hände?",
+          "report_names": "Ta med namnen på mina enheter, regler och scener"
+        },
+        "data_description": {
+          "report_text": "Vad du gjorde, vad du väntade dig och vad du såg i stället.",
+          "report_names": "Med namnen går det att hitta ett fel som att en gardin visas som en lampa. Stäng av för att skicka dem numrerade i stället (device 1, rule 1, scene 1)."
+        }
+      },
+      "report_fits": {
+        "title": "Skicka rapporten",
+        "description": "**1.** [Öppna mejlet till {address}]({mailto})\n\nDet är ifyllt. Läs det, lägg gärna till något ovanför datablocket och skicka det.\n\n**2.** Öppnades inte mejlappen? [Ladda ner rapportfilen]({file}) och bifoga den i ett mejl till **{address}** med ämnet **{subject}**. Nedladdningslänken fungerar i 30 minuter.\n\nTryck på Skicka när du är klar."
+      },
+      "report_file": {
+        "title": "Skicka rapporten",
+        "description": "Det är mer data än som ryms i en mejllänk, så den skickas som en fil.\n\n**1.** [Ladda ner rapportfilen]({file}) (länken fungerar i 30 minuter)\n\n**2.** [Öppna mejlet till {address}]({mailto}) och bifoga filen innan du skickar det.\n\nÖppnades inte mejlappen? Skriv till **{address}** med ämnet **{subject}** och bifoga filen.\n\nTryck på Skicka när du är klar."
+      }
+    },
+    "abort": {
+      "not_available": "Att rapportera ett problem finns inte i den här versionen."
+    }
+  },
   "issues": {
     "beta_test": {
       "title": "Hjälp oss testa dina Cozify-enheter",
@@ -53,6 +104,25 @@
         "yes": "Ja",
         "no": "Nej",
         "not_tested": "Inte testat"
+      }
+    },
+    "report_area": {
+      "options": {
+        "devices": "Något är fel med en enhet",
+        "rules": "En regel fungerar inte som den ska",
+        "scenes": "En scen fungerar inte som den ska",
+        "values": "Värden (temperatur, effekt, lägen) är fel",
+        "connection": "Anslutningen till huben",
+        "dashboard": "Panelen",
+        "other": "Något annat"
+      }
+    },
+    "report_when": {
+      "options": {
+        "hour": "Inom den senaste timmen",
+        "today": "Idag",
+        "day": "Inom de senaste 24 timmarna",
+        "week": "Inom den senaste veckan"
       }
     }
   }

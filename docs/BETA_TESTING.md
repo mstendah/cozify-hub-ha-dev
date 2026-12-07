@@ -77,22 +77,24 @@ before sending if you want to see for yourself.
 
 ## For Cozify support
 
-Each report arrives as an email to support@cozify.fi with a readable summary (versions, answers, notes) and, at the
-end, a block between `-----BEGIN COZIFY HUB BETA REPORT-----` and `-----END COZIFY HUB BETA REPORT-----`: the full
-report as compressed text. The block may be quoted (`>`) or have Windows line endings; that does not matter. If the
-report was too long for the email link, the tester is asked to attach `cozify-hub-beta-report.json` instead (plain
-JSON, nothing to decode).
+Each report arrives as an email to support@cozify.fi with the subject `Cozify HUB HomeAssistant: beta test (<version>)`,
+a readable summary (versions, answers, notes) and, at the end, a block between
+`-----BEGIN COZIFY HOMEASSISTANT REPORT-----` and `-----END COZIFY HOMEASSISTANT REPORT-----`: the full report as
+compressed text, in the format shared with the problem reports ([PROBLEM_REPORT_STANDARD.md](PROBLEM_REPORT_STANDARD.md),
+`kind` is `beta`). The block may be quoted (`>`) or have Windows line endings; that does not matter. If the report was too
+long for the email link, the mail says so and the tester is asked to attach the downloaded report file instead (it
+starts with `Subject:` and `To:` lines and holds the same block).
 
-Save the email as a text or `.eml` file and decode it with the tool in this repository (Python 3, standard library
-only, Home Assistant is not needed):
+Save the email or the file as text and decode it with the tool in this repository (Python 3, standard library only, Home
+Assistant is not needed). The same tool decodes problem reports:
 
-    tools/decode_beta_report.py mail.eml                      # prints the report as JSON
-    tools/decode_beta_report.py mail.eml --fixture tests/fixtures/beta
-                                                              # also writes beta_<family>_<n>.json per device
+    python tools/decode_report.py mail.eml                    # prints the report as JSON
+    python tools/decode_report.py mail.eml --fixture beta.json  # saves it as a test fixture, the tester's text removed
 
-The `--fixture` files hold one beta device each (anonymous id, manufacturer, model, capabilities, raw state and, for
-air conditioners, `mode_capabilities`), ready to be used as test fixtures. In the report, `answers` holds the
-tester's answers per family (`yes`, `no` or `not_tested`); a `no` or a note on a family is the thing to look into.
+In the report, `data.answers` holds the tester's answers per family (`yes`, `no` or `not_tested`); a `no` or a note
+(`report.text`) on a family is the thing to look into. `data.beta_devices` holds one entry per beta device (anonymous id,
+manufacturer, model, capabilities, raw state and, for air conditioners, `mode_capabilities`).
 
-To turn the whole programme off in a production build, set `BETA_PROGRAM = False` in
-`custom_components/cozify_hub_dev/beta.py`: no repair item and no button are created.
+To turn the beta programme off in a production build, set `BETA_PROGRAM = False` in
+`custom_components/cozify_hub_dev/beta.py`: no repair item and no button are created. Reporting a problem
+([PROBLEM_REPORT.md](PROBLEM_REPORT.md)) is a separate switch and stays on.

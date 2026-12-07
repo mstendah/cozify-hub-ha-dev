@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.0 - dev channel
+Report a problem to Cozify support from inside Home Assistant.
+* **Report a problem.** *Settings > Devices & services > Cozify Hub (dev) > Configure* now starts with a menu:
+  *Connection and settings* (as before) and *Report a problem*. You say what it is about, when it happened and what
+  happened, and get a finished mail to support@cozify.fi that your own mail app sends. Nothing is sent by Home
+  Assistant, and you see everything first. The same report is also offered as a file (link valid for 30 minutes),
+  which is used when there is more data than fits in a mail link.
+* **What is in it, and what is not.** Versions, how the hub is connected, counts, your devices, rules and scenes with
+  what they report, the integration's own warnings and errors. Never the hub id, device ids, addresses, keys, mail
+  addresses, entity ids or room names. A switch leaves out your own names (they become device 1, rule 1, scene 1).
+* **A button on the dashboard.** The Diagnostics view has a *Report a problem* button (Rapportera ett problem,
+  Ilmoita ongelmasta) that opens the integration page.
+* **One format for all Cozify integrations.** Reports follow the shared standard in
+  [docs/PROBLEM_REPORT_STANDARD.md](docs/PROBLEM_REPORT_STANDARD.md), the same as Cozify HAN. The beta test report now
+  uses it too (subject `Cozify HUB HomeAssistant: beta test (<version>)`), and its download is a text file.
+  `tools/decode_beta_report.py` is replaced by `tools/decode_report.py`, which reads both kinds of report.
+* Reporting a problem is a permanent part of the integration. The beta test programme remains a separate switch.
+* Texts in English, Swedish and Finnish (the options pages of the Swedish and Finnish versions are now translated too).
+
 ## 0.5.10 - dev channel
 * Fixes the texts of the beta test repair so they pass Home Assistant's validation (a fixable repair may not have
   its own description; the same information is in the first step of the guide). No change in behaviour. (0.5.9 was never published.)

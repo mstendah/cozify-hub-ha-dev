@@ -84,6 +84,10 @@ async def test_existing_token_skips_code(hass):
 async def test_options_flow(hass, entry, fake_hub):
     assert await hass.config_entries.async_setup(entry.entry_id)
     r = await hass.config_entries.options.async_init(entry.entry_id)
+    assert r["type"] == FlowResultType.MENU and r["step_id"] == "init"
+    assert r["menu_options"] == ["settings", "report_problem"]
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "settings"})
+    assert r["type"] == FlowResultType.FORM and r["step_id"] == "settings"
     r = await hass.config_entries.options.async_configure(r["flow_id"], {"host": " 192.0.2.99 ", "prefer_local": False, "read_only": True})
     assert r["type"] == FlowResultType.CREATE_ENTRY
     assert entry.options == {"host": "192.0.2.99", "prefer_local": False, "read_only": True, "appliance_devices": []}

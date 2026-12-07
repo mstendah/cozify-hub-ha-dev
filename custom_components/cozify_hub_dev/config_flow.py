@@ -14,13 +14,17 @@ from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
 )
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
+from . import report
 from .api import (
     AuthError,
     CannotConnect,
@@ -289,6 +293,11 @@ class CozifyOptionsFlow(OptionsFlow):
         return choices
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose what to do: change the settings, or report a problem."""
+        return self.async_show_menu(
+            step_id="init", menu_options=["settings", *(["report_problem"] if report.PROBLEM_REPORT else [])])
+
+    async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         opts = self.config_entry.options
         data = self.config_entry.data
         choices = self._appliance_choices()
@@ -332,4 +341,39 @@ class CozifyOptionsFlow(OptionsFlow):
                     )
                 )
             )
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))
+        return self.async_show_form(step_id="settings", data_schema=vol.Schema(schema))
+
+    # -- report a problem (the shared standard: docs/PROBLEM_REPORT_STANDARD.md) ---------------------
+    async def async_step_report_problem(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Page 1: what it is about, when it happened, what happened, and whether to send the names."""
+        if not report.PROBLEM_REPORT:
+            return self.async_abort(reason="not_available")
+        if user_input is not None:
+            self._report = await report.async_build(
+                self.hass, self.config_entry, user_input["report_area"], user_input["report_when"],
+                user_input.get("report_text") or "", bool(user_input.get("report_names", True)))
+            return await self.async_step_report_send()
+
+        def pick(key: str, values) -> SelectSelector:
+            return SelectSelector(SelectSelectorConfig(
+                options=list(values), translation_key=key, mode=SelectSelectorMode.DROPDOWN))
+
+        return self.async_show_form(step_id="report_problem", data_schema=vol.Schema({
+            vol.Required("report_area", default="devices"): pick("report_area", report.AREAS),
+            vol.Required("report_when", default="day"): pick("report_when", report.WHENS),
+            vol.Optional("report_text"): TextSelector(TextSelectorConfig(multiline=True)),
+            vol.Optional("report_names", default=True): BooleanSelector(),
+        }), description_placeholders={"address": report.SUPPORT_EMAIL})
+
+    async def async_step_report_send(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Page 2: the finished mail and the file. Nothing is sent from here: the user's mail app does it."""
+        if user_input is not None:  # nothing changed: closing must neither change the options nor reload
+            return self.async_create_entry(title="", data=dict(self.config_entry.options))
+        made = self._report
+        return self.async_show_form(
+            step_id="report_fits" if made["fits"] else "report_file", data_schema=vol.Schema({}),
+            description_placeholders={"mailto": made["mailto"], "file": made["file_url"],
+                                      "address": report.SUPPORT_EMAIL, "subject": made["subject"]})
+
+    async_step_report_fits = async_step_report_send
+    async_step_report_file = async_step_report_send

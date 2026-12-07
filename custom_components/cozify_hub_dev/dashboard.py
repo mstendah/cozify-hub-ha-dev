@@ -24,6 +24,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
 
+from . import report
 from .api import token_expiry
 from .const import CONF_HOST, CONF_HUB_ID, CONF_INVERT_COVERS, CONF_READ_ONLY, DOMAIN
 
@@ -140,4 +141,5 @@ def hubs(hass: HomeAssistant) -> list[dict[str, Any]]:
 @callback
 @websocket_api.websocket_command({vol.Required("type"): WS_TYPE})
 def ws_dashboard(hass, connection, msg) -> None:
-    connection.send_result(msg["id"], {"hubs": hubs(hass)})
+    # problem_report: whether the Diagnostics view offers the button that opens the integration page
+    connection.send_result(msg["id"], {"hubs": hubs(hass), "problem_report": bool(report.PROBLEM_REPORT)})

@@ -38,7 +38,7 @@ const STR = {
     appliances: "Known appliances", invert: "Curtains reversed", yes: "yes", no: "no", connection_7d: "Connection, 7 days",
     devices: "Devices", device: "Device", area: "Room", status: "Status", battery: "Battery", last_seen: "Last seen",
     reachable: "reachable", unreachable: "unreachable", battery_low: "low", battery_ok: "OK",
-    problems: "Needs attention", no_problems: "Everything is reachable and no battery is low.",
+    problems: "Needs attention", no_problems: "Everything is reachable and no battery is low.", report_problem: "Report a problem",
     no_hub: "No Cozify Hub (dev) found. Add the integration first.",
     opt_advanced: "Advanced: Rules, Technology and Diagnostics tabs", opt_luxury: "Luxury cards (needs button-card from the Marketplace)",
     opt_entry_id: "Hub", opt_language: "Language (empty: same as Home Assistant)",
@@ -60,7 +60,7 @@ const STR = {
     appliances: "Kända apparater", invert: "Gardiner omvända", yes: "ja", no: "nej", connection_7d: "Anslutning, 7 dygn",
     devices: "Enheter", device: "Enhet", area: "Rum", status: "Status", battery: "Batteri", last_seen: "Senast sedd",
     reachable: "nåbar", unreachable: "ej nåbar", battery_low: "lågt", battery_ok: "OK",
-    problems: "Behöver åtgärd", no_problems: "Allt är nåbart och inget batteri är lågt.",
+    problems: "Behöver åtgärd", no_problems: "Allt är nåbart och inget batteri är lågt.", report_problem: "Rapportera ett problem",
     no_hub: "Ingen Cozify Hub (dev) hittades. Lägg till integrationen först.",
     opt_advanced: "Avancerat: flikarna Regler, Teknik och Diagnostik", opt_luxury: "Lyxkort (kräver button-card från Marketplace)",
     opt_entry_id: "Hubb", opt_language: "Språk (tomt: samma som Home Assistant)",
@@ -82,7 +82,7 @@ const STR = {
     appliances: "Tunnetut laitteet", invert: "Verhot käänteisesti", yes: "kyllä", no: "ei", connection_7d: "Yhteys, 7 vrk",
     devices: "Laitteet", device: "Laite", area: "Huone", status: "Tila", battery: "Paristo", last_seen: "Viimeksi nähty",
     reachable: "tavoitettavissa", unreachable: "ei tavoitettavissa", battery_low: "heikko", battery_ok: "OK",
-    problems: "Vaatii huomiota", no_problems: "Kaikki laitteet ovat tavoitettavissa eikä yksikään paristo ole heikko.",
+    problems: "Vaatii huomiota", no_problems: "Kaikki laitteet ovat tavoitettavissa eikä yksikään paristo ole heikko.", report_problem: "Ilmoita ongelmasta",
     no_hub: "Cozify Hub (dev) -integraatiota ei löytynyt. Lisää integraatio ensin.",
     opt_advanced: "Edistynyt: Säännöt-, Tekniikka- ja Diagnostiikka-välilehdet", opt_luxury: "Ylelliset kortit (vaatii button-cardin Marketplacesta)",
     opt_entry_id: "Keskitin", opt_language: "Kieli (tyhjä: sama kuin Home Assistantissa)",
@@ -168,6 +168,11 @@ function luxButton({ name, icon, rgb, tap_action, entity }) {
   if (entity) card.entity = entity;
   return card;
 }
+
+// The Diagnostics view's one way to report a problem: the integration page, where Configure > Report a problem
+// prepares a finished mail to support. Only offered while the integration has the feature switched on.
+const REPORT_PATH = `/config/integrations/integration/${DOMAIN}`;
+const reportAction = { action: "navigate", navigation_path: REPORT_PATH };
 
 // A device tile that glows while active. rgbJs / onJs / stJs / infoJs are JavaScript
 // expressions evaluated by button-card with `entity` in scope.
@@ -573,8 +578,8 @@ function techView(h, l, lux) {
 }
 
 // A compact list rather than a table: the lines wrap on a phone and need no horizontal scrolling.
-function diagnosticsView(h, l, lux) {
-  if (lux) return luxDiagnosticsView(h, l);
+function diagnosticsView(h, l, lux, problemReport) {
+  if (lux) return luxDiagnosticsView(h, l, problemReport);
   const devs = h.devices.filter((d) => d.entities.reachable || d.entities.battery_low);
   const esc = (s) => String(s).replace(/[|*_`]/g, " ").replace(/'/g, "’");
   // when the hub last heard from a device that stopped answering
@@ -596,7 +601,9 @@ function diagnosticsView(h, l, lux) {
   const list = { type: "markdown", content: groups.join("\n\n") };
   return { title: T(l, "diagnostics"), path: "diagnostik", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
     sections: [
-      { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"), attention] },
+      { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"), attention,
+        ...(problemReport ? [{ type: "button", name: T(l, "report_problem"), icon: "mdi:email-alert-outline",
+          show_state: false, tap_action: reportAction }] : [])] },
       { type: "grid", cards: [heading(T(l, "devices"), "mdi:format-list-bulleted"), list] }] };
 }
 
@@ -643,7 +650,7 @@ function luxTechView(h, l) {
   return { title: T(l, "tech"), path: "teknik", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
 }
 
-function luxDiagnosticsView(h, l) {
+function luxDiagnosticsView(h, l, problemReport) {
   const devs = h.devices.filter((d) => d.entities.reachable || d.entities.battery_low)
     .map((d) => ({ n: html(d.name), a: html(d.area || T(l, "other")), r: d.entities.reachable || null, b: d.entities.battery_low || null }));
   const update = devs.flatMap((d) => [d.r, d.b]).filter(Boolean);
@@ -671,7 +678,9 @@ function luxDiagnosticsView(h, l) {
   return { title: T(l, "diagnostics"), path: "diagnostik", icon: "mdi:stethoscope", type: "sections", max_columns: 2,
     sections: [
       { type: "grid", cards: [heading(T(l, "problems"), "mdi:alert-circle-outline"),
-        luxPanel({ entity: update[0], update, htmlJs: attention, rgbJs: `${problems} ? '239,83,80' : '102,187,106'` })] },
+        luxPanel({ entity: update[0], update, htmlJs: attention, rgbJs: `${problems} ? '239,83,80' : '102,187,106'` }),
+        ...(problemReport ? [luxButton({ name: T(l, "report_problem"), icon: "mdi:email-alert-outline", rgb: "255,179,0",
+          tap_action: reportAction })] : [])] },
       { type: "grid", cards: [heading(T(l, "devices"), "mdi:format-list-bulleted"),
         luxPanel({ entity: update[0], update, htmlJs: list, rgbJs: "'144,164,174'" })] }] };
 }
@@ -703,8 +712,11 @@ class CozifyHubDashboardStrategy extends HTMLElement {
   static async generate(config, hass) {
     const l = lang(hass, config.language);
     let hubs = [];
+    let problemReport = false;
     try {
-      hubs = (await hass.callWS({ type: `${DOMAIN}/dashboard` })).hubs || [];
+      const res = await hass.callWS({ type: `${DOMAIN}/dashboard` });
+      hubs = res.hubs || [];
+      problemReport = res.problem_report === true;
     } catch (err) {
       hubs = [];
     }
@@ -714,7 +726,7 @@ class CozifyHubDashboardStrategy extends HTMLElement {
     const h = normalise(hubs.find((x) => x.entry_id === config.entry_id) || hubs[0], hass, l);
     const lux = config.luxury !== false && await defined("button-card", 1500);
     const views = [homeView(h, l, lux, hass), sensorsView(h, l, lux)];
-    if (config.advanced) views.push(rulesView(h, l, lux, hass), techView(h, l, lux), diagnosticsView(h, l, lux));
+    if (config.advanced) views.push(rulesView(h, l, lux, hass), techView(h, l, lux), diagnosticsView(h, l, lux, problemReport));
     return { title: hubs.length > 1 ? h.title : NAME, views };
   }
 

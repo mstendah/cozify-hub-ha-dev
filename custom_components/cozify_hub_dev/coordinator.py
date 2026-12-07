@@ -88,6 +88,8 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.loaded_platforms: list = []
         self.options_seen: dict[str, Any] = {}  # options at setup, to tell which changes need a reload
         self.hub_meta: dict[str, Any] = {}
+        # Wall-clock time of the last successful poll (None before the first), for the problem report.
+        self.last_poll_ok: float | None = None
         # Device registry id of the hub device (set at setup; parent of all child devices).
         self.hub_device_id: str | None = None
         self.appliances = ApplianceTracker(
@@ -127,6 +129,7 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise UpdateFailed(str(err)) from err
 
         self._auth_failures = 0
+        self.last_poll_ok = time.time()
         self._apply_delta(delta)
         self.update_interval = timedelta(
             seconds=POLL_INTERVAL_LOCAL if self.client.is_local else POLL_INTERVAL_REMOTE

@@ -13,7 +13,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from . import beta, spec
+from . import beta, report, spec
 from .api import HubClient
 from .const import (
     CLOUD_BASES,
@@ -70,7 +70,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_services(hass)
     await async_setup_dashboard(hass)
-    beta.async_setup_download(hass)
+    report.async_setup_report(hass, report.PROBLEM_REPORT or beta.BETA_PROGRAM)
     return True
 
 
@@ -132,7 +132,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: CozifyConfigEntry) -> b
     if ok:
         # An ignored issue is kept, so that "Ignore" survives reloads and restarts.
         beta.async_remove_issue(hass, entry, keep_ignored=True)
-        beta.forget_report(hass, entry.entry_id)
     return ok
 
 

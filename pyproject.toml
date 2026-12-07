@@ -9,3 +9,7 @@ target-version = "py313"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+# identical to the copy in the Cozify HAN repository (the shared decode tool): keep it byte for byte
+"tools/decode_report.py" = ["B904"]
