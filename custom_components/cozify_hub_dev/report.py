@@ -282,6 +282,9 @@ def _ago(seconds: int) -> str:
     return f"{round(seconds / 60)} minutes ago" if seconds < 7200 else f"{round(seconds / 3600)} hours ago"
 
 
+MAIL_LOG_FIRST = 5  # newest log lines shown before the device lists
+
+
 def data_units(data: Mapping[str, Any], area: str) -> list[Unit]:
     """The data of a report as lines, in the order of importance: what the mail takes from the top."""
     units: list[Unit] = []
@@ -307,12 +310,6 @@ def data_units(data: Mapping[str, Any], area: str) -> list[Unit]:
     options = {"invert_covers": bool(data.get("invert_covers")), **(data.get("options") or {})}
     one("Options: " + _pairs(options))
     one("Open issues: " + (", ".join(data.get("issues") or []) or "none"))
-    log = list(data.get("log") or [])
-    if log:
-        listing("log", "Warnings and errors (newest first):", [_short(line) for line in reversed(log)])
-    else:
-        one("Warnings and errors: none")
-
     devices = list(data.get("devices") or [])
     dead = [d for d in devices if not d.get("reachable", True)]
     alive = [d for d in devices if d.get("reachable", True)]
@@ -320,6 +317,13 @@ def data_units(data: Mapping[str, Any], area: str) -> list[Unit]:
         one("Devices that do not answer: none")
     listing("devices", "Devices that do not answer:", [
         f"{_name(d)} ({_device_what(d)}), last seen {d.get('last_seen') or 'never'}" for d in dead])
+    # The newest few warnings come early; the rest of the log goes last, so that a long log
+    # cannot push the devices out of the mail.
+    log = [_short(line) for line in reversed(list(data.get("log") or []))]
+    if log:
+        listing("log", "Warnings and errors (newest first):", log[:MAIL_LOG_FIRST])
+    else:
+        one("Warnings and errors: none")
     family = [bool(set(d.get("capabilities") or ()) & BETA_CAPS) for d in alive]
     order = sorted(range(len(alive)), key=lambda i: not family[i]) if area in FAMILY_AREAS else range(len(alive))
     shown = [alive[i] for i in order]
@@ -333,6 +337,7 @@ def data_units(data: Mapping[str, Any], area: str) -> list[Unit]:
     listing("rules", "Rules:", [
         f"{_name(r)} ({r.get('type')}, {'on' if r.get('on') else 'off'})" for r in data.get("rules") or []])
     listing("scenes", "Scenes:", [_name(s) for s in data.get("scenes") or []])
+    listing("log", "Older warnings and errors:", log[MAIL_LOG_FIRST:])
     return units
 
 

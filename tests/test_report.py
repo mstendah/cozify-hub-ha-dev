@@ -107,8 +107,8 @@ async def test_mail_format_order_and_privacy(hass, hass_client, entry, setup):
     labels = [ln.split(":")[0] for ln in lines[10:] if ln and not ln.startswith(" ")]
     assert labels == [
         "Hub firmware", "Connection", "Access", "Last poll", "Last poll error", "Hub key days left",
-        "Cloud token days left", "Counts", "Options", "Open issues", "Warnings and errors (newest first)",
-        "Devices that do not answer", "Devices", "Rules", "Scenes"]
+        "Cloud token days left", "Counts", "Options", "Open issues", "Devices that do not answer",
+        "Warnings and errors (newest first)", "Devices", "Rules", "Scenes"]
     body = _body(made)
     assert "Hub firmware: 1.14.12.20\nConnection: " in body and "Access: full\n" in body
     assert f"Counts: devices {len(c.devices)}, rules 1, scenes 1, rooms 1\n" in body and "Options: invert_covers=false\n" in body
@@ -238,7 +238,7 @@ def _check_left_out(made, c, logged):
     lines = _lines(made)
     dead = _shown(lines, "Devices that do not answer:")
     devices = _shown(lines, "Devices:")
-    log = _shown(lines, "Warnings and errors (newest first):")
+    log = _shown(lines, "Warnings and errors (newest first):") + _shown(lines, "Older warnings and errors:")
     rules, scenes = _shown(lines, "Rules:"), _shown(lines, "Scenes:")
     expect = {"devices": len(c.devices) - len(dead) - len(devices), "log": logged - len(log),
               "rules": len(c.rules) - len(rules), "scenes": len(c.scenes) - len(scenes)}
@@ -263,11 +263,12 @@ async def test_length_limit_with_many_devices_and_long_log_lines(hass, entry, se
     lines = _lines(made)
     assert lines[5:7] == words.split("\n")                                 # the user's words are intact
     _, _, log = _check_left_out(made, c, 40)
-    # The log comes before the devices in the order of importance, and the long lines fill the mail.
-    assert 0 < len(log) < 40 and "Devices:" not in lines
+    # Only the newest few log lines come before the devices, so a long log cannot push the devices out.
+    assert len(log) == report.MAIL_LOG_FIRST and "Devices:" in lines and "Older warnings and errors:" not in lines
+    assert lines.index("Devices that do not answer:") < lines.index("Warnings and errors (newest first):")
     assert log[0].endswith("…") and len(log[0]) <= 200
     assert "problem number 39" in log[0] and "problem number 38" in log[1]       # newest first
-    assert made["left_out"]["devices"] == len(c.devices) and made["left_out"]["log"] == 40 - len(log)
+    assert made["left_out"]["log"] == 40 - report.MAIL_LOG_FIRST and made["left_out"]["devices"] > 0
     # Everything is in the file, with the complete JSON.
     file_text = made["file_text"]
     assert file_text.count("\n  Lamp ") == 150 and "Not included" not in file_text
@@ -417,8 +418,11 @@ async def test_log_capture_is_capped_at_40(hass, entry, setup):
     data = made["report"]["data"]
     assert len(data["log"]) == 40 and data["log"][-1].endswith("ERROR api: last one")
     assert "problem number 16" in data["log"][0] and not any("not kept" in ln for ln in data["log"])
-    shown = _section(_lines(made), "Warnings and errors (newest first):")
-    assert len(shown) == 40 and shown[0].endswith("ERROR api: last one")
+    lines = _lines(made)
+    shown = _section(lines, "Warnings and errors (newest first):")
+    assert len(shown) == report.MAIL_LOG_FIRST and shown[0].endswith("ERROR api: last one")
+    older = _section(lines, "Older warnings and errors:")
+    assert len(shown) + len(older) == 40
 
 
 async def test_options_flow_report_end_to_end(hass, entry, setup):
