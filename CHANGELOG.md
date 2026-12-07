@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.6 - dev channel
+Text instead of icons on the dashboard tabs.
+* **The tabs show their names** (Home, Sensors, Rules, Technology, Diagnostics, Settings) instead of icons, like the
+  Cozify HAN dashboard. On a narrow phone screen the tab bar scrolls sideways when all tabs do not fit.
+
 ## 0.6.5 - dev channel
 English-first dashboard addresses.
 * **The dashboard tabs have English web addresses.** For example `/home`, `/sensors`, `/rules`, `/technology`,
