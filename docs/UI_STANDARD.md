@@ -21,8 +21,7 @@ This file describes the parts that are shared. When one of them changes, the oth
 * Switches and links live on the Settings view only. The Technology view shows facts, not controls.
 * The Diagnostics view keeps its own *Report a problem* button, because that is where the problem is seen.
 
-## Sharing the code (proposal)
+## Keeping the two in step
 
-The two integrations are installed separately, so each carries its own copy of the shared building blocks
-(`luxButton`, `settingsView`, `heading`, `full`). The canonical copy is kept in one place, the other is a copy, and a
-test in each repository fails when the copy differs from the canonical file. A change is made once, then copied.
+This is a working rule, not shared code. When a generic change is made to the look of one integration, the same
+change is proposed for the other, so both keep one Cozify style.
