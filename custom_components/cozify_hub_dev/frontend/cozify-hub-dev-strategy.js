@@ -320,7 +320,7 @@ function controlsOf(d, readOnly) {
   return keys.filter((k) => d.entities[k]).map((k) => [k, d.entities[k]]);
 }
 
-const COLD_STORAGE = /kyl|frys|jääkaappi|pakastin|fridge|freezer/i;
+const COLD_STORAGE = /kylsk|\bkyl\b|frys|jääkaap|pakasti|fridge|freezer/i;
 const BIG_CONSUMER_W = 100; // a device drawing more than this is shown as "active now"
 const CHIP = (rgb) => `display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;` +
   `font-size:13px;font-weight:600;white-space:nowrap;background:linear-gradient(135deg,rgba(${rgb},0.30),rgba(${rgb},0.08));` +
