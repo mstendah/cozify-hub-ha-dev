@@ -78,7 +78,7 @@
       },
       "report_problem": {
         "title": "Ilmoita ongelmasta",
-        "description": "Kerro omin sanoin, mikä on vialla. Ilmoitukset käsitellään parhaan kyvyn mukaan. Seuraavalla sivulla saat valmiin sähköpostin osoitteeseen {address} ja siinä vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nMukana ei koskaan ole: sarjanumeroita, verkko-osoitteita, Wi-Fi-verkon nimiä, salasanoja tai avaimia, sähköpostiosoitteita eikä huoneiden nimiä.",
+        "description": "Kerro omin sanoin, mikä on vialla. Ilmoitukset käsitellään parhaan kyvyn mukaan. Seuraavalla sivulla saat valmiin sähköpostin osoitteeseen {address} ja siinä vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nMukana, jotta tuki löytää hubisi: hubin tunnus. Mukana ei koskaan ole: verkko-osoitteita, Wi-Fi-verkon nimiä, salasanoja tai avaimia, sähköpostiosoitteita eikä huoneiden nimiä.",
         "data": {
           "report_area": "Mistä on kyse?",
           "report_when": "Milloin se tapahtui?",

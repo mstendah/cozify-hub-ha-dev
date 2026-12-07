@@ -78,7 +78,7 @@
       },
       "report_problem": {
         "title": "Rapportera ett problem",
-        "description": "Berätta med egna ord vad som är fel. Rapporter hanteras efter bästa förmåga. På nästa sida får du ett färdigt mejl till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nAldrig med: serienummer, nätverksadresser, wifi-namn, lösenord eller nycklar, e-postadresser och rummens namn.",
+        "description": "Berätta med egna ord vad som är fel. Rapporter hanteras efter bästa förmåga. På nästa sida får du ett färdigt mejl till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nMed, så att supporten kan hitta din hubb: hubbens ID. Aldrig med: nätverksadresser, wifi-namn, lösenord eller nycklar, e-postadresser och rummens namn.",
         "data": {
           "report_area": "Vad gäller det?",
           "report_when": "När hände det?",

@@ -220,9 +220,12 @@ def envelope(hass: HomeAssistant, area: str, when: str | None, names: bool, text
     }
 
 
-def mail_head(info: Mapping[str, str], hass: HomeAssistant, area_en: str, when_en: str, text: str) -> str:
-    """The top of the body: version line, what, when and the user's own words (unchanged)."""
-    return (f"{info['name']} {info['version']} · Home Assistant {HA_VERSION} · {hass.config.language}\n"
+def mail_head(info: Mapping[str, str], hass: HomeAssistant, area_en: str, when_en: str, text: str,
+              hub_id: str | None = None) -> str:
+    """The top of the body: version line (with the hub id, so that support can find the hub), what, when and
+    the user's own words (unchanged)."""
+    hub = f" · Hub ID {hub_id}" if hub_id else ""
+    return (f"{info['name']} {info['version']} · Home Assistant {HA_VERSION} · {hass.config.language}{hub}\n"
             f"Problem: {area_en}\nWhen: {when_en}\n\nWhat happened:\n{text.strip() or '-'}\n")
 
 
@@ -297,6 +300,7 @@ def data_units(data: Mapping[str, Any], area: str) -> list[Unit]:
             rel = relevant[n] if isinstance(relevant, list) else relevant
             units.append(Unit(kind, ([header] if n == 0 else []) + [f"  {item}"], rel))
 
+    one(f"Hub ID: {data.get('hub_id') or 'unknown'}")
     one(f"Hub firmware: {data.get('hub_firmware') or 'unknown'}")
     one(f"Connection: {data.get('connection') or 'unknown'}")
     one(f"Access: {data.get('access')}")
@@ -507,6 +511,7 @@ def problem_data(hass: HomeAssistant, entry, names: bool, area: str) -> dict[str
     error = getattr(c, "last_exception", None) if failed else None
     return {
         "loaded": loaded,
+        "hub_id": getattr(client, "hub_id", None) or entry.data.get("hub_id"),   # on purpose: support finds the hub by it
         "hub_firmware": client.version if loaded else None,
         "connection": ("local" if client.is_local else "cloud") if loaded else None,
         "access": "read-only" if entry.options.get(CONF_READ_ONLY, entry.data.get(CONF_READ_ONLY, False)) else "full",
@@ -535,5 +540,5 @@ async def async_build(hass: HomeAssistant, entry, area: str, when: str, text: st
     info = base["integration"]
     return assemble(
         hass, subject=subject_for(area_en, info["version"]),
-        head=mail_head(info, hass, area_en, WHEN_EN.get(when, when), text),
+        head=mail_head(info, hass, area_en, WHEN_EN.get(when, when), text, base["data"].get("hub_id")),
         report=base, units=data_units(base["data"], area))

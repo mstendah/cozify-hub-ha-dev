@@ -78,7 +78,7 @@
       },
       "report_problem": {
         "title": "Report a problem",
-        "description": "Tell what is wrong in your own words. Reports are handled on a best-effort basis. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial numbers, network addresses, Wi-Fi names, passwords or keys, mail addresses, and the names of rooms.",
+        "description": "Tell what is wrong in your own words. Reports are handled on a best-effort basis. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nIncluded so that support can find your hub: the hub ID. Never included: network addresses, Wi-Fi names, passwords or keys, mail addresses, and the names of rooms.",
         "data": {
           "report_area": "What is it about?",
           "report_when": "When did it happen?",

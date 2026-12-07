@@ -90,9 +90,13 @@ The file name is `cozify-<product>-report-<date>-<time>.txt`.
 - `data` is the product's own. Keep it flat and named by what things are, never by entity id.
 - `data.log`: the integration's own warnings and errors since start (at most 40 lines), and `data.issues`: the kinds of open repair issues. Both products have these.
 
+## The device identifier
+
+The serial number or hub ID of the product is sent on purpose, so that support can find the device: in the first line of the mail and in the data section. Hub: the hub ID.
+
 ## Never in the mail or the file
 
-Serial numbers, MAC and IP addresses, Wi-Fi names, host names, tokens and keys, mail addresses, entity ids, config entry ids, and the names of rooms and of devices that are not the subject of the report. Options that hold such things are reported as "set" or as a count.
+Other serial numbers, MAC and IP addresses, Wi-Fi names, host names, tokens and keys, mail addresses, entity ids, config entry ids, and the names of rooms and of devices that are not the subject of the report. Options that hold such things are reported as "set" or as a count.
 
 The user's own names for the things the report is about are included by default, because a fault such as "the curtain is shown as a lamp" cannot be found without them. The switch on the first page replaces them with `device 1`, `rule 1`, `scene 1` (a fitting word per product), in the mail and in the JSON.
 

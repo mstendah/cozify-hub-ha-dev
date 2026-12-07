@@ -58,10 +58,17 @@ async def _ready(hass, entry, setup):
 
 def _private(entry):
     c = entry.runtime_data
-    found = {HUB_ID, HOST, EMAIL, TOKEN, HUBKEY, MAC, ENTITY, entry.entry_id, *c.devices, *c.rooms, *c.rules, *c.scenes}
+    found = {HOST, EMAIL, TOKEN, HUBKEY, MAC, ENTITY, entry.entry_id, *c.devices, *c.rooms, *c.rules, *c.scenes}
     found |= {r["name"] for r in c.rooms.values()}
     found |= {e.entity_id for e in er.async_entries_for_config_entry(er.async_get(c.hass), entry.entry_id)}
     return found
+
+
+def _without_hub_id(text):
+    """The hub id is in the mail on purpose (version line and data line) and in the file's JSON; nowhere else."""
+    assert HUB_ID in text
+    return (text.replace(f" · Hub ID {HUB_ID}", "").replace(f"Hub ID: {HUB_ID}", "")
+            .replace(f'"hub_id": "{HUB_ID}"', ""))
 
 
 def _body(made):
@@ -101,12 +108,13 @@ async def test_mail_format_order_and_privacy(hass, hass_client, entry, setup):
     assert parse_qs(urlparse(made["mailto"]).query)["subject"] == [made["subject"]]
     lines = _lines(made)
     assert lines[0].startswith(f"Cozify Hub (dev) {MANIFEST_VERSION} · Home Assistant ")
+    assert lines[0].endswith(f" · Hub ID {HUB_ID}")
     assert lines[1:5] == ["Problem: devices", "When: within the last 24 hours", "", "What happened:"]
     assert lines[5:8] == words.split("\n")                                  # the user's words, unchanged
     assert lines[8:10] == ["", "Data the integration collected:"]
     labels = [ln.split(":")[0] for ln in lines[10:] if ln and not ln.startswith(" ")]
     assert labels == [
-        "Hub firmware", "Connection", "Access", "Last poll", "Last poll error", "Hub key days left",
+        "Hub ID", "Hub firmware", "Connection", "Access", "Last poll", "Last poll error", "Hub key days left",
         "Cloud token days left", "Counts", "Options", "Open issues", "Devices that do not answer",
         "Warnings and errors (newest first)", "Devices", "Rules", "Scenes"]
     body = _body(made)
@@ -131,9 +139,10 @@ async def test_mail_format_order_and_privacy(hass, hass_client, entry, setup):
     assert got["report"]["area"] == "devices" and got["report"]["names"] is True
     assert {d["name"] for d in got["data"]["devices"]} >= {"Desk lamp"}
     assert set(got["data"]) == {
-        "loaded", "hub_firmware", "connection", "access", "counts", "hub_key_days_left", "cloud_token_days_left",
+        "loaded", "hub_id", "hub_firmware", "connection", "access", "counts", "hub_key_days_left", "cloud_token_days_left",
         "invert_covers", "options", "last_poll_seconds_ago", "last_poll_error", "issues", "log",
         "devices", "rules", "scenes"}
+    assert got["data"]["hub_id"] == HUB_ID
     assert got["data"]["options"] == {} and got["data"]["counts"]["rooms"] == 1
     assert got["data"]["last_poll_seconds_ago"] is not None and got["data"]["hub_key_days_left"] > 1000
 
@@ -170,6 +179,7 @@ async def test_known_private_values_never_appear(hass, entry, setup):
         made = await report.async_build(hass, entry, "devices", "day", "x", names)
         for text in (_body(made), made["file_text"], json.dumps(made["report"])):
             _no_packed_data(text)
+            text = _without_hub_id(text)
             for secret in secrets:
                 assert secret not in text, (names, secret)
         if not names:
@@ -186,7 +196,7 @@ async def test_labels_are_english_in_swedish(hass, entry, setup):
     made = await report.async_build(hass, entry, "connection", "week", "Det fungerar inte åäö", True)
     body = _body(made)
     assert "Problem: connection\nWhen: within the last week\n\nWhat happened:\nDet fungerar inte åäö\n" in body
-    assert body.split("\n")[0].endswith(" · sv") and made["report"]["ha"]["language"] == "sv"
+    assert body.split("\n")[0].endswith(f" · sv · Hub ID {HUB_ID}") and made["report"]["ha"]["language"] == "sv"
     assert "Data the integration collected:" in body and "Hub firmware:" in body
 
 
@@ -328,7 +338,7 @@ async def test_file_view_and_expiry(hass, hass_client, entry, setup):
     assert text == made["file_text"]
     assert text.startswith(f"Subject: Cozify HUB HomeAssistant: other ({MANIFEST_VERSION})\nTo: support@cozify.fi\n\n"
                            f"Cozify Hub (dev) {MANIFEST_VERSION} · Home Assistant ")
-    assert "\nWhat happened:\nhello åäö\n\nData the integration collected:\nHub firmware: " in text
+    assert "\nWhat happened:\nhello åäö\n\nData the integration collected:\nHub ID: " in text
     assert "\n\nComplete data:\n  {\n    \"schema\": 3," in text
     assert _tool().decode(text)["report"]["area"] == "other"
     assert (await client.get(f"/api/{DOMAIN}/report/nope")).status == 404

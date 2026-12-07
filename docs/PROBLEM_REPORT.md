@@ -25,9 +25,13 @@ Closing the page changes none of your settings and does not reload the integrati
 - The integration's own warnings and errors since Home Assistant started, newest first, and the kinds of open repair items.
 - Your devices (name, type, manufacturer, model, abilities, whether they answer, when the hub last heard from them and what they report), your rules (name, type, on or off) and your scenes (name). The devices that do not answer come first. For *A new device type* and *Something is wrong with a device* the curtains, valves, ventilation, air conditioners and setpoints come first, with everything they report, including the modes of an air conditioner.
 
+## What it contains so that support can find your hub
+
+The hub ID. It is in the first line of the mail and in the data, and it is the only identifier that is sent on purpose.
+
 ## What it never contains
 
-The hub id, device ids, serial numbers, MAC and IP addresses, host names, Wi-Fi names, passwords, keys and tokens, mail addresses, entity ids, and the names of rooms.
+Device ids, MAC and IP addresses, host names, Wi-Fi names, passwords, keys and tokens, mail addresses, entity ids, and the names of rooms.
 
 The names of your devices, rules and scenes are included, because a fault such as "the curtain is shown as a lamp" cannot be found without them. Turn off *Include the names of my devices, rules and scenes* to send them as "device 1", "rule 1" and "scene 1".
 
