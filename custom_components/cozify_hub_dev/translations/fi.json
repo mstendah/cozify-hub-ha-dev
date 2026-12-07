@@ -2,7 +2,6 @@
   "issues": {
     "beta_test": {
       "title": "Auta testaamaan Cozify-laitteitasi",
-      "description": "{hub}: {families}. Ne on tehty dokumentaation perusteella, eikä niitä ole vielä kokeiltu oikeilla laitteilla. Kahdessa minuutissa kerrot meille, toimivatko ne. Mitään ei lähetetä, ellet itse lähetä sähköpostia. Valitse Ohita, jos et halua osallistua.",
       "fix_flow": {
         "step": {
           "intro": {

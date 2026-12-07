@@ -254,7 +254,6 @@
   "issues": {
     "beta_test": {
       "title": "Help test your Cozify devices",
-      "description": "{hub} has {families}. These were built from the documentation and have not been tried on real devices yet. It takes two minutes to tell us whether they work. Nothing is sent unless you send the email yourself. Choose Ignore if you do not want to take part.",
       "fix_flow": {
         "step": {
           "intro": {

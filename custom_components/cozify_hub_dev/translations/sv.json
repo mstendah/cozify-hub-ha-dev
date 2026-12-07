@@ -2,7 +2,6 @@
   "issues": {
     "beta_test": {
       "title": "Hjälp oss testa dina Cozify-enheter",
-      "description": "{hub} har {families}. De har byggts utifrån dokumentationen och har ännu inte provats på riktiga enheter. Det tar två minuter att berätta för oss om de fungerar. Inget skickas om du inte själv skickar mejlet. Välj Ignorera om du inte vill delta.",
       "fix_flow": {
         "step": {
           "intro": {
