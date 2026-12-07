@@ -21,6 +21,9 @@ from custom_components.cozify_hub_dev.const import DOMAIN
 from .conftest import HUB_ID
 from .test_controls import CURTAIN, EXTRA
 
+MANIFEST_VERSION = json.loads(
+    (Path(__file__).parents[1] / "custom_components" / "cozify_hub_dev" / "manifest.json").read_text())["version"]
+
 # Reuse the hub with all beta families (fixtures ctl, ro_ctl, with_controls).
 pytest_plugins = ["tests.test_controls"]
 
@@ -81,7 +84,7 @@ async def test_report_is_anonymous(hass: HomeAssistant, entry, with_controls):
 
     answers = {"cover": {"open_is_100": "yes"}}
     report = beta.build_report(hass, entry, answers, "Hall thermostat is fine")
-    assert report["integration_version"] == "0.5.8"
+    assert report["integration_version"] == MANIFEST_VERSION
     assert report["hub_firmware"] == "1.14.12.20"
     assert report["invert_covers"] is False
     assert report["families"]["cover"] == 2
@@ -124,12 +127,12 @@ def _body(url):
 
 
 def test_mailto():
-    report = {"integration_version": "0.5.8", "home_assistant_version": "2026.10.4", "hub_firmware": "1.2",
+    report = {"integration_version": MANIFEST_VERSION, "home_assistant_version": "2026.10.4", "hub_firmware": "1.2",
               "invert_covers": True, "families": {"cover": 2, "aircon": 1},
               "answers": {"cover": {"open_is_100": "no"}, "aircon": {"modes_correct": "not_tested"}},
               "notes": "Works\nmostly", "beta_devices": [{"id": "dev-1", "state": {"liftPct": 30}}]}
     subject, body = _body(beta.mailto_url(report, "sv"))
-    assert subject == "Cozify Hub beta report (0.5.8: cover, aircon)"
+    assert subject == f"Cozify Hub beta report ({MANIFEST_VERSION}: cover, aircon)"
     assert "Betatestrapport" in body
     assert "Does 100 % mean fully open? no" in body and "Works\r\nmostly" in body
     assert beta.decode_report(body) == report
@@ -175,7 +178,7 @@ async def test_issue_flow_button(hass: HomeAssistant, entry, ctl):
     res = res[1]
     assert res["type"] == "create_entry"
     await hass.async_block_till_done()
-    assert entry.options["beta_reported"] == "0.5.8"
+    assert entry.options["beta_reported"] == MANIFEST_VERSION
     assert issue(hass, entry) is None
     assert entry.state.name == "LOADED"
 
@@ -190,14 +193,14 @@ async def test_marker_does_not_reload_or_lose_options(hass: HomeAssistant, entry
     await run_flow(hass, entry)
     await hass.async_block_till_done()
     assert entry.runtime_data is coordinator  # not reloaded
-    assert entry.options == {"invert_covers": True, "host": "h", "beta_reported": "0.5.8"}
+    assert entry.options == {"invert_covers": True, "host": "h", "beta_reported": MANIFEST_VERSION}
     assert issue(hass, entry) is None
 
     # A reload (same version) does not bring the issue back ...
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert issue(hass, entry) is None
-    assert entry.options["beta_reported"] == "0.5.8"
+    assert entry.options["beta_reported"] == MANIFEST_VERSION
     # ... pressing the button does.
     await hass.services.async_call("button", "press", {"entity_id": button_id(hass)}, blocking=True)
     assert issue(hass, entry) is not None
@@ -243,7 +246,7 @@ async def test_download_view(hass: HomeAssistant, hass_client, entry, with_contr
 
 # -- decode tool ------------------------------------------------------------------------------------------------
 def test_decode_tool(tmp_path):
-    report = {"integration_version": "0.5.8", "families": {"cover": 1, "aircon": 1}, "answers": {}, "notes": "",
+    report = {"integration_version": MANIFEST_VERSION, "families": {"cover": 1, "aircon": 1}, "answers": {}, "notes": "",
               "beta_devices": [{"id": "dev-1", "capabilities": ["DEVICE", "LIFT"], "state": {"liftPct": 30}},
                                {"id": "dev-2", "capabilities": ["AIRCON"], "state": {"mode": "heat"}},
                                {"id": "dev-3", "capabilities": ["LIFT", "SHUTTER"], "state": {}}]}
