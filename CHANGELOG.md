@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.8 - dev channel
+Beta testing made easy and visible inside Home Assistant.
+* **Guided beta test.** When the hub has curtains, valves, ventilation, air conditioners or writable values, a
+  repair item **Help test your Cozify devices** appears in Settings > System > Repairs (Ignore it if you do not want
+  to take part). It explains exactly what is reported, asks a few yes / no / not tested questions for the device
+  families you have, and ends with a link that opens your own mail app with a ready-made email to
+  support@cozify.fi. Nothing is ever sent automatically. A button **Beta test report** on the hub device
+  (also in read-only mode) brings the item back.
+* **Report file as a fallback.** The last page also offers the same report as a download
+  (`cozify-hub-beta-report.json`, signed link valid for 30 minutes). If the report is too long for an email link,
+  the email asks to attach that file instead.
+* **Anonymous.** The report reuses the diagnostics anonymiser: no names, ids, tokens, email or addresses.
+* New `tools/decode_beta_report.py` turns a saved email back into JSON and, with `--fixture DIR`, into one test
+  fixture per device. Standard library only.
+* Sending the report stores `beta_reported` in the options and does not reload the integration; the item returns
+  only with a newer version. The whole programme is one switch (`BETA_PROGRAM` in `beta.py`).
+* Texts in English, Swedish and Finnish (new `translations/sv.json` and `fi.json` with the beta texts).
+* Tests: 127.
+
 ## 0.5.7 - dev channel
 Dashboard fixes from a live test.
 * **Devices that do not answer are hidden on the Sensors tab**, and a room with nothing left to show disappears with

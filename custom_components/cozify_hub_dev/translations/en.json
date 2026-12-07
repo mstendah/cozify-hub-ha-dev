@@ -250,5 +250,63 @@
       "rule_enabled": "Hub rule \"{subtype}\" enabled",
       "rule_disabled": "Hub rule \"{subtype}\" disabled"
     }
+  },
+  "issues": {
+    "beta_test": {
+      "title": "Help test your Cozify devices",
+      "description": "{hub} has {families}. These were built from the documentation and have not been tried on real devices yet. It takes two minutes to tell us whether they work. Nothing is sent unless you send the email yourself. Choose Ignore if you do not want to take part.",
+      "fix_flow": {
+        "step": {
+          "intro": {
+            "title": "Beta test of {hub}",
+            "description": "Thank you for helping! This hub has {families}. It takes about two minutes: you answer a few questions, then you get an email to {email} that you send yourself.\n\n**What the report contains:** the versions of this integration, Home Assistant and the hub; your answers and notes; and for each of these devices its type, manufacturer, model, abilities and what it reports to the hub. It does **not** contain names of devices, rooms or the hub, ids, passwords or tokens, your email address or your network address.\n\n**Nothing is sent automatically.** The email opens in your own mail app and you decide whether to send it."
+          },
+          "questions": {
+            "title": "Your answers",
+            "description": "Try the devices first if you have not already. Answer what you saw, and choose Not tested for anything you did not try. Write anything else we should know in the notes (you do not need to use names).",
+            "data": {
+              "cover_open_is_100": "Curtains and blinds: does 100 % mean fully open (and 0 % fully closed)?",
+              "cover_position_follows": "Curtains and blinds: does the position follow the curtain while it moves?",
+              "cover_tilt_works": "Curtains and blinds: does tilting (slats) work?",
+              "valve_position_correct": "Valves: does the valve open and close as shown (100 % = fully open)?",
+              "fan_modes_correct": "Ventilation and fans: do the operating modes match what the unit does?",
+              "fan_speed_correct": "Ventilation and fans: do the fan speeds match what the fan does?",
+              "aircon_modes_correct": "Air conditioners: do the modes (cool, heat, ...) do what they say?",
+              "aircon_fan_correct": "Air conditioners: do the fan settings work?",
+              "aircon_temperature_correct": "Air conditioners: does the target temperature match the unit?",
+              "values_values_correct": "Setpoints and values: do setpoints, values, volumes and mute switches work?",
+              "notes": "Notes (optional)"
+            }
+          },
+          "send": {
+            "title": "Send the report",
+            "description": "Everything is ready.\n\n1. [Open the email to {email}]({mailto}) opens your mail app with the message filled in. Just press send, and please do not change the long block of text at the end.\n2. [Download the report file]({download}) saves a file you can attach to an email instead. The link works for 30 minutes.\n\nIf no mail app opens, write to {email} yourself and attach the downloaded file.\n\nPress Submit when you have sent it; this removes the reminder. Home Assistant has not sent anything."
+          },
+          "send_without_file": {
+            "title": "Send the report",
+            "description": "Everything is ready.\n\n[Open the email to {email}]({mailto}) opens your mail app with the message filled in. Just press send, and please do not change the long block of text at the end.\n\nIf no mail app opens, write to {email} and paste the long block of text from the email.\n\nPress Submit when you have sent it; this removes the reminder. Home Assistant has not sent anything."
+          }
+        },
+        "abort": {
+          "not_loaded": "The hub is not connected right now. Try again in a minute."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "beta_report": {
+        "name": "Beta test report"
+      }
+    }
+  },
+  "selector": {
+    "beta_answer": {
+      "options": {
+        "yes": "Yes",
+        "no": "No",
+        "not_tested": "Not tested"
+      }
+    }
   }
 }

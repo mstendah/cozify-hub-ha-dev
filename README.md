@@ -26,7 +26,8 @@ What makes it different from a plain device bridge:
   tests fail if the docs rename something this integration relies on.
 
 > **Beta tester?** Curtains, valves, ventilation, air conditioners and setpoints are built from the API
-> documentation and need checking on real devices: see [docs/BETA_TESTING.md](docs/BETA_TESTING.md).
+> documentation and need checking on real devices. Home Assistant shows a guided test in Settings > System > Repairs and prepares the
+> email to support@cozify.fi for you (nothing is sent automatically): see [docs/BETA_TESTING.md](docs/BETA_TESTING.md).
 
 > **Dev channel.** This repository installs as `cozify_hub_dev` so it can run alongside a production
 > `cozify_hub` integration. Services are `cozify_hub_dev.*`. See [CHANGELOG](CHANGELOG.md).

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -12,10 +13,11 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from . import spec
+from . import beta, spec
 from .api import HubClient
 from .const import (
     CLOUD_BASES,
+    CONF_BETA_REPORTED,
     CONF_CLIENT_ID,
     CONF_CLOUD_BASE,
     CONF_CLOUD_TOKEN,
@@ -34,6 +36,7 @@ _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.CLIMATE,
     Platform.COVER,
     Platform.EVENT,
@@ -48,7 +51,7 @@ PLATFORMS = [
 # Read-only hubs get no controllable entities at all: states are mirrored as
 # sensors / binary sensors, so nothing in the UI can write to the hub.
 # (The switch platform is loaded too, but only for the read-only toggle itself.)
-READ_ONLY_PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR, Platform.SWITCH]
+READ_ONLY_PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.EVENT, Platform.SENSOR, Platform.SWITCH]
 
 
 def is_read_only(entry: ConfigEntry) -> bool:
@@ -67,6 +70,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_services(hass)
     await async_setup_dashboard(hass)
+    beta.async_setup_download(hass)
     return True
 
 
@@ -106,13 +110,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyConfigEntry) -> bo
     coordinator.hub_device_id = hub_device.id
 
     await hass.config_entries.async_forward_entry_setups(entry, coordinator.loaded_platforms)
+    coordinator.options_seen = _reload_options(entry)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
+    beta.async_sync_issue(hass, entry)
     return True
 
 
+def _reload_options(entry: ConfigEntry) -> dict[str, Any]:
+    """The options that matter for a reload (the beta report marker does not)."""
+    return {k: v for k, v in entry.options.items() if k != CONF_BETA_REPORTED}
+
+
 async def _options_updated(hass: HomeAssistant, entry: CozifyConfigEntry) -> None:
+    if _reload_options(entry) == entry.runtime_data.options_seen:
+        return  # only the beta report marker changed: nothing to reload
     await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CozifyConfigEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, entry.runtime_data.loaded_platforms)
+    ok = await hass.config_entries.async_unload_platforms(entry, entry.runtime_data.loaded_platforms)
+    if ok:
+        beta.async_remove_issue(hass, entry)
+        beta.forget_report(hass, entry.entry_id)
+    return ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: CozifyConfigEntry) -> None:
+    beta.async_remove_issue(hass, entry)

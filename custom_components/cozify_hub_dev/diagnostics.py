@@ -29,7 +29,7 @@ TO_REDACT = {
 BETA_CAPS = frozenset(controls.DEDICATED_CAPS | {d.cap for d in controls.CONTROL_DEFS})
 
 
-class _Anonymizer:
+class Anonymizer:
     """Stable placeholders for ids and user-written names (devices, rooms, scenes, rules, hub).
 
     Numbering follows the sorted original ids, so the same installation gives the same
@@ -77,7 +77,7 @@ class _Anonymizer:
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry) -> dict[str, Any]:
     c = entry.runtime_data
-    anon = _Anonymizer(c)
+    anon = Anonymizer(c)
     unknown_caps: dict[str, int] = {}
     unsupported: dict[str, list[str]] = {}
     for dev_id, dev in c.devices.items():
@@ -112,19 +112,25 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry) -> dict
             for k, v in sorted(c.devices.items(), key=lambda kv: anon.id(kv[0]))
         },
         # Devices of the families built from the API documentation, with their full raw state.
-        "beta_devices": [_beta_device(anon, c, dev_id, dev) for dev_id, dev in sorted(c.devices.items())
-                         if set((dev.get("capabilities") or {}).get("values", [])) & BETA_CAPS],
+        "beta_devices": anonymous_beta_devices(c, anon),
     }
 
 
-def _options(options, anon: _Anonymizer) -> dict[str, Any]:
+def _options(options, anon: Anonymizer) -> dict[str, Any]:
     out = async_redact_data(dict(options), TO_REDACT)
     if CONF_APPLIANCE_DEVICES in out:
         out[CONF_APPLIANCE_DEVICES] = [anon.id(d) for d in out[CONF_APPLIANCE_DEVICES] or []]
     return out
 
 
-def _beta_device(anon: _Anonymizer, c, dev_id: str, dev: dict[str, Any]) -> dict[str, Any]:
+def anonymous_beta_devices(c, anon: Anonymizer | None = None) -> list[dict[str, Any]]:
+    """Devices of the beta families with their raw state, anonymised (also used by the beta report)."""
+    anon = anon or Anonymizer(c)
+    return [_beta_device(anon, c, dev_id, dev) for dev_id, dev in sorted(c.devices.items())
+            if set((dev.get("capabilities") or {}).get("values", [])) & BETA_CAPS]
+
+
+def _beta_device(anon: Anonymizer, c, dev_id: str, dev: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {
         "label": anon.label(dev_id),
         "id": anon.id(dev_id),

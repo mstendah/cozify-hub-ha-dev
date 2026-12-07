@@ -2,7 +2,31 @@
 
 Version 0.5.0 added support for several device families that were built from the Cozify API documentation and
 have never been checked against real devices. If you own one, you can help by checking that it behaves as
-described below and sending us a diagnostics file. You do not need to know anything technical.
+described below and sending us a short report. You do not need to know anything technical.
+
+## The easy way: the test report inside Home Assistant
+
+From version 0.5.8 the integration notices when your hub has one of these devices and asks you for a report:
+
+1. Open **Settings > System > Repairs**. There is an item **Help test your Cozify devices** (it also shows as a
+   notification in Settings). If you do not want to take part, choose **Ignore**.
+2. Open it and read the first page. It says exactly what the report contains. Nothing is sent automatically.
+3. Try the devices (see "What to check" below), then answer the questions: Yes, No or Not tested. Add notes if you
+   like.
+4. On the last page, press **Open the email to support@cozify.fi**. Your own mail app opens with the message
+   filled in. Press send, and leave the long block of text at the end of the message as it is.
+   If no mail app opens, press **Download the report file** and attach the file to an email to support@cozify.fi.
+5. Press Submit. The reminder goes away until the next version of the integration.
+
+Want to send it again later? Open the hub device (Settings > Devices & services > Cozify Hub (dev)) and press the
+button **Beta test report**; the item comes back in Repairs.
+
+The report contains: the versions of the integration, Home Assistant and the hub; the option "Reverse curtain and
+blind positions"; which device families you have and how many devices of each; your answers and notes; and for each
+beta device its type, manufacturer, model, abilities and the state it reports to the hub. Devices, rooms, scenes,
+rules and the hub are only numbered ("Device 3"), and names found in the notes or in the device states are replaced.
+It contains no tokens or keys, no email address and no network address. Notes are your own words, so do not write
+anything private there.
 
 ## What to check
 
@@ -37,7 +61,9 @@ everything works.
 * Does setting the value change it on the device, within which range, and in which steps?
 * Do mute and signal switches work?
 
-## How to send the diagnostics file
+## The other way: the diagnostics file
+
+Use this if the report above does not work for you, or if we ask for it.
 
 1. In Home Assistant open **Settings > Devices & services > Cozify Hub (dev)**.
 2. Click the three dots next to the hub entry and choose **Download diagnostics**.
@@ -48,3 +74,25 @@ The file contains no names (devices, rooms, scenes, rules and the hub are number
 tokens or keys, no e-mail address and no network address. It does contain what each beta device reports to the
 hub (its state), the manufacturer and the model, and the integration and hub versions. Open it in a text editor
 before sending if you want to see for yourself.
+
+## For Cozify support
+
+Each report arrives as an email to support@cozify.fi with a readable summary (versions, answers, notes) and, at the
+end, a block between `-----BEGIN COZIFY HUB BETA REPORT-----` and `-----END COZIFY HUB BETA REPORT-----`: the full
+report as compressed text. The block may be quoted (`>`) or have Windows line endings; that does not matter. If the
+report was too long for the email link, the tester is asked to attach `cozify-hub-beta-report.json` instead (plain
+JSON, nothing to decode).
+
+Save the email as a text or `.eml` file and decode it with the tool in this repository (Python 3, standard library
+only, Home Assistant is not needed):
+
+    tools/decode_beta_report.py mail.eml                      # prints the report as JSON
+    tools/decode_beta_report.py mail.eml --fixture tests/fixtures/beta
+                                                              # also writes beta_<family>_<n>.json per device
+
+The `--fixture` files hold one beta device each (anonymous id, manufacturer, model, capabilities, raw state and, for
+air conditioners, `mode_capabilities`), ready to be used as test fixtures. In the report, `answers` holds the
+tester's answers per family (`yes`, `no` or `not_tested`); a `no` or a note on a family is the thing to look into.
+
+To turn the whole programme off in a production build, set `BETA_PROGRAM = False` in
+`custom_components/cozify_hub_dev/beta.py`: no repair item and no button are created.
