@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -61,7 +62,15 @@ class Anonymizer:
             for rule in c.rules.values():
                 self._names.add((rule.get("config") or {}).get("name"))
         self._names.add(getattr(c.client, "name", None))
-        self._names = {n for n in self._names if isinstance(n, str) and len(n.strip()) >= 5}
+        names = {n.strip() for n in self._names if isinstance(n, str)}
+        # Long names are replaced wherever they occur; short ones (3 or 4 characters, such as a room called
+        # "Hall") only as whole words, so that they cannot damage values like "heat". Shorter ones are left.
+        self._names = {n for n in names if len(n) >= 5}
+        short = sorted((n for n in names if 3 <= len(n) < 5), key=len, reverse=True)
+        self._short = (
+            re.compile(r"(?<!\w)(?:" + "|".join(re.escape(n) for n in short) + r")(?!\w)", re.IGNORECASE)
+            if short else None
+        )
 
     def id(self, key: str) -> str:
         return self._ids.get(key, "unknown")
@@ -70,7 +79,7 @@ class Anonymizer:
         return self._ids.get(f"label:{key}", "Unknown")
 
     def scrub(self, value: Any) -> Any:
-        """Copy of a raw value with any user-written name (5+ characters) found in a string replaced."""
+        """Copy of a raw value with any user-written name found in a string replaced."""
         if isinstance(value, dict):
             return {k: self.scrub(v) for k, v in value.items()}
         if isinstance(value, list):
@@ -78,6 +87,8 @@ class Anonymizer:
         if isinstance(value, str):
             for name in self._names:
                 value = value.replace(name, "[name]")
+            if self._short is not None:
+                value = self._short.sub("[name]", value)
         return value
 
 

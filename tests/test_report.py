@@ -293,3 +293,17 @@ def test_texts_no_apostrophes_and_every_language_has_the_steps():
         for key in ("report_fits", "report_file"):
             for ph in ("{mailto}", "{file}", "{address}", "{subject}"):
                 assert ph in steps[key]["description"], (name, key, ph)
+
+
+def test_short_room_names_are_scrubbed_as_whole_words():
+    from types import SimpleNamespace
+
+    from custom_components.cozify_hub_dev.diagnostics import Anonymizer
+
+    c = SimpleNamespace(
+        devices={}, scenes={}, rules={}, client=SimpleNamespace(name=None),
+        rooms={"r1": {"name": "Hall"}, "r2": {"name": "Kök"}, "r3": {"name": "WC"}},
+    )
+    anon = Anonymizer(c)
+    assert anon.scrub("Lamp in Hall, kök and WC") == "Lamp in [name], [name] and WC"
+    assert anon.scrub({"mode": "heat", "note": "Hallway"}) == {"mode": "heat", "note": "Hallway"}
