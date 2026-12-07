@@ -58,7 +58,7 @@
         "title": "Cozify HUB",
         "menu_options": {
           "settings": "Connection and settings",
-          "report_problem": "Report a problem: a finished mail to support"
+          "report_problem": "Report a problem"
         }
       },
       "settings": {
