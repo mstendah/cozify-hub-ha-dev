@@ -23,7 +23,7 @@ const NAME = "Cozify Hub (dev)";
 
 const STR = {
   en: {
-    not_answering: "{0} not answering", active_now: "Active now", cloud_login: "Cloud login", from_meter: "from the electricity meter", now: "now", seen: "last seen", local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
+    not_answering: "{0} not answering", unnamed: "Unnamed device", today: "today", active_now: "Active now", cloud_login: "Cloud login", from_meter: "from the electricity meter", now: "now", seen: "last seen", local: "local", cloud: "cloud relay", full: "full control", ro_mode: "read-only", lights_on_sub: "{0} of {1} on",
     home: "Home", sensors: "Sensors", rules: "Rules", tech: "Technology", diagnostics: "Diagnostics",
     other: "Other", scenes: "Scenes", lights_on: "Lights", power_now: "Power", offline: "Offline",
     all_ok: "all reachable", of_devices: "of {0} devices", of_lights: "of {0} lights", sockets: "metering devices",
@@ -45,7 +45,7 @@ const STR = {
     strategy_desc: "Rooms with lights, switches, climate, curtains and sensors. Switch on Advanced for rules, technology and diagnostics.",
   },
   sv: {
-    not_answering: "{0} svarar inte", active_now: "Aktiva nu", cloud_login: "Molninloggning", from_meter: "från elmätaren", now: "nu", seen: "senast", local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
+    not_answering: "{0} svarar inte", unnamed: "Namnlös enhet", today: "idag", active_now: "Aktiva nu", cloud_login: "Molninloggning", from_meter: "från elmätaren", now: "nu", seen: "senast", local: "lokal", cloud: "via molnet", full: "full kontroll", ro_mode: "skrivskyddad", lights_on_sub: "{0} av {1} tända",
     home: "Hem", sensors: "Sensorer", rules: "Regler", tech: "Teknik", diagnostics: "Diagnostik",
     other: "Övrigt", scenes: "Scener", lights_on: "Lampor", power_now: "Effekt", offline: "Offline",
     all_ok: "alla nåbara", of_devices: "av {0} enheter", of_lights: "av {0} lampor", sockets: "mätande enheter",
@@ -67,7 +67,7 @@ const STR = {
     strategy_desc: "Rum med lampor, brytare, klimat, gardiner och sensorer. Slå på Avancerat för regler, teknik och diagnostik.",
   },
   fi: {
-    not_answering: "{0} ei vastaa", active_now: "Päällä nyt", cloud_login: "Pilvikirjautuminen", from_meter: "sähkömittarista", now: "nyt", seen: "viimeksi", local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
+    not_answering: "{0} ei vastaa", unnamed: "Nimetön laite", today: "tänään", active_now: "Päällä nyt", cloud_login: "Pilvikirjautuminen", from_meter: "sähkömittarista", now: "nyt", seen: "viimeksi", local: "paikallinen", cloud: "pilven kautta", full: "täysi ohjaus", ro_mode: "vain luku", lights_on_sub: "{0} / {1} päällä",
     home: "Koti", sensors: "Anturit", rules: "Säännöt", tech: "Tekniikka", diagnostics: "Diagnostiikka",
     other: "Muut", scenes: "Tilanteet", lights_on: "Valot", power_now: "Teho", offline: "Ei yhteyttä",
     all_ok: "kaikki tavoitettavissa", of_devices: "/ {0} laitetta", of_lights: "/ {0} valoa", sockets: "mittaavaa laitetta",
@@ -171,7 +171,7 @@ function luxButton({ name, icon, rgb, tap_action, entity }) {
 
 // A device tile that glows while active. rgbJs / onJs / stJs / infoJs are JavaScript
 // expressions evaluated by button-card with `entity` in scope.
-function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, tap, compact }) {
+function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, infoText, tap, compact }) {
   const on = `(entity && (${onJs}))`;
   const z = compact
     ? { pad: "10px 10px 9px", minH: "84px", icon: "22px", col: "24px", name: "12px", st: "15px", st_w: "500" }
@@ -181,7 +181,8 @@ function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, tap, compact }) {
     tap_action: tap || { action: "more-info" }, hold_action: { action: "more-info" },
     custom_fields: {
       st: `[[[ if (!entity) return '–'; return ${stJs}; ]]]`,
-      info: infoJs && !compact ? `[[[ if (!entity) return ''; return ${infoJs}; ]]]` : "",
+      info: infoText && !compact ? `[[[ return ${JSON.stringify(infoText)}; ]]]`
+        : infoJs && !compact ? `[[[ if (!entity) return ''; return ${infoJs}; ]]]` : "",
     },
     styles: {
       card: [{ padding: z.pad }, { "border-radius": "18px" }, { height: "100%" }, { "min-height": z.minH },
@@ -206,7 +207,8 @@ function luxTile({ entity, name, rgbJs, onJs, stJs, infoJs, tap, compact }) {
           { "margin-top": compact ? "0" : "4px" }, { "white-space": "nowrap" }, { overflow: "hidden" }, { "text-overflow": "ellipsis" },
           { "max-width": "100%" },
           { color: `[[[ return ${on} ? 'rgb(' + (${rgbJs}) + ')' : 'var(--primary-text-color)'; ]]]` }],
-        info: [{ "justify-self": "start" }, { "font-size": "12px" }, { color: "var(--secondary-text-color)" }, { "white-space": "nowrap" }],
+        info: [{ "justify-self": "start" }, { "font-size": "12px" }, { color: "var(--secondary-text-color)" }, { "white-space": "nowrap" },
+          { overflow: "hidden" }, { "text-overflow": "ellipsis" }, { "max-width": "100%" }],
       },
     },
     extra_styles: "ha-card:active { transform: scale(0.97); }",
@@ -318,6 +320,7 @@ function controlsOf(d, readOnly) {
   return keys.filter((k) => d.entities[k]).map((k) => [k, d.entities[k]]);
 }
 
+const COLD_STORAGE = /kyl|frys|jääkaappi|pakastin|fridge|freezer/i;
 const BIG_CONSUMER_W = 100; // a device drawing more than this is shown as "active now"
 const CHIP = (rgb) => `display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;` +
   `font-size:13px;font-weight:600;white-space:nowrap;background:linear-gradient(135deg,rgba(${rgb},0.30),rgba(${rgb},0.08));` +
@@ -370,6 +373,9 @@ function statusCards(h, l, diagnosticsPath) {
 
 // Section cards placed on the 12-column section grid: 4 = three per row on a phone.
 const sized = (card, columns) => ({ ...card, grid_options: { columns, rows: "auto" } });
+// hidden while the entity does not answer (unavailable) or has no value yet (unknown)
+const whenAnswers = (card, entity) => ({ ...card, visibility: [{ condition: "and", conditions: [
+  { condition: "state", entity, state_not: "unavailable" }, { condition: "state", entity, state_not: "unknown" }] }] });
 const whenAvailable = (card, entity) => ({ ...card, visibility: [{ condition: "state", entity, state_not: "unavailable" }] });
 
 function homeView(h, l, lux, hass) {
@@ -411,8 +417,9 @@ function homeView(h, l, lux, hass) {
   for (const [area, devices] of byArea(h.devices, l)) {
     const controls = devices.flatMap((d) => controlsOf(d, h.read_only).map(([k, id]) => [k, id, d.name]));
     if (!controls.length) continue;
+    // a fridge or freezer must not stand in for the room's temperature
     const badges = BADGE_KEYS.flatMap((k) => {
-      const id = devices.map((d) => d.entities[k]).find(Boolean);
+      const id = devices.filter((d) => !COLD_STORAGE.test(d.name)).map((d) => d.entities[k]).find(Boolean);
       return id ? [{ type: "entity", entity: id, show_state: true, show_icon: true,
         visibility: [{ condition: "state", entity: id, state_not: "unavailable" }] }] : [];
     });
@@ -441,13 +448,17 @@ function deviceSensorTile(d, keys, l) {
   const fmt = (id, digits, dash) => `(() => { const s = states['${id}']; let v = s ? parseFloat(s.state) : NaN; ` +
     `let u = s ? (s.attributes.unit_of_measurement || '') : ''; let d = ${digits}; ` +
     `if (Number.isNaN(v)) return '${dash ? "–" : ""}'; if (u === 'W' && Math.abs(v) >= 1000) { v = v / 1000; u = 'kW'; d = 2; } ` +
+    `if (u === 'Pa') { v = v / 100; u = 'hPa'; } if (u === 'hPa') d = 0; ` +
     `return v.toFixed(d).replace('.', '${dc(l)}') + (u ? ' ' + u : ''); })()`;
   const digits = (k) => (["temperature", "pressure"].includes(k) ? 1 : 0);
   return luxStat({
     entity: d.entities[primary], name: d.name, icon: ICONS[primary], update: ids,
     valueJs: "parseFloat(entity.state)",
     textJs: fmt(d.entities[primary], digits(primary), true),
-    subJs: rest.length ? `[${rest.map((k) => fmt(d.entities[k], digits(k), false)).join(", ")}].filter(Boolean).join(' · ')` : null,
+    subJs: rest.length ? `[${rest.map((k) => {
+      const f = fmt(d.entities[k], digits(k), false);
+      return k === "energy_today" ? `((x) => (x ? x + ' ${T(l, "today")}' : ''))(${f})` : f;
+    }).join(", ")}].filter(Boolean).join(' · ')` : null,
     zones: SENSOR_ZONES[primary] || [[1e12, "77,182,172"]],
   });
 }
@@ -455,15 +466,19 @@ function deviceSensorTile(d, keys, l) {
 function sensorsView(h, l, lux) {
   const sections = [];
   for (const [area, devices] of byArea(h.devices, l)) {
-    const cards = devices.flatMap((d) => {
+    // [card, main entity]: a tile whose device does not answer is hidden, and a room with nothing left disappears
+    const tiles = devices.flatMap((d) => {
       const measures = MEASURE_KEYS.filter((k) => d.entities[k]);
       const binaries = BINARY_KEYS.filter((k) => d.entities[k]);
-      if (!lux) return [...measures, ...binaries].map((k) => ({ type: "tile", entity: d.entities[k], name: d.name }));
-      return [...(measures.length ? [deviceSensorTile(d, measures, l)] : []),
-        ...binaries.map((k) => sensorTile(k, d.entities[k], d.name, l))];
+      if (!lux) return [...measures, ...binaries].map((k) => [{ type: "tile", entity: d.entities[k], name: d.name }, d.entities[k]]);
+      const primary = PRIMARY.find((k) => measures.includes(k)) || measures[0];
+      return [...(measures.length ? [[deviceSensorTile(d, measures, l), d.entities[primary]]] : []),
+        ...binaries.map((k) => [sensorTile(k, d.entities[k], d.name, l), d.entities[k]])];
     });
-    if (!cards.length) continue;
-    sections.push({ type: "grid", cards: [heading(area, areaIcon(devices)), grid(cards, 2)] });
+    if (!tiles.length) continue;
+    sections.push({ type: "grid",
+      visibility: [{ condition: "or", conditions: tiles.map(([, id]) => ({ condition: "state", entity: id, state_not: "unavailable" })) }],
+      cards: [heading(area, areaIcon(devices)), grid(tiles.map(([c, id]) => whenAnswers(c, id)), 2)] });
   }
   if (!sections.length) sections.push({ type: "grid", cards: [{ type: "markdown", content: T(l, "no_sensors") }] });
   return { title: T(l, "sensors"), path: "sensorer", icon: "mdi:thermometer", type: "sections", max_columns: 3, sections };
@@ -475,7 +490,22 @@ function rulesView(h, l, lux, hass) {
     cards.push({ type: "markdown", content: T(l, "no_rules") });
   } else if (lux) {
     const w = `(${words(l)})`;
-    const tiles = h.rules.map((id) => luxTile({ entity: id, name: shortName(hass, id, h),
+    // the devices a rule reads from and acts on, so that rules with the same name can be told apart
+    const names = new Map(h.devices.filter((d) => d.id).map((d) => [d.id, d.name]));
+    const devicesOf = (id) => {
+      const a = ((hass.states[id] || {}).attributes) || {};
+      const found = [];
+      for (const part of [a.inputs, a.outputs]) {
+        for (const list of Object.values(part && typeof part === "object" ? part : {})) {
+          for (const dev of Array.isArray(list) ? list : []) {
+            const n = names.get(dev);
+            if (n && !found.includes(n)) found.push(n);
+          }
+        }
+      }
+      return found.length ? html(found.slice(0, 2).join(", ") + (found.length > 2 ? ` +${found.length - 2}` : "")) : "";
+    };
+    const tiles = h.rules.map((id) => luxTile({ entity: id, name: shortName(hass, id, h), infoText: devicesOf(id),
       tap: id.startsWith("switch.") ? { action: "toggle" } : { action: "more-info" },
       rgbJs: "'171,71,188'", onJs: "entity.state === 'on'",
       stJs: `entity.state === 'unavailable' ? ${w}.unavailable : (entity.state === 'on' ? ${w}.on : ${w}.off)` }));
@@ -536,8 +566,9 @@ function techView(h, l, lux) {
   if (h.hub.read_only) left.push({ type: "entities", show_header_toggle: false, state_color: true,
     entities: [{ entity: h.hub.read_only, name: T(l, "read_only") }] });
   const sections = [{ type: "grid", cards: left }];
-  if (h.hub.connection) sections.push({ type: "grid", cards: [
-    { type: "history-graph", title: T(l, "connection_7d"), hours_to_show: 168, entities: [{ entity: h.hub.connection, name: T(l, "connection") }] }] });
+  // no title on the graph itself: it renders twice the size of the other headings
+  if (h.hub.connection) sections.push({ type: "grid", cards: [heading(T(l, "connection_7d"), "mdi:lan-connect"),
+    { type: "history-graph", hours_to_show: 168, entities: [{ entity: h.hub.connection, name: T(l, "connection") }] }] });
   return { title: T(l, "tech"), path: "teknik", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
 }
 
@@ -602,12 +633,13 @@ function luxTechView(h, l) {
   const ok = `(states['${H.conn}'] || {}).state === 'cloud' ? '255,179,0' : '102,187,106'`;
   const cards = [heading(h.title, "mdi:router-wireless"),
     luxPanel({ entity: update[0], update, htmlJs: html, rgbJs: H.conn ? ok : "'144,164,174'" })];
-  if (h.hub.read_only) cards.push(sized(luxTile({ entity: h.hub.read_only, name: T(l, "read_only"), compact: false,
+  if (h.hub.read_only) cards.push(sized(luxTile({ entity: h.hub.read_only, name: T(l, "read_only"), compact: true,
     tap: { action: "toggle" }, rgbJs: "'255,179,0'", onJs: "entity.state === 'on'",
-    stJs: `entity.state === 'on' ? '${T(l, "on")}' : '${T(l, "off")}'` }), 6));
+    stJs: `entity.state === 'on' ? '${T(l, "on")}' : '${T(l, "off")}'` }), 12));
   const sections = [{ type: "grid", cards }];
-  if (h.hub.connection) sections.push({ type: "grid", cards: [
-    { type: "history-graph", title: T(l, "connection_7d"), hours_to_show: 168, entities: [{ entity: h.hub.connection, name: T(l, "connection") }] }] });
+  // no title on the graph itself: it renders twice the size of the other headings
+  if (h.hub.connection) sections.push({ type: "grid", cards: [heading(T(l, "connection_7d"), "mdi:lan-connect"),
+    { type: "history-graph", hours_to_show: 168, entities: [{ entity: h.hub.connection, name: T(l, "connection") }] }] });
   return { title: T(l, "tech"), path: "teknik", icon: "mdi:cog", type: "sections", max_columns: 2, sections };
 }
 
@@ -650,6 +682,23 @@ async function defined(tag, ms) {
     new Promise((res) => setTimeout(() => res(false), ms))]);
 }
 
+// Cleans the hub as the websocket command sent it: entities that no longer have a state (orphaned registry
+// entries) are dropped together with devices left empty, and unnamed devices get a readable name.
+// Pruning only applies when Home Assistant has states at all.
+function normalise(h, hass, l) {
+  const states = (hass && hass.states) || {};
+  const pruning = Object.keys(states).length > 0;
+  const alive = (id) => !pruning || Object.prototype.hasOwnProperty.call(states, id);
+  h.rules = (h.rules || []).filter(alive);
+  h.scenes = (h.scenes || []).filter(alive);
+  h.devices = (h.devices || []).map((d) => ({
+    ...d,
+    name: !d.name || /^[\s?]*$/.test(String(d.name)) ? T(l, "unnamed") : d.name,
+    entities: Object.fromEntries(Object.entries(d.entities || {}).filter(([, id]) => alive(id))),
+  })).filter((d) => !pruning || Object.keys(d.entities).length);
+  return h;
+}
+
 class CozifyHubDashboardStrategy extends HTMLElement {
   static async generate(config, hass) {
     const l = lang(hass, config.language);
@@ -662,7 +711,7 @@ class CozifyHubDashboardStrategy extends HTMLElement {
     if (!hubs.length) {
       return { title: NAME, views: [{ title: T(l, "home"), cards: [{ type: "markdown", content: T(l, "no_hub") }] }] };
     }
-    const h = hubs.find((x) => x.entry_id === config.entry_id) || hubs[0];
+    const h = normalise(hubs.find((x) => x.entry_id === config.entry_id) || hubs[0], hass, l);
     const lux = config.luxury !== false && await defined("button-card", 1500);
     const views = [homeView(h, l, lux, hass), sensorsView(h, l, lux)];
     if (config.advanced) views.push(rulesView(h, l, lux, hass), techView(h, l, lux), diagnosticsView(h, l, lux));

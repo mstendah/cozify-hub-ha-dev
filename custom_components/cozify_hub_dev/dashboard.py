@@ -105,6 +105,7 @@ def hubs(hass: HomeAssistant) -> list[dict[str, Any]]:
             area = areas.async_get_area(area_id) if area_id else None
             item = devices.setdefault(device.id, {
                 "device_id": device.id,
+                "id": dev_id,
                 "name": device.name_by_user or device.name or dev_id,
                 "area": area.name if area else None,
                 "area_icon": area.icon if area else None,

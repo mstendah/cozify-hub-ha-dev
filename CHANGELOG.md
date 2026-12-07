@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.7 - dev channel
+Dashboard fixes from a live test.
+* **Devices that do not answer are hidden on the Sensors tab**, and a room with nothing left to show disappears with
+  its heading. Entities that no longer exist in Home Assistant are left out of the dashboard altogether.
+* **Unnamed devices** are shown as "Unnamed device" (Namnlös enhet, Nimetön laite) instead of "?".
+* **Room headings no longer show the fridge or freezer temperature** as the temperature of the room.
+* **Pressure is shown in hPa without decimals**, and the energy line says "today" (idag, tänään).
+* **Rules with the same name can be told apart**: each rule tile lists the devices it reads from and acts on.
+* **Technology tab:** the connection graph has an ordinary heading instead of a double-size title, and the read-only
+  tile uses the full width.
+* Tests: 114.
+
 ## 0.5.6 - dev channel
 Beta programme: the diagnostics file is now safe to share and detailed enough to verify the 0.5.0 device families.
 * **New `beta_devices` section in the diagnostics.** Every device with a curtain, blind, valve, ventilation, fan,
