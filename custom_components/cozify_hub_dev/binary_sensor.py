@@ -26,7 +26,11 @@ class CozifyBinarySensor(CozifyEntity, BinarySensorEntity):
     def __init__(self, coordinator: CozifyCoordinator, device_id: str, d: BinaryDef) -> None:
         super().__init__(coordinator, device_id, d.key)
         self._def = d
-        self._attr_name = d.name
+        if d.translation_key:
+            self._attr_translation_key = d.translation_key
+        elif d.name is not None:
+            self._attr_name = d.name  # generic spec-driven sensor: the name is data from the hub
+        # else: no name and no key: the device class names the entity (translated by Home Assistant)
         self._attr_device_class = d.device_class
         self._attr_entity_category = d.category
         self._attr_entity_registry_enabled_default = d.enabled
@@ -59,7 +63,7 @@ class CozifyBinarySensor(CozifyEntity, BinarySensorEntity):
 class ApplianceRunningSensor(CozifyEntity, BinarySensorEntity):
     """Whether the appliance behind a selected hub device runs (ground truth for Cozify HAN)."""
 
-    _attr_name = "Appliance running"
+    _attr_translation_key = "appliance_running"
     _attr_device_class = BinarySensorDeviceClass.RUNNING
     _attr_icon = "mdi:washing-machine"
 
@@ -126,6 +130,7 @@ def _defs_for(coordinator: CozifyCoordinator, device_id: str) -> list[BinaryDef]
             if key not in state or key in {"alert", "isOn"}:
                 continue
             used.add(key)
+            # Generic spec-driven fallback: the name comes from the hub's attribute name (data, not UI text).
             defs.append(
                 BinaryDef(f"x_{key}", _humanize(key), (lambda k: lambda s: s.get(k))(key),
                           None, EntityCategory.DIAGNOSTIC, False)

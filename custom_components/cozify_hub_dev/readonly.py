@@ -18,7 +18,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .coordinator import CozifyCoordinator
-from .entity import CozifyEntity, CozifyHubEntity
+from .entity import CozifyEntity, CozifyHubEntity, RuleNameMixin
 
 POWER_CAPS = {"ON_OFF"}
 
@@ -34,7 +34,7 @@ def has_setpoint(caps: set[str]) -> bool:
 class PowerBinarySensor(CozifyEntity, BinarySensorEntity):
     """On/off state of a switch, socket or light (read-only)."""
 
-    _attr_name = "Power"
+    # Named by its device class (power).
     _attr_device_class = BinarySensorDeviceClass.POWER
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
@@ -49,7 +49,7 @@ class PowerBinarySensor(CozifyEntity, BinarySensorEntity):
 class SetpointSensor(CozifyEntity, SensorEntity):
     """Thermostat target temperature (read-only)."""
 
-    _attr_name = "Target temperature"
+    _attr_translation_key = "target_temperature"
     _attr_device_class = SensorDeviceClass.TEMPERATURE
     _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
 
@@ -61,23 +61,25 @@ class SetpointSensor(CozifyEntity, SensorEntity):
         return self.dev_state.get("targetTemp")
 
 
-class RuleBinarySensor(CozifyHubEntity, BinarySensorEntity):
+class RuleBinarySensor(RuleNameMixin, CozifyHubEntity, BinarySensorEntity):
     """Whether a hub rule is enabled (read-only)."""
 
+    _attr_translation_key = "rule"
     _attr_icon = "mdi:script-text-outline"
 
     def __init__(self, coordinator: CozifyCoordinator, rule_id: str) -> None:
         super().__init__(coordinator, f"rule_state_{rule_id}")
         self.rule_id = rule_id
+        self._sync_rule_name()
 
     @property
     def rule(self) -> dict[str, Any]:
         return self.coordinator.rules.get(self.rule_id, {})
 
-    @property
-    def name(self) -> str:  # type: ignore[override]
-        cfg = self.rule.get("config") or {}
-        return f"Rule: {cfg.get('name') or self.rule_id}"
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._sync_rule_name()
+        super()._handle_coordinator_update()
 
     @property
     def available(self) -> bool:
@@ -122,9 +124,9 @@ from .controls import (  # noqa: E402
 
 
 class _Mirror(CozifyEntity, SensorEntity):
-    def __init__(self, coordinator: CozifyCoordinator, device_id: str, key: str, name: str) -> None:
+    def __init__(self, coordinator: CozifyCoordinator, device_id: str, key: str, translation_key: str) -> None:
         super().__init__(coordinator, device_id, key)
-        self._attr_name = name
+        self._attr_translation_key = translation_key
 
 
 class CoverPositionSensor(_Mirror):
@@ -132,7 +134,7 @@ class CoverPositionSensor(_Mirror):
     _attr_icon = "mdi:blinds"
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str, invert: bool) -> None:
-        super().__init__(coordinator, device_id, "cover_position", "Position")
+        super().__init__(coordinator, device_id, "cover_position", "cover_position")
         self._invert = invert
 
     @property
@@ -147,7 +149,7 @@ class ValveOpeningSensor(_Mirror):
     _attr_icon = "mdi:valve"
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
-        super().__init__(coordinator, device_id, "valve_opening", "Opening")
+        super().__init__(coordinator, device_id, "valve_opening", "valve_opening")
 
     @property
     def native_value(self) -> int | None:
@@ -162,7 +164,7 @@ class VentilationModeSensor(_Mirror):
     _attr_icon = "mdi:hvac"
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
-        super().__init__(coordinator, device_id, "ventilation_mode", "Ventilation mode")
+        super().__init__(coordinator, device_id, "ventilation_mode", "ventilation_mode")
 
     @property
     def native_value(self) -> str | None:
@@ -178,7 +180,7 @@ class FanSpeedSensor(_Mirror):
     _attr_icon = "mdi:fan"
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
-        super().__init__(coordinator, device_id, "fan_speed", "Fan mode")
+        super().__init__(coordinator, device_id, "fan_speed", "fan_speed")
 
     @property
     def native_value(self) -> str | None:
@@ -195,7 +197,7 @@ class AirconModeSensor(_Mirror):
     _attr_icon = "mdi:air-conditioner"
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
-        super().__init__(coordinator, device_id, "aircon_mode", "Mode")
+        super().__init__(coordinator, device_id, "aircon_mode", "aircon_mode")
 
     @property
     def native_value(self) -> str | None:
@@ -209,7 +211,7 @@ class ControlValueSensor(_Mirror):
     """A writable value (setpoint, volume, ...) shown read-only."""
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str, d: ControlDef) -> None:
-        super().__init__(coordinator, device_id, f"value_{d.key}", d.name)
+        super().__init__(coordinator, device_id, f"value_{d.key}", d.translation_key)
         self._def = d
         self._attr_native_unit_of_measurement = d.unit
         if d.temperature:
@@ -226,7 +228,7 @@ class ControlStateBinarySensor(CozifyEntity, BinarySensorEntity):
     def __init__(self, coordinator: CozifyCoordinator, device_id: str, d: ControlDef) -> None:
         super().__init__(coordinator, device_id, f"state_{d.key}")
         self._def = d
-        self._attr_name = d.name
+        self._attr_translation_key = d.translation_key
 
     @property
     def is_on(self) -> bool | None:

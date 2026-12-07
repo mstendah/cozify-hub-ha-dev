@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect Cozify account",
-        "description": "Enter the email address of your Cozify account. A one-time code will be sent to it.",
+        "description": "Enter the email address of your Cozify account. A one-time code will be sent to it.\n\nCozify HUB for Home Assistant is a contribution by Cozify to the Home Assistant ecosystem. It is not covered by the professional support of Cozify. It is supported on a best-effort basis and is open to the community for further development.",
         "data": {
           "email": "Email"
         }
@@ -33,8 +33,8 @@
         "description": "The Cozify credentials for {email} expired. A new one-time code will be sent."
       },
       "discovery_confirm": {
-        "title": "Cozify hub found",
-        "description": "{name} was found on your network at {host}. Sign in with your Cozify account to add it."
+        "title": "Cozify HUB found",
+        "description": "{name} was found on your network at {host}. Sign in with your Cozify account to add it.\n\nCozify HUB for Home Assistant is a contribution by Cozify to the Home Assistant ecosystem. It is not covered by the professional support of Cozify. It is supported on a best-effort basis and is open to the community for further development."
       }
     },
     "error": {
@@ -55,7 +55,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Cozify Hub (dev)",
+        "title": "Cozify HUB",
         "menu_options": {
           "settings": "Connection and settings",
           "report_problem": "Report a problem: a finished mail to support"
@@ -72,13 +72,13 @@
           "invert_covers": "Reverse curtain and blind positions"
         },
         "data_description": {
-          "appliance_devices": "Not learning: you tell which hub device drives which appliance (the plug the dishwasher is in, the sauna heater relay, a thermostat running an electric radiator). Each gets an 'Appliance running' sensor and every start and stop is announced as the event cozify_hub_dev_appliance, so Cozify HAN can use them as the known answer when it learns from the meter data. Meters and lights are not listed. Nothing is written to the hub.",
+          "appliance_devices": "Not learning: you tell which hub device drives which appliance (the plug the dishwasher is in, the sauna heater relay, a thermostat running an electric radiator). Each gets an Appliance running sensor and every start and stop is announced as the event cozify_hub_dev_appliance, so Cozify HAN can use them as the known answer when it learns from the meter data. Meters and lights are not listed. Nothing is written to the hub.",
           "invert_covers": "Turn on if your curtains show open when they are closed (the motor reports 0 as open). Applies to position, open/close and the read-only position sensor."
         }
       },
       "report_problem": {
         "title": "Report a problem",
-        "description": "Tell what is wrong in your own words. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial numbers, network addresses, Wi-Fi names, passwords or keys, mail addresses, and the names of rooms.",
+        "description": "Tell what is wrong in your own words. Reports are handled on a best-effort basis. The next page gives you a finished mail to {address} with the data needed to find the fault. Nothing is sent from here: your own mail app sends it, and you see everything first.\n\nNever included: serial numbers, network addresses, Wi-Fi names, passwords or keys, mail addresses, and the names of rooms.",
         "data": {
           "report_area": "What is it about?",
           "report_when": "When did it happen?",
@@ -118,7 +118,7 @@
         },
         "state": {
           "name": "State",
-          "description": "on or off."
+          "description": "Switch on or off."
         }
       }
     },
@@ -136,7 +136,7 @@
         },
         "state": {
           "name": "State",
-          "description": "on or off."
+          "description": "Switch on or off."
         }
       }
     },
@@ -303,6 +303,283 @@
         "day": "Within the last 24 hours",
         "week": "Within the last week"
       }
+    },
+    "on_off": {
+      "options": {
+        "on": "On",
+        "off": "Off"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "contact": {
+        "name": "Contact"
+      },
+      "twilight": {
+        "name": "Twilight"
+      },
+      "siren": {
+        "name": "Siren"
+      },
+      "battery_low": {
+        "name": "Battery low"
+      },
+      "appliance_running": {
+        "name": "Appliance running"
+      },
+      "rule": {
+        "name": "Rule: {name}"
+      },
+      "fireplace_function": {
+        "name": "Fireplace function"
+      },
+      "mute": {
+        "name": "Mute"
+      },
+      "microphone_mute": {
+        "name": "Microphone mute"
+      },
+      "signal": {
+        "name": "Signal"
+      }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Setpoint"
+      },
+      "value": {
+        "name": "Value"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "microphone_volume": {
+        "name": "Microphone volume"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Mute"
+      },
+      "microphone_mute": {
+        "name": "Microphone mute"
+      },
+      "fireplace_function": {
+        "name": "Fireplace function"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "rule": {
+        "name": "Rule: {name}"
+      },
+      "read_only_mode": {
+        "name": "Read-only mode"
+      }
+    },
+    "sensor": {
+      "setpoint": {
+        "name": "Setpoint"
+      },
+      "value": {
+        "name": "Value"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "microphone_volume": {
+        "name": "Microphone volume"
+      },
+      "energy_today": {
+        "name": "Energy today"
+      },
+      "energy_yesterday": {
+        "name": "Energy yesterday"
+      },
+      "phase_power": {
+        "name": "Phase {phase} power"
+      },
+      "phase_current": {
+        "name": "Phase {phase} current"
+      },
+      "phase_voltage": {
+        "name": "Phase {phase} voltage"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "heating_demand": {
+        "name": "Heating demand"
+      },
+      "analog_value": {
+        "name": "Value"
+      },
+      "last_seen": {
+        "name": "Last seen"
+      },
+      "connection": {
+        "name": "Connection",
+        "state": {
+          "local": "Local",
+          "cloud": "Cloud"
+        }
+      },
+      "access_mode": {
+        "name": "Access mode",
+        "state": {
+          "read_only": "Read-only",
+          "full": "Full control"
+        }
+      },
+      "software_version": {
+        "name": "Software version"
+      },
+      "spec_revision": {
+        "name": "API documentation revision"
+      },
+      "target_temperature": {
+        "name": "Target temperature"
+      },
+      "cover_position": {
+        "name": "Position"
+      },
+      "valve_opening": {
+        "name": "Opening"
+      },
+      "ventilation_mode": {
+        "name": "Ventilation mode",
+        "state": {
+          "stopped": "Stopped",
+          "traveling": "Traveling",
+          "away": "Away",
+          "home": "Home",
+          "boost": "Boost"
+        }
+      },
+      "fan_speed": {
+        "name": "Fan mode",
+        "state": {
+          "off": "Off",
+          "min": "Minimum",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "max": "Maximum",
+          "auto": "Auto"
+        }
+      },
+      "aircon_mode": {
+        "name": "Mode",
+        "state": {
+          "off": "Off",
+          "auto": "Auto",
+          "cool": "Cool",
+          "dry": "Dry",
+          "heat": "Heat",
+          "lowheat": "Low heat"
+        }
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Alert",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Doorbell",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ring"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "Traveling",
+              "away": "Away",
+              "home": "Home",
+              "boost": "Boost",
+              "auto": "Auto"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Low heat"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Auto",
+              "min": "Minimum",
+              "norm": "Normal",
+              "max": "Maximum"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_loaded_hub": {
+      "message": "No loaded Cozify HUB was found. Add the integration or wait until it has loaded."
+    },
+    "several_hubs": {
+      "message": "Several hubs are configured. Pass config_entry_id to choose one."
+    },
+    "not_found": {
+      "message": "\"{ref}\" was not found on the hub."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" matches more than one item on the hub. Use the id instead."
+    },
+    "confirm_required": {
+      "message": "Set confirm to true to delete a hub rule."
+    },
+    "path_not_allowed": {
+      "message": "{path} is not in allowlist_external_dirs."
+    },
+    "no_devices_given": {
+      "message": "Give entity_ids of Cozify entities or device_ids."
+    },
+    "hub_error": {
+      "message": "Cozify hub error: {error}"
+    },
+    "read_only_blocked": {
+      "message": "This hub is read-only, so nothing can be written to it. Turn off read-only mode in the integration options to allow it."
+    },
+    "rule_invalid": {
+      "message": "The rule could not be deployed."
+    },
+    "rule_source_too_large": {
+      "message": "The rule source code is too large."
+    },
+    "rule_source_no_class": {
+      "message": "The source code must define a class that derives from Rule."
+    },
+    "rule_source_no_type": {
+      "message": "The rule class needs a type attribute, for example type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "This hub does not have the CUSTOM_RULES feature."
     }
   }
 }

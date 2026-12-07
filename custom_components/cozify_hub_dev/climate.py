@@ -109,7 +109,8 @@ class CozifyAircon(_TemperatureApi, CozifyEntity, ClimateEntity):
     those are offered. Commands carry the whole desired state, as an IR unit needs it.
     """
 
-    _attr_name = None
+    _attr_name = None  # the device name; the key translates the low heat preset and the fan modes
+    _attr_translation_key = "aircon"
     if NATIVE_TEMPERATURE_API:
         _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     else:

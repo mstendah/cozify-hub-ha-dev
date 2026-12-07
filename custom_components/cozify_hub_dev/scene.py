@@ -34,7 +34,7 @@ class CozifyScene(CozifyHubEntity, Scene):
         return {"scene_id": self.scene_id, "is_on": sc.get("isOn"), "category": sc.get("category")}
 
     async def async_activate(self, **kwargs: Any) -> None:
-        await self.coordinator.client.scene_command(self.scene_id, True)
+        await self.coordinator.hub_call(self.coordinator.client.scene_command(self.scene_id, True))
 
 
 async def async_setup_entry(

@@ -19,7 +19,14 @@ _TYPE_RE = re.compile(r"^\s*type\s*=\s*['\"]([A-Za-z0-9_]+)['\"]", re.M)
 
 
 class RuleError(CozifyError):
-    """Invalid rule deployment request."""
+    """Invalid rule deployment request.
+
+    ``translation_key`` names the translated text (``exceptions`` in strings.json) shown to the user.
+    """
+
+    def __init__(self, message: str, translation_key: str = "rule_invalid") -> None:
+        super().__init__(message)
+        self.translation_key = translation_key
 
 
 def extract_rule_type(source: str) -> str | None:
@@ -31,12 +38,12 @@ def extract_rule_type(source: str) -> str | None:
 def validate_source(source: str) -> str:
     """Cheap sanity checks; the hub does the real validation. Returns the rule type."""
     if len(source.encode()) > MAX_SOURCE_BYTES:
-        raise RuleError("rule source too large")
+        raise RuleError("rule source too large", "rule_source_too_large")
     if "class " not in source or "(Rule)" not in source:
-        raise RuleError("source must define a class deriving from Rule")
+        raise RuleError("source must define a class deriving from Rule", "rule_source_no_class")
     rule_type = extract_rule_type(source)
     if not rule_type:
-        raise RuleError("rule class needs a type = '...' attribute")
+        raise RuleError("rule class needs a type = '...' attribute", "rule_source_no_type")
     return rule_type
 
 
@@ -70,7 +77,7 @@ async def deploy_custom_rule(
     """Install/upgrade a custom rule and recreate its instances."""
     rule_type = validate_source(source)
     if client.features and FEATURE_CUSTOM_RULES not in client.features:
-        raise RuleError("this hub does not have the CUSTOM_RULES feature")
+        raise RuleError("this hub does not have the CUSTOM_RULES feature", "rule_no_custom_feature")
 
     before = await client.rules()
     snaps = snapshot_instances(before, rule_type) if preserve_instances else []

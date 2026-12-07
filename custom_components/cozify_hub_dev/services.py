@@ -13,7 +13,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from . import advisor
-from .api import CozifyError
+from .api import CozifyError, ReadOnlyError
 from .const import (
     DOMAIN,
     SERVICE_CREATE_RULE_FROM_PROPOSAL,
@@ -43,9 +43,9 @@ def _coordinator(hass: HomeAssistant, call: ServiceCall) -> CozifyCoordinator:
     if wanted:
         entries = [e for e in entries if e.entry_id == wanted]
     if not entries:
-        raise ServiceValidationError("No loaded Cozify Hub entry found")
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_loaded_hub")
     if len(entries) > 1:
-        raise ServiceValidationError("Several hubs configured: pass config_entry_id")
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key="several_hubs")
     return entries[0].runtime_data
 
 
@@ -57,8 +57,10 @@ def _find(items: dict[str, dict[str, Any]], ref: str, name_of) -> str:
     if len(matches) == 1:
         return matches[0]
     if not matches:
-        raise ServiceValidationError(f"'{ref}' not found on the hub")
-    raise ServiceValidationError(f"'{ref}' is ambiguous, use the id")
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="not_found", translation_placeholders={"ref": ref})
+    raise ServiceValidationError(
+        translation_domain=DOMAIN, translation_key="ambiguous", translation_placeholders={"ref": ref})
 
 
 def cozify_device_id(hub_id: str, unique_id: str | None) -> str | None:
@@ -76,9 +78,13 @@ def _wrap(handler):
         try:
             return await handler(call)
         except RuleError as err:
-            raise ServiceValidationError(str(err)) from err
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key=err.translation_key) from err
+        except ReadOnlyError as err:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="read_only_blocked") from err
         except CozifyError as err:
-            raise HomeAssistantError(f"Cozify hub error: {err}") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="hub_error",
+                translation_placeholders={"error": str(err)}) from err
 
     return run
 
@@ -100,7 +106,7 @@ def async_register_services(hass: HomeAssistant) -> None:
         c = _coordinator(hass, call)
         rule_id = _find(c.rules, call.data["rule"], lambda r: (r.get("config") or {}).get("name"))
         if not call.data.get("confirm"):
-            raise ServiceValidationError("Set confirm: true to delete a hub rule")
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="confirm_required")
         await c.client.delete_rule(rule_id)
         return None
 
@@ -110,7 +116,9 @@ def async_register_services(hass: HomeAssistant) -> None:
         if not source:
             path = call.data["file"]
             if not hass.config.is_allowed_path(path):
-                raise ServiceValidationError(f"{path} is not in allowlist_external_dirs")
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="path_not_allowed",
+                    translation_placeholders={"path": str(path)})
             source = await hass.async_add_executor_job(_read, path)
         result = await deploy_custom_rule(
             c.client,
@@ -136,7 +144,7 @@ def async_register_services(hass: HomeAssistant) -> None:
             if dev and dev not in device_ids:
                 device_ids.append(dev)
         if not device_ids:
-            raise ServiceValidationError("Give entity_ids of Cozify entities or device_ids")
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_devices_given")
         result = await c.client.rule_proposals(device_ids, call.data.get("room"), call.data.get("max", 5))
         return {"proposals": result}
 
@@ -160,7 +168,7 @@ def async_register_services(hass: HomeAssistant) -> None:
             from homeassistant.components import persistent_notification
 
             persistent_notification.async_create(
-                hass, markdown, title="Cozify Hub workload suggestions", notification_id=f"{DOMAIN}_advisor"
+                hass, markdown, title="Cozify HUB workload suggestions", notification_id=f"{DOMAIN}_advisor"
             )
         return {
             "summary": advisor.summarize(recs),

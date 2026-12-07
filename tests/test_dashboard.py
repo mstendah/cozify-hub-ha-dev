@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -107,7 +108,7 @@ async def test_strategy_renders_normal_and_advanced(hass, ctl):  # noqa: F811
     assert "custom:button-card" not in json.dumps(plain)
 
     empty = _render({"hubs": []}, {})
-    assert "Ingen Cozify Hub (dev)" in json.dumps(empty, ensure_ascii=False)
+    assert "Ingen Cozify HUB" in json.dumps(empty, ensure_ascii=False)
 
 
 def test_script_url_changes_with_the_file(tmp_path):
@@ -264,3 +265,144 @@ def test_report_problem_button_only_when_the_flag_is_true():
                 assert found[0]["name"] == "Rapportera ett problem" and len(view["sections"]) == 2
                 # at the end of the Needs attention section, no section of its own
                 assert view["sections"][0]["cards"][-1] is not None and view["sections"][0]["cards"][-1]["name"] == found[0]["name"]
+
+
+# ---------------------------------------------------------------- languages of the strategy
+
+
+def _node(script: str) -> str:
+    """Run a script with the browser pieces the strategy needs stubbed out; returns what it prints."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    harness = f"""
+    const defs = {{}};
+    global.window = global;
+    global.navigator = {{ language: 'sv' }};   // the browser says Swedish: Home Assistant's language must win
+    global.HTMLElement = class {{}};
+    global.document = {{ querySelector: () => null, createElement: () => ({{}}) }};
+    global.customElements = {{ get: (t) => (t === 'button-card' ? true : defs[t]), define: (t, c) => {{ defs[t] = c; }},
+      whenDefined: () => new Promise(() => {{}}) }};
+    const mod = require({json.dumps(str(JS))});
+    const S = defs['ll-strategy-dashboard-cozify-hub-dev'];
+    {script}
+    """
+    return subprocess.run([node, "-e", harness], capture_output=True, text=True, check=True, timeout=30).stdout
+
+
+def _dictionaries() -> dict[str, dict[str, str]]:
+    return json.loads(_node("process.stdout.write(JSON.stringify(mod.STR));"))
+
+
+def test_strategy_dictionaries_have_the_same_keys_in_every_language():
+    dicts = _dictionaries()
+    assert set(dicts) == {"en", "sv", "fi"}
+    for lang in ("sv", "fi"):
+        assert set(dicts[lang]) == set(dicts["en"]), (lang, set(dicts["en"]) ^ set(dicts[lang]))
+    for lang, d in dicts.items():
+        assert all(isinstance(v, str) and v.strip() for v in d.values()), lang
+        for key, text in d.items():  # the same placeholders as the English text
+            assert sorted(re.findall(r"\{\d\}", text)) == sorted(re.findall(r"\{\d\}", dicts["en"][key])), (lang, key)
+    # translated for real: only product words and values that are the same in the language may be equal
+    same = {lang: {k for k, v in dicts[lang].items() if v == dicts["en"][k]} for lang in ("sv", "fi")}
+    assert same["sv"] == {"offline", "hubkey_label", "status", "battery_ok"}  # words that are the same in Swedish
+    assert same["fi"] == {"hubkey_label", "battery_ok"}
+
+
+def _rich_payload(read_only: bool = False) -> tuple[dict, dict]:
+    payload = _hub(
+        [_dev(1, "Lamp", "Kök", light="light.a", temperature="sensor.t", reachable="binary_sensor.r1", battery_low="binary_sensor.b1",
+              active_power="sensor.w", switch="switch.p", climate="climate.c", cover="cover.v", fan="fan.f", valve="valve.x",
+              power="binary_sensor.pw", fan_speed="sensor.fs", motion="binary_sensor.m"),
+         _dev(2, "Plug", None, active_power="sensor.w2", reachable="binary_sensor.r2")],
+        rules=["switch.r1"], scenes=["scene.s1"])
+    payload["hubs"][0]["read_only"] = read_only
+    payload["hubs"][0]["hub"] = {"connection": "sensor.conn", "access_mode": "sensor.mode", "read_only": "switch.ro"}
+    payload["hubs"][0]["hub_key_expires"] = 1893456000
+    payload["hubs"][0]["cloud_token_expires"] = 1893456000
+    payload["hubs"][0]["appliances"] = 2
+    payload["problem_report"] = True
+    ids = ["light.a", "sensor.t", "binary_sensor.r1", "binary_sensor.b1", "sensor.w", "switch.p", "climate.c", "cover.v",
+           "fan.f", "valve.x", "binary_sensor.pw", "sensor.fs", "binary_sensor.m", "sensor.w2", "binary_sensor.r2", "switch.r1",
+           "scene.s1", "sensor.conn", "sensor.mode", "switch.ro"]
+    return payload, {i: _st() for i in ids}
+
+
+def _titles(cfg: dict) -> list[str]:
+    return [v["title"] for v in cfg["views"]]
+
+
+@pytest.mark.parametrize(("hass_js", "config", "expected"), [
+    ("{ locale: { language: 'fi' }, language: 'en' }", {}, ["Koti", "Anturit"]),
+    ("{ locale: { language: 'sv' } }", {}, ["Hem", "Sensorer"]),
+    ("{ language: 'sv' }", {}, ["Hem", "Sensorer"]),
+    ("{ language: 'fi' }", {}, ["Koti", "Anturit"]),
+    ("{ locale: { language: 'sv-FI' } }", {}, ["Hem", "Sensorer"]),
+    ("{ locale: { language: 'de' }, language: 'de' }", {}, ["Home", "Sensors"]),      # not available: English
+    ("{ locale: { language: 'en' }, language: 'en' }", {}, ["Home", "Sensors"]),
+    ("{ locale: { language: 'de' }, language: 'de' }", {"language": "sv"}, ["Hem", "Sensorer"]),  # the option wins
+    ("{ locale: { language: 'fi' } }", {"language": "xx"}, ["Koti", "Anturit"]),      # an unknown option is ignored
+])
+def test_strategy_follows_the_language_of_home_assistant(hass_js, config, expected):
+    payload, states = _rich_payload()
+    out = _node(f"""
+      const hass = Object.assign({{ states: {json.dumps(states)}, callWS: async () => ({json.dumps(payload)}) }}, {hass_js});
+      S.generate({json.dumps(config)}, hass).then((r) => process.stdout.write(JSON.stringify(r)));""")
+    assert _titles(json.loads(out)) == expected
+
+
+def test_strategy_without_a_hub_speaks_the_language_too():
+    for hass_js, word in (("{ language: 'fi' }", "keskitintä"), ("{ language: 'sv' }", "hittades"), ("{ language: 'de' }", "found")):
+        out = _node(f"""
+          const hass = Object.assign({{ states: {{}}, callWS: async () => ({{ hubs: [] }}) }}, {hass_js});
+          S.generate({{}}, hass).then((r) => process.stdout.write(JSON.stringify(r)));""")
+        assert word in out and "Cozify HUB" in out
+
+
+@pytest.mark.parametrize("read_only", (False, True))
+@pytest.mark.parametrize("luxury", (True, False))
+@pytest.mark.parametrize("language", ("en", "sv", "fi"))
+def test_every_text_of_the_strategy_comes_from_its_own_language(language, luxury, read_only):
+    """Rendered in one language, none of the other languages' words appear (no hard-coded text)."""
+    dicts = _dictionaries()
+    payload, states = _rich_payload(read_only)
+    out = _node(f"""
+      const hass = {{ language: {json.dumps(language)}, states: {json.dumps(states)}, callWS: async () => ({json.dumps(payload)}) }};
+      S.generate({{ advanced: true, luxury: {json.dumps(luxury)} }}, hass).then((r) => process.stdout.write(JSON.stringify(r)));""")
+    text = out
+    for other in {"en", "sv", "fi"} - {language}:
+        for key, value in dicts[other].items():
+            # a word of another language that the own language does not use itself, and long enough to be unmistakable
+            if len(value) >= 6 and value not in dicts[language].values() and "{" not in value and value not in {"HubKey"}:
+                assert json.dumps(value, ensure_ascii=False)[1:-1] not in text, (language, other, key, value)
+    assert "mdi:" in text and dicts[language]["tech"] in text and dicts[language]["diagnostics"] in text
+
+
+def test_enum_states_and_presets_are_shown_as_home_assistant_translates_them():
+    """The fan tile shows the translated preset, the read-only mirror the translated state of an enum sensor."""
+    payload, states = _rich_payload()
+    states["fan.f"] = _st("on", preset_mode="boost")
+    states["sensor.fs"] = _st("high")
+    ro_payload, _ = _rich_payload(read_only=True)
+    out = _node(f"""
+      const states = {json.dumps(states)};
+      const hass = {{ language: 'sv', states,
+        formatEntityState: (e) => 'T:' + e.state, formatEntityAttributeValue: (e, a) => 'P:' + e.attributes[a],
+        callWS: async () => ({json.dumps(payload)}) }};
+      const run = async (payload, entityId) => {{
+        hass.callWS = async () => payload;
+        const cfg = await S.generate({{}}, hass);
+        const found = [];
+        const walk = (o) => {{ if (o && typeof o === 'object') {{ if (o.entity === entityId && o.custom_fields && o.custom_fields.st) found.push(o);
+          Object.values(o).forEach(walk); }} }};
+        walk(cfg);
+        const tpl = found[0].custom_fields.st.trim().slice(3, -3);
+        return new Function('states', 'entity', 'hass', tpl)(states, states[entityId], hass);
+      }};
+      (async () => {{
+        const fan = await run({json.dumps(payload)}, 'fan.f');
+        const ro = JSON.parse({json.dumps(json.dumps(ro_payload))}); ro.hubs[0].read_only = true;
+        const mirror = await run(ro, 'sensor.fs');
+        process.stdout.write(JSON.stringify([fan, mirror]));
+      }})();""")
+    assert json.loads(out) == ["P:boost", "T:high"]

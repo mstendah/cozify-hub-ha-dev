@@ -40,10 +40,16 @@ CONTROL_CAPABILITIES = {
 }
 
 
+# Entity names. A definition is named in one of three ways:
+#   * ``translation_key`` (+ ``placeholders``): the name comes from ``entity.<platform>.<key>.name`` in
+#     strings.json and is translated by Home Assistant;
+#   * neither ``name`` nor ``translation_key``: the device class names it (Home Assistant translates that);
+#   * ``name``: a literal, only for the generic spec-driven entities, whose names come from the hub's
+#     attribute names. They are data, not interface text, and stay as the hub reports them.
 @dataclass(frozen=True)
 class SensorDef:
     key: str
-    name: str
+    name: str | None
     value: Callable[[dict[str, Any]], Any]
     device_class: SensorDeviceClass | None = None
     unit: str | None = None
@@ -51,16 +57,19 @@ class SensorDef:
     category: EntityCategory | None = None
     enabled: bool = True
     precision: int | None = None
+    translation_key: str | None = None
+    placeholders: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)
 class BinaryDef:
     key: str
-    name: str
+    name: str | None
     value: Callable[[dict[str, Any]], Any]
     device_class: BinarySensorDeviceClass | None = None
     category: EntityCategory | None = None
     enabled: bool = True
+    translation_key: str | None = None
 
 
 def _get(k: str) -> Callable[[dict[str, Any]], Any]:
@@ -77,52 +86,61 @@ def _phase(k: str, i: int) -> Callable[[dict[str, Any]], Any]:
 
 M = SensorStateClass.MEASUREMENT
 CURATED_SENSORS: dict[str, list[SensorDef]] = {
-    "TEMPERATURE": [SensorDef("temperature", "Temperature", _get("temperature"),
+    "TEMPERATURE": [SensorDef("temperature", None, _get("temperature"),
         SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS, M)],
-    "HUMIDITY": [SensorDef("humidity", "Humidity", _get("humidity"),
+    "HUMIDITY": [SensorDef("humidity", None, _get("humidity"),
         SensorDeviceClass.HUMIDITY, PERCENTAGE, M)],
-    "CO2": [SensorDef("co2", "Carbon dioxide", _get("co2Ppm"),
+    "CO2": [SensorDef("co2", None, _get("co2Ppm"),
         SensorDeviceClass.CO2, CONCENTRATION_PARTS_PER_MILLION, M)],
-    "PRESSURE": [SensorDef("pressure", "Pressure", _get("pressure"),
+    "PRESSURE": [SensorDef("pressure", None, _get("pressure"),
         SensorDeviceClass.PRESSURE, UnitOfPressure.PA, M)],
-    "LUX": [SensorDef("lux", "Illuminance", _get("lux"), SensorDeviceClass.ILLUMINANCE, "lx", M)],
-    "ACTIVE_POWER": [SensorDef("active_power", "Power", _get("activePower"),
+    "LUX": [SensorDef("lux", None, _get("lux"), SensorDeviceClass.ILLUMINANCE, "lx", M)],
+    "ACTIVE_POWER": [SensorDef("active_power", None, _get("activePower"),
         SensorDeviceClass.POWER, UnitOfPower.WATT, M)],
-    "ACTIVE_CURRENT": [SensorDef("active_current", "Current", _get("activeCurrent"),
+    "ACTIVE_CURRENT": [SensorDef("active_current", None, _get("activeCurrent"),
         SensorDeviceClass.CURRENT, UnitOfElectricCurrent.AMPERE, M)],
     "MEASURE_POWER": [
-        SensorDef("total_energy", "Energy", _get("totalPower"), SensorDeviceClass.ENERGY,
+        SensorDef("total_energy", None, _get("totalPower"), SensorDeviceClass.ENERGY,
                   UnitOfEnergy.KILO_WATT_HOUR, SensorStateClass.TOTAL_INCREASING),
-        SensorDef("energy_today", "Energy today", _get("powerToday"), SensorDeviceClass.ENERGY,
-                  UnitOfEnergy.KILO_WATT_HOUR, SensorStateClass.TOTAL),
-        SensorDef("energy_yesterday", "Energy yesterday", _get("powerYesterday"),
-                  SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, None, None, False),
+        SensorDef("energy_today", None, _get("powerToday"), SensorDeviceClass.ENERGY,
+                  UnitOfEnergy.KILO_WATT_HOUR, SensorStateClass.TOTAL, translation_key="energy_today"),
+        SensorDef("energy_yesterday", None, _get("powerYesterday"),
+                  SensorDeviceClass.ENERGY, UnitOfEnergy.KILO_WATT_HOUR, None, None, False,
+                  translation_key="energy_yesterday"),
     ],
-    "PHASE_P": [SensorDef(f"phase_power_{i+1}", f"Phase {i+1} power", _phase("phaseP", i),
-        SensorDeviceClass.POWER, UnitOfPower.WATT, M) for i in range(3)],
-    "PHASE_I": [SensorDef(f"phase_current_{i+1}", f"Phase {i+1} current", _phase("phaseI", i),
-        SensorDeviceClass.CURRENT, UnitOfElectricCurrent.AMPERE, M) for i in range(3)],
-    "PHASE_U": [SensorDef(f"phase_voltage_{i+1}", f"Phase {i+1} voltage", _phase("phaseU", i),
-        SensorDeviceClass.VOLTAGE, UnitOfElectricPotential.VOLT, M) for i in range(3)],
-    "BATTERY_U": [SensorDef("battery_voltage", "Battery voltage", _get("batteryV"),
-        SensorDeviceClass.VOLTAGE, UnitOfElectricPotential.VOLT, M, EntityCategory.DIAGNOSTIC)],
-    "CONTROL_TEMPERATURE": [SensorDef("heating_demand", "Heating demand", _get("heatingDemand"),
-        None, PERCENTAGE, M)],
+    "PHASE_P": [SensorDef(f"phase_power_{i+1}", None, _phase("phaseP", i),
+        SensorDeviceClass.POWER, UnitOfPower.WATT, M, translation_key="phase_power",
+        placeholders={"phase": str(i + 1)}) for i in range(3)],
+    "PHASE_I": [SensorDef(f"phase_current_{i+1}", None, _phase("phaseI", i),
+        SensorDeviceClass.CURRENT, UnitOfElectricCurrent.AMPERE, M, translation_key="phase_current",
+        placeholders={"phase": str(i + 1)}) for i in range(3)],
+    "PHASE_U": [SensorDef(f"phase_voltage_{i+1}", None, _phase("phaseU", i),
+        SensorDeviceClass.VOLTAGE, UnitOfElectricPotential.VOLT, M, translation_key="phase_voltage",
+        placeholders={"phase": str(i + 1)}) for i in range(3)],
+    "BATTERY_U": [SensorDef("battery_voltage", None, _get("batteryV"),
+        SensorDeviceClass.VOLTAGE, UnitOfElectricPotential.VOLT, M, EntityCategory.DIAGNOSTIC,
+        translation_key="battery_voltage")],
+    "CONTROL_TEMPERATURE": [SensorDef("heating_demand", None, _get("heatingDemand"),
+        None, PERCENTAGE, M, translation_key="heating_demand")],
     # Generic analog value (e.g. a BACnet valve position). The hub gives no unit; the sensor
     # entity derives % from a "(%)" in the device name.
-    "ANALOG_VALUE": [SensorDef("analog_value", "Value", _get("value"), None, None, M)],
+    "ANALOG_VALUE": [SensorDef("analog_value", None, _get("value"), None, None, M,
+                               translation_key="analog_value")],
 }
 
 CURATED_BINARY: dict[str, list[BinaryDef]] = {
-    "MOTION": [BinaryDef("motion", "Motion", _get("motion"), BinarySensorDeviceClass.MOTION)],
-    "CONTACT": [BinaryDef("contact", "Contact", _get("open"), BinarySensorDeviceClass.OPENING)],
-    "MOISTURE": [BinaryDef("moisture", "Moisture", _get("moisture"), BinarySensorDeviceClass.MOISTURE)],
-    "SMOKE": [BinaryDef("smoke", "Smoke", _get("alert"), BinarySensorDeviceClass.SMOKE)],
-    "TWILIGHT": [BinaryDef("twilight", "Twilight", _get("twilight"), BinarySensorDeviceClass.LIGHT)],
-    "SIREN": [BinaryDef("siren", "Siren", _get("sirenOn"), BinarySensorDeviceClass.SOUND)],
-    "BATTERY_U": [BinaryDef("battery_low", "Battery low", _get("batteryLow"),
-        BinarySensorDeviceClass.BATTERY, EntityCategory.DIAGNOSTIC)],
-    "DEVICE": [BinaryDef("reachable", "Connectivity", _get("reachable"),
+    "MOTION": [BinaryDef("motion", None, _get("motion"), BinarySensorDeviceClass.MOTION)],
+    "CONTACT": [BinaryDef("contact", None, _get("open"), BinarySensorDeviceClass.OPENING,
+                                 translation_key="contact")],
+    "MOISTURE": [BinaryDef("moisture", None, _get("moisture"), BinarySensorDeviceClass.MOISTURE)],
+    "SMOKE": [BinaryDef("smoke", None, _get("alert"), BinarySensorDeviceClass.SMOKE)],
+    "TWILIGHT": [BinaryDef("twilight", None, _get("twilight"), BinarySensorDeviceClass.LIGHT,
+                                  translation_key="twilight")],
+    "SIREN": [BinaryDef("siren", None, _get("sirenOn"), BinarySensorDeviceClass.SOUND,
+                                translation_key="siren")],
+    "BATTERY_U": [BinaryDef("battery_low", None, _get("batteryLow"),
+        BinarySensorDeviceClass.BATTERY, EntityCategory.DIAGNOSTIC, translation_key="battery_low")],
+    "DEVICE": [BinaryDef("reachable", None, _get("reachable"),
         BinarySensorDeviceClass.CONNECTIVITY, EntityCategory.DIAGNOSTIC)],
 }
 

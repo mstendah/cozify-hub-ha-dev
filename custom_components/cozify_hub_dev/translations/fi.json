@@ -1,8 +1,61 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Yhdistä Cozify-tili",
+        "description": "Anna Cozify-tilisi sähköpostiosoite. Siihen lähetetään kertakäyttöinen koodi.\n\nCozify HUB for Home Assistant on Cozifyn panos Home Assistant -ekosysteemiin. Cozifyn ammattimainen tuki ei kata sitä. Sitä tuetaan parhaan kyvyn mukaan, ja se on avoin yhteisölle jatkokehitystä varten.",
+        "data": {
+          "email": "Sähköposti"
+        }
+      },
+      "code": {
+        "title": "Anna koodi",
+        "description": "Anna kertakäyttökoodi, joka lähetettiin osoitteeseen {email}.",
+        "data": {
+          "code": "Kertakäyttökoodi"
+        }
+      },
+      "hub": {
+        "title": "Valitse keskitin",
+        "data": {
+          "hub_id": "Keskitin"
+        }
+      },
+      "mode": {
+        "title": "Käyttötila",
+        "description": "Vain luku -tila peilaa keskittimen Home Assistantiin mutta ei koskaan kirjoita siihen mitään: kytkimiä, valoja, termostaatteja tai tilanteita ei luoda, ja kaikki kirjoitukset estetään. Voit muuttaa tätä myöhemmin integraation asetuksista.",
+        "data": {
+          "read_only": "Vain luku (suositus)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Kirjaudu uudelleen",
+        "description": "Osoitteen {email} Cozify-kirjautuminen on vanhentunut. Uusi kertakäyttökoodi lähetetään."
+      },
+      "discovery_confirm": {
+        "title": "Cozify HUB löytyi",
+        "description": "{name} löytyi verkostasi osoitteesta {host}. Lisää se kirjautumalla Cozify-tilillesi.\n\nCozify HUB for Home Assistant on Cozifyn panos Home Assistant -ekosysteemiin. Cozifyn ammattimainen tuki ei kata sitä. Sitä tuetaan parhaan kyvyn mukaan, ja se on avoin yhteisölle jatkokehitystä varten."
+      }
+    },
+    "error": {
+      "invalid_code": "Koodia ei hyväksytty. Koodit ovat kertakäyttöisiä; pyydä uusi.",
+      "cannot_connect": "Cozifyyn ei saada yhteyttä.",
+      "unknown": "Odottamaton virhe."
+    },
+    "abort": {
+      "already_configured": "Tämä keskitin on jo määritetty.",
+      "no_hubs": "Tililtä ei löytynyt muita keskittimiä.",
+      "cannot_connect": "Keskittimeen ei saada yhteyttä.",
+      "invalid_auth": "Todennus epäonnistui.",
+      "remote_unavailable": "Etäkäyttö ei ole käytössä tässä keskittimessä, eikä sitä löytynyt paikallisesta verkosta.",
+      "reauth_successful": "Uudelleentodennus onnistui."
+    },
+    "flow_title": "{name}"
+  },
   "options": {
     "step": {
       "init": {
-        "title": "Cozify Hub (dev)",
+        "title": "Cozify HUB",
         "menu_options": {
           "settings": "Yhteys ja asetukset",
           "report_problem": "Ilmoita ongelmasta: valmis sähköposti tukeen"
@@ -10,22 +63,22 @@
       },
       "settings": {
         "title": "Yhteys",
-        "description": "Home Assistant käyttää paikallista verkkoa, kun hubi on tavoitettavissa, ja siirtyy tarvittaessa Cozifyn pilvivälitykseen.",
+        "description": "Home Assistant käyttää paikallista verkkoa, kun keskitin on tavoitettavissa, ja siirtyy tarvittaessa Cozifyn pilvivälitykseen.",
         "data": {
-          "host": "Hubin IP-osoite / isäntänimi (valinnainen)",
+          "host": "Keskittimen IP-osoite / isäntänimi (valinnainen)",
           "prefer_local": "Suosi paikallista yhteyttä",
-          "read_only": "Vain luku (älä koskaan kirjoita hubiin; ohjattavat entiteetit korvataan antureilla)",
-          "appliance_devices": "Tunnetut kodinkoneet (oikea vastaus Cozify HAN:lle)",
+          "read_only": "Vain luku (älä koskaan kirjoita keskittimeen; ohjattavat entiteetit korvataan antureilla)",
+          "appliance_devices": "Tunnetut kodinkoneet (oikea vastaus Cozify HAN -ratkaisulle)",
           "invert_covers": "Käännä verhojen ja kaihtimien asennot"
         },
         "data_description": {
-          "appliance_devices": "Ei oppimista: kerrot, mikä hubin laite ohjaa mitäkin kodinkonetta (pistorasia, jossa astianpesukone on, saunan kiukaan rele, sähköpatteria ohjaava termostaatti). Jokainen laite saa anturin Kodinkone käynnissä, ja jokainen käynnistys ja pysäytys ilmoitetaan tapahtumana cozify_hub_dev_appliance, jotta Cozify HAN voi käyttää niitä oikeana vastauksena oppiessaan mittaritiedoista. Mittareita ja valoja ei listata. Hubiin ei kirjoiteta mitään.",
+          "appliance_devices": "Ei oppimista: kerrot, mikä keskittimen laite ohjaa mitäkin kodinkonetta (pistorasia, jossa astianpesukone on, saunan kiukaan rele, sähköpatteria ohjaava termostaatti). Jokainen laite saa anturin Kodinkone käynnissä, ja jokainen käynnistys ja pysäytys ilmoitetaan tapahtumana cozify_hub_dev_appliance, jotta Cozify HAN voi käyttää niitä oikeana vastauksena oppiessaan mittaritiedoista. Mittareita ja valoja ei listata. Keskittimeen ei kirjoiteta mitään.",
           "invert_covers": "Kytke päälle, jos verhosi näkyvät auki, kun ne ovat kiinni (moottori ilmoittaa 0:n auki). Koskee asentoa, auki/kiinni-komentoja ja vain luku -tilan asentoanturia."
         }
       },
       "report_problem": {
         "title": "Ilmoita ongelmasta",
-        "description": "Kerro omin sanoin, mikä on vialla. Seuraavalla sivulla saat valmiin sähköpostin osoitteeseen {address} ja siinä vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nMukana ei koskaan ole: sarjanumeroita, verkko-osoitteita, Wi-Fi-verkon nimiä, salasanoja tai avaimia, sähköpostiosoitteita eikä huoneiden nimiä.",
+        "description": "Kerro omin sanoin, mikä on vialla. Ilmoitukset käsitellään parhaan kyvyn mukaan. Seuraavalla sivulla saat valmiin sähköpostin osoitteeseen {address} ja siinä vian löytämiseen tarvittavat tiedot. Täältä ei lähetetä mitään: oma sähköpostisovelluksesi lähettää sen, ja näet kaiken ensin.\n\nMukana ei koskaan ole: sarjanumeroita, verkko-osoitteita, Wi-Fi-verkon nimiä, salasanoja tai avaimia, sähköpostiosoitteita eikä huoneiden nimiä.",
         "data": {
           "report_area": "Mistä on kyse?",
           "report_when": "Milloin se tapahtui?",
@@ -50,6 +103,186 @@
       "not_available": "Ongelmasta ilmoittaminen ei ole käytettävissä tässä versiossa."
     }
   },
+  "services": {
+    "run_scene": {
+      "name": "Suorita tilanne",
+      "description": "Kytke keskittimen tilanne päälle tai pois.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin (tarvitaan, jos useita on määritetty)."
+        },
+        "scene": {
+          "name": "Tilanne",
+          "description": "Tilanteen nimi tai tunniste."
+        },
+        "state": {
+          "name": "Tila",
+          "description": "Kytke päälle tai pois."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Aseta säännön tila",
+      "description": "Ota keskittimen sääntö käyttöön tai poista se käytöstä.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule": {
+          "name": "Sääntö",
+          "description": "Säännön nimi tai tunniste."
+        },
+        "state": {
+          "name": "Tila",
+          "description": "Kytke päälle tai pois."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Poista sääntö",
+      "description": "Poista säännön esiintymä keskittimestä.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule": {
+          "name": "Sääntö",
+          "description": "Säännön nimi tai tunniste."
+        },
+        "confirm": {
+          "name": "Vahvista",
+          "description": "Täytyy olla true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Asenna oma sääntö",
+      "description": "Asenna tai päivitä oma Python-sääntö keskittimeen. Olemassa olevat esiintymät luodaan uudelleen asetuksineen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "source": {
+          "name": "Lähdekoodi",
+          "description": "Säännön lähdekoodi."
+        },
+        "file": {
+          "name": "Tiedosto",
+          "description": "Polku .py-tiedostoon (täytyy olla allowlist_external_dirs-luettelossa)."
+        },
+        "preserve_instances": {
+          "name": "Säilytä esiintymät",
+          "description": "Luo olemassa olevat esiintymät uudelleen asennuksen jälkeen."
+        },
+        "turn_on": {
+          "name": "Kytke päälle",
+          "description": "Kytke uudelleen luodut esiintymät päälle."
+        },
+        "instance": {
+          "name": "Uusi esiintymä",
+          "description": "Yhden uuden esiintymän asetukset (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Hae sääntöloki",
+      "description": "Lue keskittimen sääntöloki (ajat UTC-aikana).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "rule_type": {
+          "name": "Säännön tyyppi",
+          "description": "Valinnainen säännön tyypin suodatin."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Hae sääntöehdotukset",
+      "description": "Kysy keskittimeltä, mitä sääntöjä se ehdottaa laitteille.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "entity_ids": {
+          "name": "Entiteetit",
+          "description": "Cozify-entiteetit."
+        },
+        "device_ids": {
+          "name": "Laitetunnisteet",
+          "description": "Cozify-laitteiden tunnisteet."
+        },
+        "room": {
+          "name": "Huone",
+          "description": "Huoneen tunniste."
+        },
+        "max": {
+          "name": "Enimmäismäärä",
+          "description": "Ehdotusten enimmäismäärä."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Luo sääntö ehdotuksesta",
+      "description": "Luo keskittimen sääntö ehdotuksesta, jonka get_rule_proposals palautti.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "proposal": {
+          "name": "Ehdotus",
+          "description": "Ehdotusobjekti."
+        },
+        "name": {
+          "name": "Nimi",
+          "description": "Valinnainen uusi säännön nimi."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Ehdota työnjakoa",
+      "description": "Analysoi automaatiot ja suosittele, mitkä kannattaa ajaa keskittimessä, Home Assistantissa vai jakaa kahtia.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "notify": {
+          "name": "Ilmoita",
+          "description": "Luo myös pysyvä ilmoitus."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Lähetä raakakomento",
+      "description": "Lähetä raakoja laitekomentoja Cozifyn API-dokumentaation mukaisesti (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Keskitin",
+          "description": "Keskitin."
+        },
+        "commands": {
+          "name": "Komennot",
+          "description": "Luettelo komentoobjekteista."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Keskittimen tilanne \"{subtype}\" kytkettiin päälle",
+      "scene_deactivated": "Keskittimen tilanne \"{subtype}\" kytkettiin pois",
+      "rule_enabled": "Keskittimen sääntö \"{subtype}\" otettiin käyttöön",
+      "rule_disabled": "Keskittimen sääntö \"{subtype}\" poistettiin käytöstä"
+    }
+  },
   "selector": {
     "report_area": {
       "options": {
@@ -58,8 +291,8 @@
         "rules": "Sääntö ei toimi odotetusti",
         "scenes": "Tilanne ei toimi odotetusti",
         "values": "Arvot (lämpötila, teho, asennot) ovat väärin",
-        "connection": "Yhteys hubiin",
-        "dashboard": "Näkymä",
+        "connection": "Yhteys keskittimeen",
+        "dashboard": "Kojelauta",
         "other": "Jokin muu"
       }
     },
@@ -70,6 +303,283 @@
         "day": "Viimeisen 24 tunnin aikana",
         "week": "Viimeisen viikon aikana"
       }
+    },
+    "on_off": {
+      "options": {
+        "on": "Päällä",
+        "off": "Pois"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "contact": {
+        "name": "Kontakti"
+      },
+      "twilight": {
+        "name": "Hämärä"
+      },
+      "siren": {
+        "name": "Sireeni"
+      },
+      "battery_low": {
+        "name": "Paristo vähissä"
+      },
+      "appliance_running": {
+        "name": "Kodinkone käynnissä"
+      },
+      "rule": {
+        "name": "Sääntö: {name}"
+      },
+      "fireplace_function": {
+        "name": "Takkatoiminto"
+      },
+      "mute": {
+        "name": "Mykistys"
+      },
+      "microphone_mute": {
+        "name": "Mikrofonin mykistys"
+      },
+      "signal": {
+        "name": "Signaali"
+      }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Asetusarvo"
+      },
+      "value": {
+        "name": "Arvo"
+      },
+      "volume": {
+        "name": "Äänenvoimakkuus"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonin äänenvoimakkuus"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Mykistys"
+      },
+      "microphone_mute": {
+        "name": "Mikrofonin mykistys"
+      },
+      "fireplace_function": {
+        "name": "Takkatoiminto"
+      },
+      "signal": {
+        "name": "Signaali"
+      },
+      "rule": {
+        "name": "Sääntö: {name}"
+      },
+      "read_only_mode": {
+        "name": "Vain luku -tila"
+      }
+    },
+    "sensor": {
+      "setpoint": {
+        "name": "Asetusarvo"
+      },
+      "value": {
+        "name": "Arvo"
+      },
+      "volume": {
+        "name": "Äänenvoimakkuus"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonin äänenvoimakkuus"
+      },
+      "energy_today": {
+        "name": "Energia tänään"
+      },
+      "energy_yesterday": {
+        "name": "Energia eilen"
+      },
+      "phase_power": {
+        "name": "Vaiheen {phase} teho"
+      },
+      "phase_current": {
+        "name": "Vaiheen {phase} virta"
+      },
+      "phase_voltage": {
+        "name": "Vaiheen {phase} jännite"
+      },
+      "battery_voltage": {
+        "name": "Pariston jännite"
+      },
+      "heating_demand": {
+        "name": "Lämmöntarve"
+      },
+      "analog_value": {
+        "name": "Arvo"
+      },
+      "last_seen": {
+        "name": "Viimeksi nähty"
+      },
+      "connection": {
+        "name": "Yhteys",
+        "state": {
+          "local": "Paikallinen",
+          "cloud": "Pilvi"
+        }
+      },
+      "access_mode": {
+        "name": "Käyttötila",
+        "state": {
+          "read_only": "Vain luku",
+          "full": "Täysi ohjaus"
+        }
+      },
+      "software_version": {
+        "name": "Ohjelmistoversio"
+      },
+      "spec_revision": {
+        "name": "API-dokumentaation versio"
+      },
+      "target_temperature": {
+        "name": "Tavoitelämpötila"
+      },
+      "cover_position": {
+        "name": "Asento"
+      },
+      "valve_opening": {
+        "name": "Avaus"
+      },
+      "ventilation_mode": {
+        "name": "Ilmanvaihdon tila",
+        "state": {
+          "stopped": "Pysäytetty",
+          "traveling": "Matkalla",
+          "away": "Poissa",
+          "home": "Kotona",
+          "boost": "Tehostus"
+        }
+      },
+      "fan_speed": {
+        "name": "Puhaltimen tila",
+        "state": {
+          "off": "Pois",
+          "min": "Pienin",
+          "low": "Matala",
+          "medium": "Keskitaso",
+          "high": "Korkea",
+          "max": "Suurin",
+          "auto": "Automaattinen"
+        }
+      },
+      "aircon_mode": {
+        "name": "Tila",
+        "state": {
+          "off": "Pois",
+          "auto": "Automaattinen",
+          "cool": "Jäähdytys",
+          "dry": "Kuivaus",
+          "heat": "Lämmitys",
+          "lowheat": "Vähäinen lämmitys"
+        }
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Hälytys",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Painettu"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Ovikello",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Soitto"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "Matkalla",
+              "away": "Poissa",
+              "home": "Kotona",
+              "boost": "Tehostus",
+              "auto": "Automaattinen"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Vähäinen lämmitys"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Automaattinen",
+              "min": "Pienin",
+              "norm": "Normaali",
+              "max": "Suurin"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_loaded_hub": {
+      "message": "Ladattua Cozify HUB -keskitintä ei löytynyt. Lisää integraatio tai odota, että se on latautunut."
+    },
+    "several_hubs": {
+      "message": "Useita keskittimiä on määritetty. Valitse yksi antamalla config_entry_id."
+    },
+    "not_found": {
+      "message": "\"{ref}\" ei löytynyt keskittimestä."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" vastaa useampaa kohdetta keskittimessä. Käytä sen sijaan tunnistetta."
+    },
+    "confirm_required": {
+      "message": "Aseta confirm arvoon true poistaaksesi keskittimen säännön."
+    },
+    "path_not_allowed": {
+      "message": "Polku {path} ei ole allowlist_external_dirs-luettelossa."
+    },
+    "no_devices_given": {
+      "message": "Anna Cozify-entiteettien entity_ids tai device_ids."
+    },
+    "hub_error": {
+      "message": "Cozify-keskittimen virhe: {error}"
+    },
+    "read_only_blocked": {
+      "message": "Tämä keskitin on vain luku -tilassa, joten siihen ei voi kirjoittaa mitään. Poista vain luku -tila käytöstä integraation asetuksissa, jos haluat sallia sen."
+    },
+    "rule_invalid": {
+      "message": "Sääntöä ei voitu asentaa."
+    },
+    "rule_source_too_large": {
+      "message": "Säännön lähdekoodi on liian suuri."
+    },
+    "rule_source_no_class": {
+      "message": "Lähdekoodin täytyy määrittää luokka, joka periytyy luokasta Rule."
+    },
+    "rule_source_no_type": {
+      "message": "Sääntöluokalla täytyy olla type-attribuutti, esimerkiksi type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "Tässä keskittimessä ei ole CUSTOM_RULES-ominaisuutta."
     }
   }
 }

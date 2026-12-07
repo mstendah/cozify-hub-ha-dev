@@ -3,6 +3,20 @@
 A [HACS](https://hacs.xyz) custom integration for [Cozify](https://cozify.fi) hubs. It talks to the
 documented Cozify Hub API, prefers your **local network** and falls back to the **Cozify cloud relay**.
 
+## Disclaimer
+
+Cozify HUB for Home Assistant is a contribution by Cozify to the Home Assistant ecosystem. It is not covered by
+Cozify's professional support. It is supported on a best-effort basis and is open to the community for further
+development.
+
+**Getting help**
+
+* In Home Assistant: *Settings → Devices & services → Cozify Hub (dev) → Configure → Report a problem* prepares a
+  finished mail with the data needed to find the fault (see [docs/PROBLEM_REPORT.md](docs/PROBLEM_REPORT.md)).
+  Reports are handled on a best-effort basis.
+* On GitHub: [issues](https://github.com/mstendah/cozify-hub-ha-dev/issues) for questions, faults and ideas.
+  Pull requests are welcome: the code is open under the MIT licence (see [License](#license)).
+
 What makes it different from a plain device bridge:
 
 * **Hub assets are first-class HA citizens.** Devices, sensors, lights, thermostats, power meters,
@@ -36,6 +50,13 @@ What makes it different from a plain device bridge:
 
 > **Dev channel.** This repository installs as `cozify_hub_dev` so it can run alongside a production
 > `cozify_hub` integration. Services are `cozify_hub_dev.*`. See [CHANGELOG](CHANGELOG.md).
+
+## Languages
+
+The whole integration is in English, Swedish and Finnish and follows the language of Home Assistant (English when
+your language is not one of these): setup and discovery, options, services, device triggers, entity names and states,
+error messages and the dashboard. The mail text of *Report a problem* is English on purpose, so support can read every
+report.
 
 ## Installation
 
@@ -147,8 +168,8 @@ strategy:
   with when an unreachable device was last heard from, and every device per room with a status dot).
 * **Luxury** (default on) uses glowing `custom:button-card` tiles when button-card is installed from the
   Marketplace; without it the built-in tile cards are used.
-* Swedish, Finnish and English; the language follows Home Assistant unless set in the strategy editor. With several
-  hubs, pick one under *Hub*.
+* Swedish, Finnish and English; the language follows Home Assistant unless set in the strategy editor (any other
+  language shows English). With several hubs, pick one under *Hub*.
 
 In read-only mode the *Home* tiles show states without controlling anything. Entities are found through the
 websocket command `cozify_hub_dev/dashboard`, so renaming entities, devices or areas does not break the dashboard.
@@ -283,13 +304,10 @@ python tools/sync_api_docs.py --check
 * Zeroconf discovery is not implemented (the API docs list it as an option); LAN lookup uses the cloud
   `lan_ip` endpoint and you can set the address manually.
 
-## Disclaimer
-
-Unofficial community integration, not affiliated with Cozify Oy. Built from the public Cozify Hub API documentation.
-
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE): free to use, change and share, which keeps the integration open to the community.
+The integration is built from the public Cozify Hub API documentation.
 
 ## Releasing
 

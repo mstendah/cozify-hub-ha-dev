@@ -18,7 +18,7 @@ class CozifyNumber(CozifyEntity, NumberEntity):
     def __init__(self, coordinator: CozifyCoordinator, device_id: str, d: ControlDef) -> None:
         super().__init__(coordinator, device_id, f"set_{d.key}")
         self._def = d
-        self._attr_name = d.name
+        self._attr_translation_key = d.translation_key
         self._attr_native_unit_of_measurement = d.unit
         self._attr_native_min_value = d.minimum
         self._attr_native_max_value = d.maximum

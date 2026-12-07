@@ -24,7 +24,8 @@ AUTO = "auto"
 
 
 class CozifyFan(CozifyEntity, FanEntity):
-    _attr_name = None
+    _attr_name = None  # the device name; the key translates the preset modes
+    _attr_translation_key = "ventilation"
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id, "fan")

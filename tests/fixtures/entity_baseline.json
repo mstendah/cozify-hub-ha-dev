@@ -1,0 +1,852 @@
+{
+ "full": {
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_battery_low": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_air_quality_sensor_battery_low",
+   "friendly_name": "Air quality sensor Battery low",
+   "original_name": "Battery low"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_battery_voltage": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_battery_voltage",
+   "friendly_name": "Air quality sensor Battery voltage",
+   "original_name": "Battery voltage"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_co2": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_carbon_dioxide",
+   "friendly_name": "Air quality sensor Carbon dioxide",
+   "original_name": "Carbon dioxide"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_humidity": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_humidity",
+   "friendly_name": "Air quality sensor Humidity",
+   "original_name": "Humidity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_air_quality_sensor_connectivity",
+   "friendly_name": "Air quality sensor Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_temperature",
+   "friendly_name": "Air quality sensor Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_active_power": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_power",
+   "friendly_name": "Coffee machine plug Power",
+   "original_name": "Power"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_appliance_running": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_coffee_machine_plug_appliance_running",
+   "friendly_name": "Coffee machine plug Appliance running",
+   "original_name": "Appliance running"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_energy_today": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_energy_today",
+   "friendly_name": "Coffee machine plug Energy today",
+   "original_name": "Energy today"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_energy_yesterday": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_energy_yesterday",
+   "friendly_name": null,
+   "original_name": "Energy yesterday"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_coffee_machine_plug_connectivity",
+   "friendly_name": "Coffee machine plug Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_switch": {
+   "domain": "switch",
+   "entity_id": "switch.office_coffee_machine_plug",
+   "friendly_name": "Coffee machine plug",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_total_energy": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_energy",
+   "friendly_name": "Coffee machine plug Energy",
+   "original_name": "Energy"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_x_upgradeStatus": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_upgrade_status",
+   "friendly_name": null,
+   "original_name": "Upgrade status"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000003_alert_event": {
+   "domain": "event",
+   "entity_id": "event.office_doorbell_doorbell",
+   "friendly_name": "Doorbell Doorbell",
+   "original_name": "Doorbell"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000003_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_doorbell_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000003_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_doorbell_connectivity",
+   "friendly_name": "Doorbell Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_desk_lamp_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_light": {
+   "domain": "light",
+   "entity_id": "light.office_desk_lamp",
+   "friendly_name": "Desk lamp",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_desk_lamp_connectivity",
+   "friendly_name": "Desk lamp Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_x_upgradeStatus": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_desk_lamp_upgrade_status",
+   "friendly_name": null,
+   "original_name": "Upgrade status"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_climate": {
+   "domain": "climate",
+   "entity_id": "climate.office_hall_thermostat",
+   "friendly_name": "Hall thermostat",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_heating_demand": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_hall_thermostat_heating_demand",
+   "friendly_name": "Hall thermostat Heating demand",
+   "original_name": "Heating demand"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_hall_thermostat_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_hall_thermostat_connectivity",
+   "friendly_name": "Hall thermostat Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_hall_thermostat_temperature",
+   "friendly_name": "Hall thermostat Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000009_analog_value": {
+   "domain": "sensor",
+   "entity_id": "sensor.valve_control_value",
+   "friendly_name": "Valve control (%) Value",
+   "original_name": "Value"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000009_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.valve_control_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000009_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.valve_control_connectivity",
+   "friendly_name": "Valve control (%) Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000001_cover": {
+   "domain": "cover",
+   "entity_id": "cover.curtain",
+   "friendly_name": "Curtain",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000001_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.curtain_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000001_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.curtain_connectivity",
+   "friendly_name": "Curtain Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000002_cover": {
+   "domain": "cover",
+   "entity_id": "cover.somfy_blind",
+   "friendly_name": "Somfy blind",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000002_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.somfy_blind_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000002_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.somfy_blind_connectivity",
+   "friendly_name": "Somfy blind Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000003_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.floor_valve_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000003_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.floor_valve_connectivity",
+   "friendly_name": "Floor valve Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000003_valve": {
+   "domain": "valve",
+   "entity_id": "valve.floor_valve",
+   "friendly_name": "Floor valve",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_fan": {
+   "domain": "fan",
+   "entity_id": "fan.ventilation",
+   "friendly_name": "Ventilation",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.ventilation_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.ventilation_connectivity",
+   "friendly_name": "Ventilation Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_set_fn_fireplace": {
+   "domain": "switch",
+   "entity_id": "switch.ventilation_fireplace_function",
+   "friendly_name": "Ventilation Fireplace function",
+   "original_name": "Fireplace function"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.ventilation_temperature",
+   "friendly_name": "Ventilation Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000005_fan": {
+   "domain": "fan",
+   "entity_id": "fan.fan",
+   "friendly_name": "Fan",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000005_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.fan_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000005_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.fan_connectivity",
+   "friendly_name": "Fan Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_climate": {
+   "domain": "climate",
+   "entity_id": "climate.heat_pump",
+   "friendly_name": "Heat pump",
+   "original_name": null
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_heating_demand": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_heating_demand",
+   "friendly_name": "Heat pump Heating demand",
+   "original_name": "Heating demand"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.heat_pump_connectivity",
+   "friendly_name": "Heat pump Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_temperature",
+   "friendly_name": "Heat pump Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.siren_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.siren_connectivity",
+   "friendly_name": "Siren Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_set_isOn": {
+   "domain": "switch",
+   "entity_id": "switch.siren_signal",
+   "friendly_name": "Siren Signal",
+   "original_name": "Signal"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_set_playMute": {
+   "domain": "switch",
+   "entity_id": "switch.siren_mute",
+   "friendly_name": "Siren Mute",
+   "original_name": "Mute"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_set_playVolume": {
+   "domain": "number",
+   "entity_id": "number.siren_volume",
+   "friendly_name": "Siren Volume",
+   "original_name": "Volume"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.room_setpoint_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.room_setpoint_connectivity",
+   "friendly_name": "Room setpoint Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_set_setpointTemp": {
+   "domain": "number",
+   "entity_id": "number.room_setpoint_setpoint",
+   "friendly_name": "Room setpoint Setpoint",
+   "original_name": "Setpoint"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.room_setpoint_temperature",
+   "friendly_name": "Room setpoint Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_access_mode": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_access_mode",
+   "friendly_name": "Test Hub Access mode",
+   "original_name": "Access mode"
+  },
+  "99999999-0000-4000-8000-000000000000_connection": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_connection",
+   "friendly_name": "Test Hub Connection",
+   "original_name": "Connection"
+  },
+  "99999999-0000-4000-8000-000000000000_read_only": {
+   "domain": "switch",
+   "entity_id": "switch.test_hub_read_only_mode",
+   "friendly_name": "Test Hub Read-only mode",
+   "original_name": "Read-only mode"
+  },
+  "99999999-0000-4000-8000-000000000000_rule_20000000-0000-4000-8000-000000000001": {
+   "domain": "switch",
+   "entity_id": "switch.test_hub_rule_coffee_watcher",
+   "friendly_name": "Test Hub Rule: Coffee watcher",
+   "original_name": "Rule: Coffee watcher"
+  },
+  "99999999-0000-4000-8000-000000000000_scene_30000000-0000-4000-8000-000000000001": {
+   "domain": "scene",
+   "entity_id": "scene.test_hub_evening",
+   "friendly_name": "Test Hub Evening",
+   "original_name": "Evening"
+  },
+  "99999999-0000-4000-8000-000000000000_spec_revision": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_api_documentation_revision",
+   "friendly_name": null,
+   "original_name": "API documentation revision"
+  },
+  "99999999-0000-4000-8000-000000000000_version": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_software_version",
+   "friendly_name": "Test Hub Software version",
+   "original_name": "Software version"
+  }
+ },
+ "read_only": {
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_battery_low": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_air_quality_sensor_battery_low",
+   "friendly_name": "Air quality sensor Battery low",
+   "original_name": "Battery low"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_battery_voltage": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_battery_voltage",
+   "friendly_name": "Air quality sensor Battery voltage",
+   "original_name": "Battery voltage"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_co2": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_carbon_dioxide",
+   "friendly_name": "Air quality sensor Carbon dioxide",
+   "original_name": "Carbon dioxide"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_humidity": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_humidity",
+   "friendly_name": "Air quality sensor Humidity",
+   "original_name": "Humidity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_air_quality_sensor_connectivity",
+   "friendly_name": "Air quality sensor Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000001_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_air_quality_sensor_temperature",
+   "friendly_name": "Air quality sensor Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_active_power": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_power",
+   "friendly_name": "Coffee machine plug Power",
+   "original_name": "Power"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_appliance_running": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_coffee_machine_plug_appliance_running",
+   "friendly_name": "Coffee machine plug Appliance running",
+   "original_name": "Appliance running"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_energy_today": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_energy_today",
+   "friendly_name": "Coffee machine plug Energy today",
+   "original_name": "Energy today"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_energy_yesterday": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_energy_yesterday",
+   "friendly_name": null,
+   "original_name": "Energy yesterday"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_power": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_coffee_machine_plug_power",
+   "friendly_name": "Coffee machine plug Power",
+   "original_name": "Power"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_coffee_machine_plug_connectivity",
+   "friendly_name": "Coffee machine plug Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_total_energy": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_energy",
+   "friendly_name": "Coffee machine plug Energy",
+   "original_name": "Energy"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000002_x_upgradeStatus": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_coffee_machine_plug_upgrade_status",
+   "friendly_name": null,
+   "original_name": "Upgrade status"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000003_alert_event": {
+   "domain": "event",
+   "entity_id": "event.office_doorbell_doorbell",
+   "friendly_name": "Doorbell Doorbell",
+   "original_name": "Doorbell"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000003_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_doorbell_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000003_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_doorbell_connectivity",
+   "friendly_name": "Doorbell Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_desk_lamp_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_power": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_desk_lamp_power",
+   "friendly_name": "Desk lamp Power",
+   "original_name": "Power"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_desk_lamp_connectivity",
+   "friendly_name": "Desk lamp Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000004_x_upgradeStatus": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_desk_lamp_upgrade_status",
+   "friendly_name": null,
+   "original_name": "Upgrade status"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_heating_demand": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_hall_thermostat_heating_demand",
+   "friendly_name": "Hall thermostat Heating demand",
+   "original_name": "Heating demand"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_hall_thermostat_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.office_hall_thermostat_connectivity",
+   "friendly_name": "Hall thermostat Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_target_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_hall_thermostat_target_temperature",
+   "friendly_name": "Hall thermostat Target temperature",
+   "original_name": "Target temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000005_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.office_hall_thermostat_temperature",
+   "friendly_name": "Hall thermostat Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000009_analog_value": {
+   "domain": "sensor",
+   "entity_id": "sensor.valve_control_value",
+   "friendly_name": "Valve control (%) Value",
+   "original_name": "Value"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000009_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.valve_control_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_00000000-0000-4000-8000-000000000009_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.valve_control_connectivity",
+   "friendly_name": "Valve control (%) Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000001_cover_position": {
+   "domain": "sensor",
+   "entity_id": "sensor.curtain_position",
+   "friendly_name": "Curtain Position",
+   "original_name": "Position"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000001_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.curtain_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000001_power": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.curtain_power",
+   "friendly_name": "Curtain Power",
+   "original_name": "Power"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000001_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.curtain_connectivity",
+   "friendly_name": "Curtain Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000002_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.somfy_blind_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000002_power": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.somfy_blind_power",
+   "friendly_name": "Somfy blind Power",
+   "original_name": "Power"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000002_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.somfy_blind_connectivity",
+   "friendly_name": "Somfy blind Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000003_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.floor_valve_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000003_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.floor_valve_connectivity",
+   "friendly_name": "Floor valve Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000003_valve_opening": {
+   "domain": "sensor",
+   "entity_id": "sensor.floor_valve_opening",
+   "friendly_name": "Floor valve Opening",
+   "original_name": "Opening"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_fan_speed": {
+   "domain": "sensor",
+   "entity_id": "sensor.ventilation_fan_mode",
+   "friendly_name": "Ventilation Fan mode",
+   "original_name": "Fan mode"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.ventilation_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.ventilation_connectivity",
+   "friendly_name": "Ventilation Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_state_fn_fireplace": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.ventilation_fireplace_function",
+   "friendly_name": "Ventilation Fireplace function",
+   "original_name": "Fireplace function"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.ventilation_temperature",
+   "friendly_name": "Ventilation Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000004_ventilation_mode": {
+   "domain": "sensor",
+   "entity_id": "sensor.ventilation_ventilation_mode",
+   "friendly_name": "Ventilation Ventilation mode",
+   "original_name": "Ventilation mode"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000005_fan_speed": {
+   "domain": "sensor",
+   "entity_id": "sensor.fan_fan_mode",
+   "friendly_name": "Fan Fan mode",
+   "original_name": "Fan mode"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000005_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.fan_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000005_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.fan_connectivity",
+   "friendly_name": "Fan Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_aircon_mode": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_mode",
+   "friendly_name": "Heat pump Mode",
+   "original_name": "Mode"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_heating_demand": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_heating_demand",
+   "friendly_name": "Heat pump Heating demand",
+   "original_name": "Heating demand"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_power": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.heat_pump_power",
+   "friendly_name": "Heat pump Power",
+   "original_name": "Power"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.heat_pump_connectivity",
+   "friendly_name": "Heat pump Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_target_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_target_temperature",
+   "friendly_name": "Heat pump Target temperature",
+   "original_name": "Target temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000006_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.heat_pump_temperature",
+   "friendly_name": "Heat pump Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.siren_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.siren_connectivity",
+   "friendly_name": "Siren Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_state_isOn": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.siren_signal",
+   "friendly_name": "Siren Signal",
+   "original_name": "Signal"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_state_playMute": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.siren_mute",
+   "friendly_name": "Siren Mute",
+   "original_name": "Mute"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000007_value_playVolume": {
+   "domain": "sensor",
+   "entity_id": "sensor.siren_volume",
+   "friendly_name": "Siren Volume",
+   "original_name": "Volume"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_last_seen": {
+   "domain": "sensor",
+   "entity_id": "sensor.room_setpoint_last_seen",
+   "friendly_name": null,
+   "original_name": "Last seen"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_reachable": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.room_setpoint_connectivity",
+   "friendly_name": "Room setpoint Connectivity",
+   "original_name": "Connectivity"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_temperature": {
+   "domain": "sensor",
+   "entity_id": "sensor.room_setpoint_temperature",
+   "friendly_name": "Room setpoint Temperature",
+   "original_name": "Temperature"
+  },
+  "99999999-0000-4000-8000-000000000000_50000000-0000-4000-8000-000000000008_value_setpointTemp": {
+   "domain": "sensor",
+   "entity_id": "sensor.room_setpoint_setpoint",
+   "friendly_name": "Room setpoint Setpoint",
+   "original_name": "Setpoint"
+  },
+  "99999999-0000-4000-8000-000000000000_access_mode": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_access_mode",
+   "friendly_name": "Test Hub Access mode",
+   "original_name": "Access mode"
+  },
+  "99999999-0000-4000-8000-000000000000_connection": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_connection",
+   "friendly_name": "Test Hub Connection",
+   "original_name": "Connection"
+  },
+  "99999999-0000-4000-8000-000000000000_read_only": {
+   "domain": "switch",
+   "entity_id": "switch.test_hub_read_only_mode",
+   "friendly_name": "Test Hub Read-only mode",
+   "original_name": "Read-only mode"
+  },
+  "99999999-0000-4000-8000-000000000000_rule_state_20000000-0000-4000-8000-000000000001": {
+   "domain": "binary_sensor",
+   "entity_id": "binary_sensor.test_hub_rule_coffee_watcher",
+   "friendly_name": "Test Hub Rule: Coffee watcher",
+   "original_name": "Rule: Coffee watcher"
+  },
+  "99999999-0000-4000-8000-000000000000_spec_revision": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_api_documentation_revision",
+   "friendly_name": null,
+   "original_name": "API documentation revision"
+  },
+  "99999999-0000-4000-8000-000000000000_version": {
+   "domain": "sensor",
+   "entity_id": "sensor.test_hub_software_version",
+   "friendly_name": "Test Hub Software version",
+   "original_name": "Software version"
+  }
+ }
+}

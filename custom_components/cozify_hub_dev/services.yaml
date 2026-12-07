@@ -2,12 +2,12 @@ run_scene:
   fields:
     config_entry_id: {required: false, selector: {config_entry: {integration: cozify_hub_dev}}}
     scene: {required: true, example: "Evening", selector: {text: {}}}
-    state: {required: false, default: "on", selector: {select: {options: ["on", "off"]}}}
+    state: {required: false, default: "on", selector: {select: {options: ["on", "off"], translation_key: on_off}}}
 set_rule_state:
   fields:
     config_entry_id: {required: false, selector: {config_entry: {integration: cozify_hub_dev}}}
     rule: {required: true, example: "Toimiston valot", selector: {text: {}}}
-    state: {required: true, selector: {select: {options: ["on", "off"]}}}
+    state: {required: true, selector: {select: {options: ["on", "off"], translation_key: on_off}}}
 delete_rule:
   fields:
     config_entry_id: {required: false, selector: {config_entry: {integration: cozify_hub_dev}}}

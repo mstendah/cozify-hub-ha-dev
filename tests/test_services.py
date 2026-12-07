@@ -86,4 +86,4 @@ async def test_raw_command(hass, setup):
 
 async def test_suggest_workload_split_service(hass, setup):
     res = await hass.services.async_call(DOMAIN, "suggest_workload_split", {}, blocking=True, return_response=True)
-    assert res["summary"]["total"] == 0 and "Cozify Hub workload" in res["markdown"]
+    assert res["summary"]["total"] == 0 and "Cozify HUB workload" in res["markdown"]

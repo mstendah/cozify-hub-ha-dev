@@ -14,7 +14,7 @@ from .entity import CozifyEntity, setup_device_platform
 
 
 class CozifyAlertEvent(CozifyEntity, EventEntity):
-    _attr_name = "Alert"
+    _attr_translation_key = "alert"
     _attr_event_types = ["pressed"]
 
     def __init__(self, coordinator: CozifyCoordinator, device_id: str) -> None:
@@ -24,7 +24,7 @@ class CozifyAlertEvent(CozifyEntity, EventEntity):
         if model == "DOORBELL":
             # Home Assistant expects doorbells to report "ring" (required from 2027.4).
             self._attr_device_class = EventDeviceClass.DOORBELL
-            self._attr_name = "Doorbell"
+            self._attr_translation_key = "doorbell"
             self._event = "ring"
         self._attr_event_types = [self._event]
 

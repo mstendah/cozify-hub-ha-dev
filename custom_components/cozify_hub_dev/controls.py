@@ -52,7 +52,7 @@ class ControlDef:
     cap: str
     key: str
     platform: str  # "number" or "switch"
-    name: str
+    translation_key: str  # entity.<platform>.<key>.name in strings.json (also for the read-only mirrors)
     unit: str | None = None
     minimum: float = 0
     maximum: float = 100
@@ -63,17 +63,17 @@ class ControlDef:
 
 
 CONTROL_DEFS: tuple[ControlDef, ...] = (
-    ControlDef("SETPOINT_TEMPERATURE", "setpointTemp", "number", "Setpoint",
+    ControlDef("SETPOINT_TEMPERATURE", "setpointTemp", "number", "setpoint",
                UnitOfTemperature.CELSIUS, 5, 35, 0.5, temperature=True),
-    ControlDef("SETPOINT", "setpoint", "number", "Setpoint",
+    ControlDef("SETPOINT", "setpoint", "number", "setpoint",
                UnitOfTemperature.CELSIUS, 5, 35, 0.5, temperature=True),
-    ControlDef("RW_VALUE", "rwValue", "number", "Value", None, -1_000_000, 1_000_000, 0.01, box=True),
-    ControlDef("PLAY_VOLUME", "playVolume", "number", "Volume", PERCENTAGE),
-    ControlDef("REC_VOLUME", "recVolume", "number", "Microphone volume", PERCENTAGE),
-    ControlDef("PLAY_MUTE", "playMute", "switch", "Mute"),
-    ControlDef("REC_MUTE", "recMute", "switch", "Microphone mute"),
-    ControlDef("VU_FN_FIREPLACE", "fn_fireplace", "switch", "Fireplace function"),
-    ControlDef("SIGNAL", "isOn", "switch", "Signal", needs_missing="ON_OFF"),
+    ControlDef("RW_VALUE", "rwValue", "number", "value", None, -1_000_000, 1_000_000, 0.01, box=True),
+    ControlDef("PLAY_VOLUME", "playVolume", "number", "volume", PERCENTAGE),
+    ControlDef("REC_VOLUME", "recVolume", "number", "microphone_volume", PERCENTAGE),
+    ControlDef("PLAY_MUTE", "playMute", "switch", "mute"),
+    ControlDef("REC_MUTE", "recMute", "switch", "microphone_mute"),
+    ControlDef("VU_FN_FIREPLACE", "fn_fireplace", "switch", "fireplace_function"),
+    ControlDef("SIGNAL", "isOn", "switch", "signal", needs_missing="ON_OFF"),
 )
 
 

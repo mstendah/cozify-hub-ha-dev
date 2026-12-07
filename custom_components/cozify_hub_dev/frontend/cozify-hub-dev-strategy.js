@@ -10,7 +10,7 @@
  *   advanced: false   true adds the Rules, Technology and Diagnostics tabs
  *   luxury:   true    glowing cards when button-card is installed (Marketplace);
  *                     built-in tile cards otherwise
- *   language:         sv / fi / en (empty: same as Home Assistant)
+ *   language:         sv / fi / en (empty: the language of Home Assistant; any other language shows English)
  *   entry_id:         which hub, when there are several
  *
  * Devices are grouped by their Home Assistant area. The entities are looked up
@@ -34,12 +34,12 @@ const STR = {
     rules_help: "Rules run in the hub itself, also when Home Assistant is down. Switching one off here switches it off in the hub.",
     read_only: "Read-only", read_only_note: "This hub is read-only: the dashboard shows states but cannot control anything. Turn it off under Technology.",
     hub: "Hub", host: "Address", connection: "Connection", access_mode: "Access", version: "Firmware", spec_revision: "API revision",
-    hubkey: "HubKey valid until", token: "Cloud login valid until", days_left: "{0} days left", renewed: "renewed automatically",
+    hubkey: "HubKey valid until", hubkey_label: "HubKey", token: "Cloud login valid until", days_left: "{0} days left", renewed: "renewed automatically",
     appliances: "Known appliances", invert: "Curtains reversed", yes: "yes", no: "no", connection_7d: "Connection, 7 days",
     devices: "Devices", device: "Device", area: "Room", status: "Status", battery: "Battery", last_seen: "Last seen",
     reachable: "reachable", unreachable: "unreachable", battery_low: "low", battery_ok: "OK",
     problems: "Needs attention", no_problems: "Everything is reachable and no battery is low.", report_problem: "Report a problem",
-    no_hub: "No Cozify Hub (dev) found. Add the integration first.",
+    no_hub: "No Cozify HUB found. Add the integration first.",
     opt_advanced: "Advanced: Rules, Technology and Diagnostics tabs", opt_luxury: "Luxury cards (needs button-card from the Marketplace)",
     opt_entry_id: "Hub", opt_language: "Language (empty: same as Home Assistant)",
     strategy_desc: "Rooms with lights, switches, climate, curtains and sensors. Switch on Advanced for rules, technology and diagnostics.",
@@ -56,12 +56,12 @@ const STR = {
     rules_help: "Reglerna körs i själva hubben, även när Home Assistant är nere. Stänger du av en här stängs den av i hubben.",
     read_only: "Skrivskyddad", read_only_note: "Hubben är skrivskyddad: panelen visar lägen men kan inte styra något. Stäng av skrivskyddet under Teknik.",
     hub: "Hubb", host: "Adress", connection: "Anslutning", access_mode: "Åtkomst", version: "Programversion", spec_revision: "API-revision",
-    hubkey: "HubKey giltig till", token: "Molninloggning giltig till", days_left: "{0} dygn kvar", renewed: "förnyas automatiskt",
+    hubkey: "HubKey giltig till", hubkey_label: "HubKey", token: "Molninloggning giltig till", days_left: "{0} dygn kvar", renewed: "förnyas automatiskt",
     appliances: "Kända apparater", invert: "Gardiner omvända", yes: "ja", no: "nej", connection_7d: "Anslutning, 7 dygn",
     devices: "Enheter", device: "Enhet", area: "Rum", status: "Status", battery: "Batteri", last_seen: "Senast sedd",
     reachable: "nåbar", unreachable: "ej nåbar", battery_low: "lågt", battery_ok: "OK",
     problems: "Behöver åtgärd", no_problems: "Allt är nåbart och inget batteri är lågt.", report_problem: "Rapportera ett problem",
-    no_hub: "Ingen Cozify Hub (dev) hittades. Lägg till integrationen först.",
+    no_hub: "Ingen Cozify HUB hittades. Lägg till integrationen först.",
     opt_advanced: "Avancerat: flikarna Regler, Teknik och Diagnostik", opt_luxury: "Lyxkort (kräver button-card från Marketplace)",
     opt_entry_id: "Hubb", opt_language: "Språk (tomt: samma som Home Assistant)",
     strategy_desc: "Rum med lampor, brytare, klimat, gardiner och sensorer. Slå på Avancerat för regler, teknik och diagnostik.",
@@ -78,12 +78,12 @@ const STR = {
     rules_help: "Säännöt toimivat keskittimessä, myös kun Home Assistant ei ole käynnissä. Kun kytket säännön pois tästä, se kytkeytyy pois keskittimessä.",
     read_only: "Vain luku", read_only_note: "Keskitin on vain luku -tilassa: näkymä näyttää tilat mutta ei voi ohjata mitään. Kytke tila pois Tekniikka-välilehdeltä.",
     hub: "Keskitin", host: "Osoite", connection: "Yhteys", access_mode: "Käyttö", version: "Laiteohjelmisto", spec_revision: "API-versio",
-    hubkey: "HubKey voimassa", token: "Pilvikirjautuminen voimassa", days_left: "{0} vrk jäljellä", renewed: "uusitaan automaattisesti",
+    hubkey: "HubKey voimassa", hubkey_label: "HubKey", token: "Pilvikirjautuminen voimassa", days_left: "{0} vrk jäljellä", renewed: "uusitaan automaattisesti",
     appliances: "Tunnetut laitteet", invert: "Verhot käänteisesti", yes: "kyllä", no: "ei", connection_7d: "Yhteys, 7 vrk",
     devices: "Laitteet", device: "Laite", area: "Huone", status: "Tila", battery: "Paristo", last_seen: "Viimeksi nähty",
     reachable: "tavoitettavissa", unreachable: "ei tavoitettavissa", battery_low: "heikko", battery_ok: "OK",
     problems: "Vaatii huomiota", no_problems: "Kaikki laitteet ovat tavoitettavissa eikä yksikään paristo ole heikko.", report_problem: "Ilmoita ongelmasta",
-    no_hub: "Cozify Hub (dev) -integraatiota ei löytynyt. Lisää integraatio ensin.",
+    no_hub: "Cozify HUB -keskitintä ei löytynyt. Lisää integraatio ensin.",
     opt_advanced: "Edistynyt: Säännöt-, Tekniikka- ja Diagnostiikka-välilehdet", opt_luxury: "Ylelliset kortit (vaatii button-cardin Marketplacesta)",
     opt_entry_id: "Keskitin", opt_language: "Kieli (tyhjä: sama kuin Home Assistantissa)",
     strategy_desc: "Huoneet valoineen, kytkimineen, ilmastoineen, verhoineen ja antureineen. Valitse Edistynyt nähdäksesi säännöt, tekniikan ja diagnostiikan.",
@@ -252,16 +252,23 @@ function controlTileFull(key, entity, name, l, readOnly) {
       return luxTile({ compact: true, entity, name, tap: toggle, rgbJs: "'100,181,246'", onJs: "entity.state !== 'closed'",
         stJs: `${unavailable}(entity.attributes.current_position != null ? entity.attributes.current_position + ' %' : (${w}[entity.state] || entity.state))`,
         infoJs: `entity.state === 'opening' || entity.state === 'closing' ? ${w}[entity.state] : ''` });
-    case "fan":
+    case "fan": {
+      // the preset (home, away, boost ...) as Home Assistant translates it
+      const presetJs = "(entity.attributes.preset_mode ? (hass.formatEntityAttributeValue ? " +
+        "hass.formatEntityAttributeValue(entity, 'preset_mode') : entity.attributes.preset_mode) : '')";
       return luxTile({ compact: true, entity, name, tap: toggle, rgbJs: "'0,188,212'", onJs: "entity.state === 'on'",
-        stJs: `${unavailable}(entity.state !== 'on' ? ${w}.off : (entity.attributes.preset_mode || (entity.attributes.percentage != null ? entity.attributes.percentage + ' %' : ${w}.on)))`,
+        stJs: `${unavailable}(entity.state !== 'on' ? ${w}.off : (${presetJs} || (entity.attributes.percentage != null ? entity.attributes.percentage + ' %' : ${w}.on)))`,
         infoJs: "entity.state === 'on' && entity.attributes.preset_mode && entity.attributes.percentage != null ? entity.attributes.percentage + ' %' : ''" });
+    }
     case "valve":
       return luxTile({ compact: true, entity, name, rgbJs: "'41,182,246'", onJs: "entity.state !== 'closed'",
         stJs: `${unavailable}(entity.attributes.current_position != null ? entity.attributes.current_position + ' %' : (${w}[entity.state] || entity.state))` });
     default: // read-only mirrors: show the value
+      // numbers keep their unit; words (the enum sensors: ventilation mode, fan mode, mode) are shown
+      // the way Home Assistant translates them, not as the raw state value
       return luxTile({ compact: true, entity, name, rgbJs: "'144,164,174'", onJs: "!['off', 'closed', '0', 'stopped', 'unavailable', 'unknown'].includes(entity.state)",
-        stJs: "(entity.state + (entity.attributes.unit_of_measurement ? ' ' + entity.attributes.unit_of_measurement : ''))" });
+        stJs: "(isNaN(parseFloat(entity.state)) && hass.formatEntityState ? hass.formatEntityState(entity) : " +
+          "(entity.state + (entity.attributes.unit_of_measurement ? ' ' + entity.attributes.unit_of_measurement : '')))" });
   }
 }
 
@@ -615,7 +622,7 @@ function luxTechView(h, l) {
     ver: h.hub.version, spec: h.hub.spec_revision,
   };
   const L = Object.fromEntries(["host", "connection", "access_mode", "version", "spec_revision", "hubkey", "token", "devices",
-    "appliances", "invert", "local", "cloud", "full", "ro_mode", "days_left", "renewed", "yes", "no", "cloud_login"].map((k) => [k, T(l, k)]));
+    "appliances", "invert", "local", "cloud", "full", "ro_mode", "days_left", "renewed", "yes", "no", "cloud_login", "hubkey_label"].map((k) => [k, T(l, k)]));
   const update = [H.conn, H.access, H.ver, H.spec].filter(Boolean);
   const html = `${PANEL_JS}
     const H = ${JSON.stringify(H)}, L = ${JSON.stringify(L)};
@@ -631,7 +638,7 @@ function luxTechView(h, l) {
     const a = st(H.access); if (a) out += line(a === 'full' ? GREEN : AMBER, L.access_mode, a === 'full' ? L.full : L.ro_mode);
     const v = H.version || st(H.ver); if (v) out += line(GREY, L.version, v);
     const sp = st(H.spec); if (sp && sp !== 'unknown') out += line(GREY, L.spec_revision, sp);
-    if (H.hubkey) { const [rgb, t] = exp(H.hubkey); out += line(rgb, 'HubKey', t); }
+    if (H.hubkey) { const [rgb, t] = exp(H.hubkey); out += line(rgb, L.hubkey_label, t); }
     if (H.token) { const [rgb, t] = exp(H.token); out += line(rgb, L.cloud_login, t); }
     out += line(GREY, L.devices, H.devices);
     if (H.appliances) out += line(GREY, L.appliances, H.appliances);
@@ -776,3 +783,6 @@ if (!customElements.get(`ll-strategy-dashboard-${TYPE}`)) {
     documentationURL: "https://github.com/mstendah/cozify-hub-ha-dev",
   });
 }
+
+// Lets the tests (node) read the dictionaries and the language choice; the browser has no `module`.
+if (typeof module !== "undefined" && module.exports) module.exports = { STR, lang, T };

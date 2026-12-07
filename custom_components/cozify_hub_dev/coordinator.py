@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Awaitable
 from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -22,6 +23,7 @@ from .api import (
     CozifyCloud,
     CozifyError,
     HubClient,
+    ReadOnlyError,
     RemoteUnavailable,
     token_expiry,
 )
@@ -350,9 +352,20 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         dev = self.devices.get(device_id, {})
         return set((dev.get("capabilities") or {}).get("values", []))
 
+    async def hub_call(self, call: Awaitable[Any]) -> Any:
+        """Await a request to the hub; a failure reaches the user as a translated error."""
+        try:
+            return await call
+        except ReadOnlyError as err:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="read_only_blocked") from err
+        except CozifyError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="hub_error",
+                translation_placeholders={"error": str(err)}) from err
+
     async def async_send(self, commands: list[dict[str, Any]], optimistic: dict[str, dict] | None = None) -> None:
         """Send device commands and optionally patch local state at once."""
-        await self.client.device_command(commands)
+        await self.hub_call(self.client.device_command(commands))
         if optimistic:
             for dev_id, patch in optimistic.items():
                 if dev_id in self.devices:

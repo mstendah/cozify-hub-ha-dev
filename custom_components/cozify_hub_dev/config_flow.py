@@ -100,7 +100,7 @@ class CozifyHubConfigFlow(ConfigFlow, domain=DOMAIN):
         # One discovery card per hub; a dismissed card stays dismissed.
         await self.async_set_unique_id(f"mac-{mac}")
         self._abort_if_unique_id_configured()
-        name = (discovery_info.hostname or "Cozify Hub").strip()
+        name = (discovery_info.hostname or "Cozify HUB").strip()
         self._discovered = {"host": ip, "mac": mac, "name": name}
         self.context["title_placeholders"] = {"name": name}
         return await self.async_step_discovery_confirm()
@@ -232,7 +232,7 @@ class CozifyHubConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="invalid_auth")
         except CozifyError:
             return self.async_abort(reason="cannot_connect")
-        name = meta.get("name") or jwt_payload(key).get("hub_name") or "Cozify Hub"
+        name = meta.get("name") or jwt_payload(key).get("hub_name") or "Cozify HUB"
         return self.async_create_entry(
             title=name,
             data={

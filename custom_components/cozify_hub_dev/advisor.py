@@ -152,7 +152,7 @@ def analyze_automation(
         other_entities=sorted(other_ents | other_devs),
     )
     if not hub_ents and not hub_devs:
-        rec.reasons.append("Does not use any Cozify Hub entities.")
+        rec.reasons.append("Does not use any Cozify HUB entities.")
         return rec
 
     t_ents, t_devs = _trigger_entities(config)
@@ -168,10 +168,10 @@ def analyze_automation(
     score = 50
     if triggers_hub_only:
         score += 20
-        rec.reasons.append("All triggers come from Cozify Hub devices.")
+        rec.reasons.append("All triggers come from Cozify HUB devices.")
     if not other_ents and not other_devs:
         score += 20
-        rec.reasons.append("Only Cozify Hub entities are used.")
+        rec.reasons.append("Only Cozify HUB entities are used.")
     else:
         score -= 15
         rec.reasons.append(f"Also depends on {len(other_ents | other_devs)} non-Cozify entities/devices.")
@@ -241,7 +241,7 @@ def summarize(recs: list[Recommendation]) -> dict[str, Any]:
 
 
 def render_markdown(recs: list[Recommendation]) -> str:
-    lines = ["# Cozify Hub workload suggestions", ""]
+    lines = ["# Cozify HUB workload suggestions", ""]
     labels = {"move_to_hub": "Move to the hub", "split": "Split between hub and Home Assistant",
               "keep_in_ha": "Keep in Home Assistant"}
     for verdict, label in labels.items():

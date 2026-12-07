@@ -526,7 +526,7 @@ def test_texts_no_apostrophes_and_every_language_has_the_steps():
         assert set(d["selector"]["report_area"]["options"]) == set(report.AREAS)
         assert set(d["selector"]["report_when"]["options"]) == set(report.WHENS)
         assert "new_device" in d["selector"]["report_area"]["options"]
-        assert not {"issues", "entity"} & set(d) and "beta_answer" not in d["selector"]
+        assert "issues" not in d and "beta_answer" not in d["selector"]  # the beta test programme is gone
         for key in ("report_fits", "report_file"):
             text = json.dumps(steps[key], ensure_ascii=False).lower()
             assert "block" not in text and "blocket" not in text and "tietolohko" not in text, (name, key)

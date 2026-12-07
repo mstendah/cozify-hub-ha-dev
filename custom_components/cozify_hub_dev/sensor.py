@@ -28,7 +28,13 @@ class CozifySensor(CozifyEntity, SensorEntity):
     def __init__(self, coordinator: CozifyCoordinator, device_id: str, d: SensorDef) -> None:
         super().__init__(coordinator, device_id, d.key)
         self._def = d
-        self._attr_name = d.name
+        if d.translation_key:
+            self._attr_translation_key = d.translation_key
+            if d.placeholders:
+                self._attr_translation_placeholders = dict(d.placeholders)
+        elif d.name is not None:
+            self._attr_name = d.name  # generic spec-driven sensor: the name is data from the hub
+        # else: no name and no key: the device class names the entity (translated by Home Assistant)
         self._attr_device_class = d.device_class
         self._attr_state_class = d.state_class
         self._attr_entity_category = d.category
@@ -68,10 +74,12 @@ def _sensor_defs_for(coordinator: CozifyCoordinator, device_id: str) -> list[Sen
         used |= CURATED_ATTRS.get(cap, set())
     # last seen is useful but noisy -> disabled diagnostic
     defs.append(
-        SensorDef("last_seen", "Last seen", lambda s: s.get("lastSeen"),
-                  SensorDeviceClass.TIMESTAMP, None, None, EntityCategory.DIAGNOSTIC, False)
+        SensorDef("last_seen", None, lambda s: s.get("lastSeen"),
+                  SensorDeviceClass.TIMESTAMP, None, None, EntityCategory.DIAGNOSTIC, False,
+                  translation_key="last_seen")
     )
-    # Spec-driven generic fallbacks for everything documented but not curated.
+    # Spec-driven generic fallbacks for everything documented but not curated. Their names are made from
+    # the hub's own attribute names (data, not interface text), so they are not translated.
     for cap in sorted(caps):
         if cap in CONTROL_CAPABILITIES or not spec.is_known_capability(cap):
             continue
@@ -130,7 +138,7 @@ async def async_setup_entry(
 
 
 class HubConnectionSensor(CozifyHubEntity, SensorEntity):
-    _attr_name = "Connection"
+    _attr_translation_key = "connection"
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ["local", "cloud"]
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -146,7 +154,7 @@ class HubConnectionSensor(CozifyHubEntity, SensorEntity):
 class HubModeSensor(CozifyHubEntity, SensorEntity):
     """Whether this hub is read-only. Lets dashboards adapt to the access mode."""
 
-    _attr_name = "Access mode"
+    _attr_translation_key = "access_mode"
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = ["read_only", "full"]
     _attr_entity_category = EntityCategory.DIAGNOSTIC
@@ -161,7 +169,7 @@ class HubModeSensor(CozifyHubEntity, SensorEntity):
 
 
 class HubVersionSensor(CozifyHubEntity, SensorEntity):
-    _attr_name = "Software version"
+    _attr_translation_key = "software_version"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator: CozifyCoordinator) -> None:
@@ -175,7 +183,7 @@ class HubVersionSensor(CozifyHubEntity, SensorEntity):
 class HubSpecSensor(CozifyHubEntity, SensorEntity):
     """Which revision of the API documentation this integration was built from."""
 
-    _attr_name = "API documentation revision"
+    _attr_translation_key = "spec_revision"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_entity_registry_enabled_default = False
 

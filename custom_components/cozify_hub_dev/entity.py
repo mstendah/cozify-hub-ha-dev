@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable
 from typing import Any
 
@@ -36,9 +37,9 @@ def hub_device_kwargs(coordinator: CozifyCoordinator) -> dict[str, Any]:
     return {
         "identifiers": {(DOMAIN, client.hub_id)},
         "connections": {(CONNECTION_NETWORK_MAC, format_mac(mac))} if mac else set(),
-        "name": client.name or "Cozify Hub",
+        "name": client.name or "Cozify HUB",
         "manufacturer": MANUFACTURER,
-        "model": "Cozify Hub",
+        "model": "Cozify HUB",
         "sw_version": client.version,
     }
 
@@ -104,6 +105,32 @@ class CozifyHubEntity(CoordinatorEntity[CozifyCoordinator]):
     @property
     def device_info(self) -> DeviceInfo:
         return hub_device_info(self.coordinator)
+
+
+class RuleNameMixin:
+    """Entity named "<Rule prefix>: <the user's rule name>".
+
+    The fixed prefix comes from the entity translations (the entity sets ``_attr_translation_key =
+    "rule"``; placeholder ``name``); the rule name is the user's own text from the hub and is kept as it is. The name is
+    refreshed whenever the hub renames the rule.
+    """
+
+    rule_id: str
+    coordinator: CozifyCoordinator
+
+    def _rule_label(self) -> str:
+        cfg = self.coordinator.rules.get(self.rule_id, {}).get("config") or {}
+        return str(cfg.get("name") or self.rule_id)
+
+    def _sync_rule_name(self) -> None:
+        label = self._rule_label()
+        if getattr(self, "_label_shown", None) == label:
+            return
+        self._label_shown = label
+        self._attr_translation_placeholders = {"name": label}
+        # `name` is a cached property: drop the cached text so the new rule name is used.
+        with contextlib.suppress(AttributeError):
+            del self.name  # type: ignore[attr-defined]
 
 
 def setup_device_platform(

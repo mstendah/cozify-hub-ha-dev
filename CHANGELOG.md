@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.6.2 - dev channel
+Swedish and Finnish all the way, and a note about support.
+* **Everything is in English, Swedish and Finnish.** Until now only the options pages were translated. Now the
+  setup and discovery pages, the options, the services (names and fields), the device triggers, the error messages
+  and the names of the entities follow the language of Home Assistant. English is used when your language is
+  something else. Texts that were not translated before include sensor names such as *Energy today* and *Phase 1
+  power*, the hub sensors, the doorbell, the switches and numbers for volume and mute, and the states of the
+  ventilation, fan and heat pump sensors.
+* **Nothing is renamed or lost.** Your entity ids and unique ids stay the same, and in English the names are the
+  same as before. A name is made when an entity is first added, so existing entities keep their ids if you change
+  the language. The rule switches still show the name you gave the rule in the hub, now with the prefix in your
+  language (*Regel:* in Swedish, *Sääntö:* in Finnish).
+* **Errors are translated.** For example a scene or rule that cannot be found, a rule that cannot be installed, and
+  a hub that does not answer a command now give a message in your language.
+* **The dashboard** shows the states of the read-only tiles and the ventilation presets the way Home Assistant
+  translates them.
+* **A note about support.** Cozify HUB for Home Assistant is a contribution by Cozify to the Home Assistant
+  ecosystem. It is not covered by the professional support of Cozify, it is supported on a best-effort basis, and it
+  is open to the community for further development. The note is on the first page when you add the integration, on
+  the page for a hub that was found on the network, and in the README, which also says how to get help. The first
+  page of *Report a problem* says that reports are handled on a best-effort basis.
+* The text of the report mail stays in English, so that support can always read it.
+
 ## 0.6.1 - dev channel
 Problem reports you can read, and the beta test is gone.
 * **Reports are plain text.** The mail from *Report a problem* no longer ends with a block of unreadable

@@ -1,8 +1,61 @@
 {
+  "config": {
+    "step": {
+      "user": {
+        "title": "Anslut Cozify-konto",
+        "description": "Ange e-postadressen till ditt Cozify-konto. En engångskod skickas dit.\n\nCozify HUB för Home Assistant är ett bidrag från Cozify till Home Assistant-ekosystemet. Den omfattas inte av Cozifys professionella support. Den stöds efter bästa förmåga och är öppen för vidareutveckling av communityn.",
+        "data": {
+          "email": "E-post"
+        }
+      },
+      "code": {
+        "title": "Ange koden",
+        "description": "Ange engångskoden som skickades till {email}.",
+        "data": {
+          "code": "Engångskod"
+        }
+      },
+      "hub": {
+        "title": "Välj hubb",
+        "data": {
+          "hub_id": "Hubb"
+        }
+      },
+      "mode": {
+        "title": "Åtkomstläge",
+        "description": "Skrivskyddat läge speglar hubben i Home Assistant men skriver aldrig något till den: inga brytare, lampor, termostater eller scener skapas och alla skrivningar blockeras. Du kan ändra detta senare i integrationens alternativ.",
+        "data": {
+          "read_only": "Skrivskyddat (rekommenderas)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Logga in igen",
+        "description": "Cozify-inloggningen för {email} har gått ut. En ny engångskod skickas."
+      },
+      "discovery_confirm": {
+        "title": "Cozify HUB hittades",
+        "description": "{name} hittades i ditt nätverk på {host}. Logga in med ditt Cozify-konto för att lägga till den.\n\nCozify HUB för Home Assistant är ett bidrag från Cozify till Home Assistant-ekosystemet. Den omfattas inte av Cozifys professionella support. Den stöds efter bästa förmåga och är öppen för vidareutveckling av communityn."
+      }
+    },
+    "error": {
+      "invalid_code": "Koden godkändes inte. Koderna är engångskoder; begär en ny.",
+      "cannot_connect": "Det går inte att nå Cozify.",
+      "unknown": "Oväntat fel."
+    },
+    "abort": {
+      "already_configured": "Den här hubben är redan konfigurerad.",
+      "no_hubs": "Inga fler hubbar hittades för det här kontot.",
+      "cannot_connect": "Det går inte att nå hubben.",
+      "invalid_auth": "Autentiseringen misslyckades.",
+      "remote_unavailable": "Fjärråtkomst är inte aktiverad för den här hubben och den hittades inte i det lokala nätverket.",
+      "reauth_successful": "Ny autentisering lyckades."
+    },
+    "flow_title": "{name}"
+  },
   "options": {
     "step": {
       "init": {
-        "title": "Cozify Hub (dev)",
+        "title": "Cozify HUB",
         "menu_options": {
           "settings": "Anslutning och inställningar",
           "report_problem": "Rapportera ett problem: ett färdigt mejl till supporten"
@@ -10,22 +63,22 @@
       },
       "settings": {
         "title": "Anslutning",
-        "description": "Home Assistant använder det lokala nätverket när huben går att nå och faller tillbaka på Cozifys molnrelä.",
+        "description": "Home Assistant använder det lokala nätverket när hubben går att nå och faller tillbaka på Cozifys molnrelä.",
         "data": {
           "host": "Hubbens IP-adress / värdnamn (valfritt)",
           "prefer_local": "Föredra lokal anslutning",
-          "read_only": "Skrivskyddad (skriv aldrig till huben; styrbara entiteter ersätts av sensorer)",
+          "read_only": "Skrivskyddat (skriv aldrig till hubben; styrbara entiteter ersätts av sensorer)",
           "appliance_devices": "Kända apparater (facit för Cozify HAN)",
           "invert_covers": "Vänd gardinernas och persiennernas lägen"
         },
         "data_description": {
-          "appliance_devices": "Ingen inlärning: du anger vilken enhet i huben som styr vilken apparat (uttaget diskmaskinen sitter i, bastuaggregatets relä, en termostat som styr en elradiator). Varje enhet får en sensor Apparat igång, och varje start och stopp meddelas som händelsen cozify_hub_dev_appliance, så att Cozify HAN kan använda dem som facit när den lär sig av mätardata. Mätare och lampor listas inte. Inget skrivs till huben.",
+          "appliance_devices": "Ingen inlärning: du anger vilken enhet i hubben som styr vilken apparat (uttaget diskmaskinen sitter i, bastuaggregatets relä, en termostat som styr en elradiator). Varje enhet får en sensor Apparat igång, och varje start och stopp meddelas som händelsen cozify_hub_dev_appliance, så att Cozify HAN kan använda dem som facit när den lär sig av mätardata. Mätare och lampor listas inte. Inget skrivs till hubben.",
           "invert_covers": "Slå på om dina gardiner visas som öppna när de är stängda (motorn rapporterar 0 som öppet). Gäller läge, öppna/stäng och den skrivskyddade lägessensorn."
         }
       },
       "report_problem": {
         "title": "Rapportera ett problem",
-        "description": "Berätta med egna ord vad som är fel. På nästa sida får du ett färdigt mejl till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nAldrig med: serienummer, nätverksadresser, wifi-namn, lösenord eller nycklar, e-postadresser och rummens namn.",
+        "description": "Berätta med egna ord vad som är fel. Rapporter hanteras efter bästa förmåga. På nästa sida får du ett färdigt mejl till {address} med de uppgifter som behövs för att hitta felet. Inget skickas härifrån: din egen mejlapp skickar det, och du ser allt först.\n\nAldrig med: serienummer, nätverksadresser, wifi-namn, lösenord eller nycklar, e-postadresser och rummens namn.",
         "data": {
           "report_area": "Vad gäller det?",
           "report_when": "När hände det?",
@@ -50,6 +103,186 @@
       "not_available": "Att rapportera ett problem finns inte i den här versionen."
     }
   },
+  "services": {
+    "run_scene": {
+      "name": "Kör scen",
+      "description": "Slå på eller av en hubbscen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubb (behövs om flera är konfigurerade)."
+        },
+        "scene": {
+          "name": "Scen",
+          "description": "Scenens namn eller id."
+        },
+        "state": {
+          "name": "Tillstånd",
+          "description": "Slå på eller av."
+        }
+      }
+    },
+    "set_rule_state": {
+      "name": "Ändra regelns tillstånd",
+      "description": "Aktivera eller inaktivera en hubbregel.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule": {
+          "name": "Regel",
+          "description": "Regelns namn eller id."
+        },
+        "state": {
+          "name": "Tillstånd",
+          "description": "Slå på eller av."
+        }
+      }
+    },
+    "delete_rule": {
+      "name": "Ta bort regel",
+      "description": "Ta bort en regelinstans från hubben.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule": {
+          "name": "Regel",
+          "description": "Regelns namn eller id."
+        },
+        "confirm": {
+          "name": "Bekräfta",
+          "description": "Måste vara true."
+        }
+      }
+    },
+    "deploy_custom_rule": {
+      "name": "Installera egen regel",
+      "description": "Installera eller uppgradera en egen Python-regel på hubben. Befintliga instanser skapas på nytt med sina inställningar.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "source": {
+          "name": "Källkod",
+          "description": "Regelns källkod."
+        },
+        "file": {
+          "name": "Fil",
+          "description": "Sökväg till en .py-fil (måste finnas i allowlist_external_dirs)."
+        },
+        "preserve_instances": {
+          "name": "Behåll instanser",
+          "description": "Skapa befintliga instanser på nytt efter installationen."
+        },
+        "turn_on": {
+          "name": "Slå på",
+          "description": "Slå på de återskapade instanserna."
+        },
+        "instance": {
+          "name": "Ny instans",
+          "description": "Inställningar för en ny instans (inputs/outputs/extras/name)."
+        }
+      }
+    },
+    "get_rule_log": {
+      "name": "Hämta regellogg",
+      "description": "Läs hubbens regellogg (tider i UTC).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "rule_type": {
+          "name": "Regeltyp",
+          "description": "Valfritt filter på regeltyp."
+        }
+      }
+    },
+    "get_rule_proposals": {
+      "name": "Hämta regelförslag",
+      "description": "Fråga hubben vilka regler den föreslår för enheter.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "entity_ids": {
+          "name": "Entiteter",
+          "description": "Cozify-entiteter."
+        },
+        "device_ids": {
+          "name": "Enhets-id",
+          "description": "Cozify-enheternas id."
+        },
+        "room": {
+          "name": "Rum",
+          "description": "Rummets id."
+        },
+        "max": {
+          "name": "Maximalt antal",
+          "description": "Maximalt antal förslag."
+        }
+      }
+    },
+    "create_rule_from_proposal": {
+      "name": "Skapa regel från förslag",
+      "description": "Skapa en hubbregel från ett förslag som get_rule_proposals har returnerat.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "proposal": {
+          "name": "Förslag",
+          "description": "Ett förslagsobjekt."
+        },
+        "name": {
+          "name": "Namn",
+          "description": "Valfritt nytt regelnamn."
+        }
+      }
+    },
+    "suggest_workload_split": {
+      "name": "Föreslå arbetsfördelning",
+      "description": "Analysera automationer och rekommendera vilka som bör köras i hubben, i Home Assistant eller delas upp.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "notify": {
+          "name": "Avisera",
+          "description": "Skapa också en bestående avisering."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Skicka råkommando",
+      "description": "Skicka råa enhetskommandon enligt Cozifys API-dokumentation (PUT /devices/command).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Hubb",
+          "description": "Hubben."
+        },
+        "commands": {
+          "name": "Kommandon",
+          "description": "Lista med kommandoobjekt."
+        }
+      }
+    }
+  },
+  "device_automation": {
+    "trigger_type": {
+      "scene_activated": "Hubbscenen \"{subtype}\" slogs på",
+      "scene_deactivated": "Hubbscenen \"{subtype}\" slogs av",
+      "rule_enabled": "Hubbregeln \"{subtype}\" aktiverades",
+      "rule_disabled": "Hubbregeln \"{subtype}\" inaktiverades"
+    }
+  },
   "selector": {
     "report_area": {
       "options": {
@@ -58,7 +291,7 @@
         "rules": "En regel fungerar inte som den ska",
         "scenes": "En scen fungerar inte som den ska",
         "values": "Värden (temperatur, effekt, lägen) är fel",
-        "connection": "Anslutningen till huben",
+        "connection": "Anslutningen till hubben",
         "dashboard": "Panelen",
         "other": "Något annat"
       }
@@ -70,6 +303,283 @@
         "day": "Inom de senaste 24 timmarna",
         "week": "Inom den senaste veckan"
       }
+    },
+    "on_off": {
+      "options": {
+        "on": "På",
+        "off": "Av"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "contact": {
+        "name": "Kontakt"
+      },
+      "twilight": {
+        "name": "Skymning"
+      },
+      "siren": {
+        "name": "Siren"
+      },
+      "battery_low": {
+        "name": "Lågt batteri"
+      },
+      "appliance_running": {
+        "name": "Apparat igång"
+      },
+      "rule": {
+        "name": "Regel: {name}"
+      },
+      "fireplace_function": {
+        "name": "Eldstadsfunktion"
+      },
+      "mute": {
+        "name": "Ljud av"
+      },
+      "microphone_mute": {
+        "name": "Mikrofon av"
+      },
+      "signal": {
+        "name": "Signal"
+      }
+    },
+    "number": {
+      "setpoint": {
+        "name": "Börvärde"
+      },
+      "value": {
+        "name": "Värde"
+      },
+      "volume": {
+        "name": "Volym"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonvolym"
+      }
+    },
+    "switch": {
+      "mute": {
+        "name": "Ljud av"
+      },
+      "microphone_mute": {
+        "name": "Mikrofon av"
+      },
+      "fireplace_function": {
+        "name": "Eldstadsfunktion"
+      },
+      "signal": {
+        "name": "Signal"
+      },
+      "rule": {
+        "name": "Regel: {name}"
+      },
+      "read_only_mode": {
+        "name": "Skrivskyddat läge"
+      }
+    },
+    "sensor": {
+      "setpoint": {
+        "name": "Börvärde"
+      },
+      "value": {
+        "name": "Värde"
+      },
+      "volume": {
+        "name": "Volym"
+      },
+      "microphone_volume": {
+        "name": "Mikrofonvolym"
+      },
+      "energy_today": {
+        "name": "Energi idag"
+      },
+      "energy_yesterday": {
+        "name": "Energi igår"
+      },
+      "phase_power": {
+        "name": "Effekt fas {phase}"
+      },
+      "phase_current": {
+        "name": "Ström fas {phase}"
+      },
+      "phase_voltage": {
+        "name": "Spänning fas {phase}"
+      },
+      "battery_voltage": {
+        "name": "Batterispänning"
+      },
+      "heating_demand": {
+        "name": "Värmebehov"
+      },
+      "analog_value": {
+        "name": "Värde"
+      },
+      "last_seen": {
+        "name": "Senast sedd"
+      },
+      "connection": {
+        "name": "Anslutning",
+        "state": {
+          "local": "Lokal",
+          "cloud": "Moln"
+        }
+      },
+      "access_mode": {
+        "name": "Åtkomstläge",
+        "state": {
+          "read_only": "Skrivskyddat",
+          "full": "Full kontroll"
+        }
+      },
+      "software_version": {
+        "name": "Programversion"
+      },
+      "spec_revision": {
+        "name": "Revision av API-dokumentationen"
+      },
+      "target_temperature": {
+        "name": "Måltemperatur"
+      },
+      "cover_position": {
+        "name": "Läge"
+      },
+      "valve_opening": {
+        "name": "Öppning"
+      },
+      "ventilation_mode": {
+        "name": "Ventilationsläge",
+        "state": {
+          "stopped": "Stoppad",
+          "traveling": "På resa",
+          "away": "Borta",
+          "home": "Hemma",
+          "boost": "Boost"
+        }
+      },
+      "fan_speed": {
+        "name": "Fläktläge",
+        "state": {
+          "off": "Av",
+          "min": "Lägsta",
+          "low": "Låg",
+          "medium": "Medel",
+          "high": "Hög",
+          "max": "Högsta",
+          "auto": "Automatisk"
+        }
+      },
+      "aircon_mode": {
+        "name": "Läge",
+        "state": {
+          "off": "Av",
+          "auto": "Automatisk",
+          "cool": "Kyla",
+          "dry": "Torkning",
+          "heat": "Värme",
+          "lowheat": "Låg värme"
+        }
+      }
+    },
+    "event": {
+      "alert": {
+        "name": "Larm",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Tryckt"
+            }
+          }
+        }
+      },
+      "doorbell": {
+        "name": "Ringklocka",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ring": "Ringning"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "traveling": "På resa",
+              "away": "Borta",
+              "home": "Hemma",
+              "boost": "Boost",
+              "auto": "Automatisk"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "aircon": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low_heat": "Låg värme"
+            }
+          },
+          "fan_mode": {
+            "state": {
+              "auto": "Automatisk",
+              "min": "Lägsta",
+              "norm": "Normal",
+              "max": "Högsta"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_loaded_hub": {
+      "message": "Ingen inläst Cozify HUB hittades. Lägg till integrationen eller vänta tills den har lästs in."
+    },
+    "several_hubs": {
+      "message": "Flera hubbar är konfigurerade. Ange config_entry_id för att välja en."
+    },
+    "not_found": {
+      "message": "\"{ref}\" hittades inte på hubben."
+    },
+    "ambiguous": {
+      "message": "\"{ref}\" motsvarar fler än ett objekt på hubben. Använd id i stället."
+    },
+    "confirm_required": {
+      "message": "Sätt confirm till true för att ta bort en hubbregel."
+    },
+    "path_not_allowed": {
+      "message": "{path} finns inte i allowlist_external_dirs."
+    },
+    "no_devices_given": {
+      "message": "Ange entity_ids för Cozify-entiteter eller device_ids."
+    },
+    "hub_error": {
+      "message": "Fel från Cozify-hubben: {error}"
+    },
+    "read_only_blocked": {
+      "message": "Den här hubben är skrivskyddad, så ingenting kan skrivas till den. Stäng av skrivskyddat läge i integrationens alternativ för att tillåta det."
+    },
+    "rule_invalid": {
+      "message": "Regeln kunde inte installeras."
+    },
+    "rule_source_too_large": {
+      "message": "Regelns källkod är för stor."
+    },
+    "rule_source_no_class": {
+      "message": "Källkoden måste definiera en klass som ärver från Rule."
+    },
+    "rule_source_no_type": {
+      "message": "Regelklassen behöver ett type-attribut, till exempel type = \"MY_RULE\"."
+    },
+    "rule_no_custom_feature": {
+      "message": "Den här hubben har inte funktionen CUSTOM_RULES."
     }
   }
 }

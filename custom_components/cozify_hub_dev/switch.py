@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import CONF_READ_ONLY, DOMAIN
 from .controls import DEDICATED_CAPS, ControlDef, control_defs, device_command
 from .coordinator import CozifyCoordinator
-from .entity import CozifyEntity, CozifyHubEntity, setup_device_platform
+from .entity import CozifyEntity, CozifyHubEntity, RuleNameMixin, setup_device_platform
 
 
 def is_switch_device(caps: set[str]) -> bool:
@@ -30,7 +30,7 @@ class CozifyControlSwitch(CozifyEntity, SwitchEntity):
     def __init__(self, coordinator: CozifyCoordinator, device_id: str, d: ControlDef) -> None:
         super().__init__(coordinator, device_id, f"set_{d.key}")
         self._def = d
-        self._attr_name = d.name
+        self._attr_translation_key = d.translation_key
 
     @property
     def is_on(self) -> bool | None:
@@ -73,23 +73,25 @@ class CozifySwitch(CozifyEntity, SwitchEntity):
         )
 
 
-class CozifyRuleSwitch(CozifyHubEntity, SwitchEntity):
+class CozifyRuleSwitch(RuleNameMixin, CozifyHubEntity, SwitchEntity):
     """A hub rule as a switch - enables/disables it from HA automations."""
 
+    _attr_translation_key = "rule"
     _attr_icon = "mdi:script-text-outline"
 
     def __init__(self, coordinator: CozifyCoordinator, rule_id: str) -> None:
         super().__init__(coordinator, f"rule_{rule_id}")
         self.rule_id = rule_id
+        self._sync_rule_name()
 
     @property
     def rule(self) -> dict[str, Any]:
         return self.coordinator.rules.get(self.rule_id, {})
 
-    @property
-    def name(self) -> str:  # type: ignore[override]
-        cfg = self.rule.get("config") or {}
-        return f"Rule: {cfg.get('name') or self.rule_id}"
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._sync_rule_name()
+        super()._handle_coordinator_update()
 
     @property
     def available(self) -> bool:
@@ -111,12 +113,12 @@ class CozifyRuleSwitch(CozifyHubEntity, SwitchEntity):
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.coordinator.client.rule_command(self.rule_id, True)
+        await self.coordinator.hub_call(self.coordinator.client.rule_command(self.rule_id, True))
         self.rule["is_on"] = True
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.coordinator.client.rule_command(self.rule_id, False)
+        await self.coordinator.hub_call(self.coordinator.client.rule_command(self.rule_id, False))
         self.rule["is_on"] = False
         self.async_write_ha_state()
 
@@ -129,7 +131,7 @@ class ReadOnlySwitch(CozifyHubEntity, SwitchEntity):
     disappear accordingly.
     """
 
-    _attr_name = "Read-only mode"
+    _attr_translation_key = "read_only_mode"
     _attr_icon = "mdi:lock"
     _attr_entity_category = EntityCategory.CONFIG
 

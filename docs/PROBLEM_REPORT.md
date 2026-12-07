@@ -12,6 +12,8 @@ A mail link can only be so long (6000 characters). The mail therefore holds the 
 
 If you only want to say that you tried a new kind of device (a curtain, a valve, ventilation or a heat pump), choose *A new device type*: see [BETA_TESTING.md](BETA_TESTING.md).
 
+Reports are handled on a best-effort basis; see the Disclaimer in the [README](../README.md).
+
 Closing the page changes none of your settings and does not reload the integration.
 
 ## What the report contains
