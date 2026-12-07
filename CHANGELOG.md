@@ -1,9 +1,12 @@
 # Changelog
 
 ## 0.6.6 - dev channel
-Text instead of icons on the dashboard tabs.
-* **The tabs show their names** (Home, Sensors, Rules, Technology, Diagnostics, Settings) instead of icons, like the
-  Cozify HAN dashboard. On a narrow phone screen the tab bar scrolls sideways when all tabs do not fit.
+Tab names as text, and no language setting of its own.
+* **The tabs show their names** (Home, Sensors, Rules, Technology, Diagnostics, Settings), like the Cozify HAN
+  dashboard. When there are six tabs or more, which is when the advanced tabs are on, every tab shows an icon instead,
+  so that they fit a phone.
+* **The dashboard always follows the language of Home Assistant.** The Language field is gone from the dashboard
+  editor, and a language that is still stored in an older dashboard is ignored.
 
 ## 0.6.5 - dev channel
 English-first dashboard addresses.

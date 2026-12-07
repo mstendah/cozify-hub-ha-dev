@@ -80,8 +80,8 @@ def _render(payload: dict, config: dict, states: dict | None = None) -> dict:
       whenDefined: () => new Promise(() => {{}}) }};
     require({json.dumps(str(JS))});
     const S = defs['ll-strategy-dashboard-cozify-hub-dev'];
-    const hass = {{ language: 'sv', states: {json.dumps(states or {})}, callWS: async () => ({json.dumps(payload)}) }};
-    S.generate({json.dumps(config)}, hass).then((r) => process.stdout.write(JSON.stringify(r)));
+    const hass = {{ language: {json.dumps(config.get("language", "sv"))}, states: {json.dumps(states or {})}, callWS: async () => ({json.dumps(payload)}) }};
+    S.generate({json.dumps({k: v for k, v in config.items() if k != "language"})}, hass).then((r) => process.stdout.write(JSON.stringify(r)));
     """
     out = subprocess.run([node, "-e", harness], capture_output=True, text=True, check=True, timeout=30)
     return json.loads(out.stdout)
@@ -254,6 +254,23 @@ def test_settings_view_has_the_switch_and_the_links():
     assert "Report a problem" not in text
 
 
+def test_tabs_are_text_and_become_icons_when_there_are_six_or_more():
+    payload = _hub([_dev(1, "Lamp", "Kitchen", light="light.a")])
+    normal = _render(payload, {"language": "en"})
+    assert len(normal["views"]) == 3 and all("icon" not in v for v in normal["views"])
+    advanced = _render(payload, {"advanced": True, "language": "en"})
+    assert len(advanced["views"]) == 6 and all(v["icon"].startswith("mdi:") for v in advanced["views"])
+    assert [v["title"] for v in advanced["views"]][0] == "Home"          # the name stays as the label
+
+
+def test_a_stored_language_in_the_dashboard_config_is_ignored():
+    payload = _hub([_dev(1, "Lamp", "Kitchen", light="light.a")])
+    out = _node(f"""
+      const hass = Object.assign({{ states: {{}}, callWS: async () => ({json.dumps(payload)}) }}, {{ language: 'en' }});
+      S.generate({{ language: 'sv' }}, hass).then((r) => process.stdout.write(JSON.stringify(r)));""")
+    assert [v["title"] for v in json.loads(out)["views"]][0] == "Home"
+
+
 def _find_navigation(o, path, found):
     if isinstance(o, dict):
         if (o.get("tap_action") or {}).get("navigation_path") == path:
@@ -357,14 +374,12 @@ def _titles(cfg: dict) -> list[str]:
     ("{ locale: { language: 'sv-FI' } }", {}, ["Hem", "Sensorer", "Inställningar"]),
     ("{ locale: { language: 'de' }, language: 'de' }", {}, ["Home", "Sensors", "Settings"]),      # not available: English
     ("{ locale: { language: 'en' }, language: 'en' }", {}, ["Home", "Sensors", "Settings"]),
-    ("{ locale: { language: 'de' }, language: 'de' }", {"language": "sv"}, ["Hem", "Sensorer", "Inställningar"]),  # the option wins
-    ("{ locale: { language: 'fi' } }", {"language": "xx"}, ["Koti", "Anturit", "Asetukset"]),      # an unknown option is ignored
 ])
 def test_strategy_follows_the_language_of_home_assistant(hass_js, config, expected):
     payload, states = _rich_payload()
     out = _node(f"""
       const hass = Object.assign({{ states: {json.dumps(states)}, callWS: async () => ({json.dumps(payload)}) }}, {hass_js});
-      S.generate({json.dumps(config)}, hass).then((r) => process.stdout.write(JSON.stringify(r)));""")
+      S.generate({json.dumps({k: v for k, v in config.items() if k != "language"})}, hass).then((r) => process.stdout.write(JSON.stringify(r)));""")
     assert _titles(json.loads(out)) == expected
 
 

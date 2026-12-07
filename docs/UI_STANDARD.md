@@ -16,6 +16,13 @@ This file describes the parts that are shared. When one of them changes, the oth
 * A grey note under the cards says what a switch costs (for example that the integration reloads for a moment).
 * Without button-card the same view is made of the built-in button cards.
 
+## Tabs and language
+
+* Tab labels are text. With six tabs or more every tab gets an icon instead (the name stays as its label), so that
+  the tab bar fits a phone. The rule is by count, so all tabs of a dashboard look alike.
+* Everything shown follows the language of Home Assistant (English when it is not offered). There is no language
+  setting of our own, and a stored dashboard language is ignored. Names the user typed stay as typed.
+
 ## Where things live
 
 * Switches and links live on the Settings view only. The Technology view shows facts, not controls.

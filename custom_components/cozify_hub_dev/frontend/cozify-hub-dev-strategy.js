@@ -10,7 +10,6 @@
  *   advanced: false   true adds the Rules, Technology and Diagnostics tabs
  *   luxury:   true    glowing cards when button-card is installed (Marketplace);
  *                     built-in tile cards otherwise
- *   language:         sv / fi / en (empty: the language of Home Assistant; any other language shows English)
  *   entry_id:         which hub, when there are several
  *
  * Devices are grouped by their Home Assistant area. The entities are looked up
@@ -44,7 +43,7 @@ const STR = {
     problems: "Needs attention", no_problems: "Everything is reachable and no battery is low.", report_problem: "Report a problem",
     no_hub: "No Cozify HUB found. Add the integration first.",
     opt_advanced: "Advanced: Rules, Technology and Diagnostics tabs", opt_luxury: "Luxury cards (needs button-card from the Marketplace)",
-    opt_entry_id: "Hub", opt_language: "Language (empty: same as Home Assistant)",
+    opt_entry_id: "Hub",
     strategy_desc: "Rooms with lights, switches, climate, curtains and sensors. Switch on Advanced for rules, technology and diagnostics.",
   },
   sv: {
@@ -69,7 +68,7 @@ const STR = {
     problems: "Behöver åtgärd", no_problems: "Allt är nåbart och inget batteri är lågt.", report_problem: "Rapportera ett problem",
     no_hub: "Ingen Cozify HUB hittades. Lägg till integrationen först.",
     opt_advanced: "Avancerat: flikarna Regler, Teknik och Diagnostik", opt_luxury: "Lyxkort (kräver button-card från Marketplace)",
-    opt_entry_id: "Hubb", opt_language: "Språk (tomt: samma som Home Assistant)",
+    opt_entry_id: "Hubb",
     strategy_desc: "Rum med lampor, brytare, klimat, gardiner och sensorer. Slå på Avancerat för regler, teknik och diagnostik.",
   },
   fi: {
@@ -94,13 +93,13 @@ const STR = {
     problems: "Vaatii huomiota", no_problems: "Kaikki laitteet ovat tavoitettavissa eikä yksikään paristo ole heikko.", report_problem: "Ilmoita ongelmasta",
     no_hub: "Cozify HUB -keskitintä ei löytynyt. Lisää integraatio ensin.",
     opt_advanced: "Edistynyt: Säännöt-, Tekniikka- ja Diagnostiikka-välilehdet", opt_luxury: "Ylelliset kortit (vaatii button-cardin Marketplacesta)",
-    opt_entry_id: "Keskitin", opt_language: "Kieli (tyhjä: sama kuin Home Assistantissa)",
+    opt_entry_id: "Keskitin",
     strategy_desc: "Huoneet valoineen, kytkimineen, ilmastoineen, verhoineen ja antureineen. Valitse Edistynyt nähdäksesi säännöt, tekniikan ja diagnostiikan.",
   },
 };
 
-const lang = (hass, forced) => {
-  if (forced && STR[forced]) return forced;
+// Always the language of Home Assistant (English when it is not offered): there is no setting of our own.
+const lang = (hass) => {
   const l = ((hass && ((hass.locale && hass.locale.language) || hass.language)) || navigator.language || "en")
     .slice(0, 2).toLowerCase();
   return STR[l] ? l : "en";
@@ -750,9 +749,18 @@ function normalise(h, hass, l) {
   return h;
 }
 
+// Tab labels (the Cozify rule, same in HAN and HUB): the name of the tab as text; when there are six tabs or
+// more they do not fit a phone, so then every tab gets an icon instead (the name stays as its label).
+const TAB_ICONS = { home: "mdi:home", sensors: "mdi:thermometer", rules: "mdi:robot", technology: "mdi:router-wireless",
+  diagnostics: "mdi:stethoscope", settings: "mdi:tune-variant" };
+function tabIcons(views) {
+  if (views.length < 6) return;
+  views.forEach((v) => { if (TAB_ICONS[v.path]) v.icon = TAB_ICONS[v.path]; });
+}
+
 class CozifyHubDashboardStrategy extends HTMLElement {
   static async generate(config, hass) {
-    const l = lang(hass, config.language);
+    const l = lang(hass);
     let hubs = [];
     let problemReport = false;
     try {
@@ -770,6 +778,7 @@ class CozifyHubDashboardStrategy extends HTMLElement {
     const views = [homeView(h, l, lux, hass), sensorsView(h, l, lux)];
     if (config.advanced) views.push(rulesView(h, l, lux, hass), techView(h, l, lux), diagnosticsView(h, l, lux, problemReport));
     views.push(settingsView(h, l, lux, problemReport));
+    tabIcons(views);
     return { title: hubs.length > 1 ? h.title : NAME, views };
   }
 
@@ -793,14 +802,12 @@ class CozifyHubStrategyEditor extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    const l = lang(this._hass, this._config.language);
+    const l = lang(this._hass);
     this._form.hass = this._hass;
     this._form.data = { advanced: false, luxury: true, ...this._config };
     this._form.schema = [
       { name: "advanced", selector: { boolean: {} } },
       { name: "luxury", selector: { boolean: {} } },
-      { name: "language", selector: { select: { mode: "dropdown", options: [
-        { value: "sv", label: "Svenska" }, { value: "fi", label: "Suomi" }, { value: "en", label: "English" }] } } },
       { name: "entry_id", selector: { config_entry: { integration: DOMAIN } } },
     ];
     this._form.computeLabel = (s) => T(l, `opt_${s.name}`);
