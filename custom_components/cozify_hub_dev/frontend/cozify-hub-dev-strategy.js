@@ -32,7 +32,10 @@ const STR = {
     no_controls: "Nothing to control here. The measurements are on the Sensors tab.",
     no_sensors: "No sensors found.", no_rules: "No rules on this hub.",
     rules_help: "Rules run in the hub itself, also when Home Assistant is down. Switching one off here switches it off in the hub.",
-    read_only: "Read-only", read_only_note: "This hub is read-only: the dashboard shows states but cannot control anything. Turn it off under Technology.",
+    read_only: "Read-only", read_only_note: "This hub is read-only: the dashboard shows states but cannot control anything. Turn it off under Settings.",
+    settings: "Settings", set_features: "Features", set_more: "More", read_only_d: "Blocks every write to the hub. Dashboards and automations can still read everything.",
+    set_configure: "Change settings", set_configure_d: "Address, curtain direction, known appliances", report_problem_d: "A finished mail to support", set_repairs: "Notices and repairs",
+    set_repairs_d: "Things that need your attention", set_note: "Switching read-only mode on or off reloads the integration for a moment.",
     hub: "Hub", host: "Address", connection: "Connection", access_mode: "Access", version: "Firmware", spec_revision: "API revision",
     hubkey: "HubKey valid until", hubkey_label: "HubKey", token: "Cloud login valid until", days_left: "{0} days left", renewed: "renewed automatically",
     appliances: "Known appliances", invert: "Curtains reversed", yes: "yes", no: "no", connection_7d: "Connection, 7 days",
@@ -54,7 +57,10 @@ const STR = {
     no_controls: "Inget att styra här. Mätvärdena finns under fliken Sensorer.",
     no_sensors: "Inga sensorer hittades.", no_rules: "Inga regler på den här hubben.",
     rules_help: "Reglerna körs i själva hubben, även när Home Assistant är nere. Stänger du av en här stängs den av i hubben.",
-    read_only: "Skrivskyddad", read_only_note: "Hubben är skrivskyddad: panelen visar lägen men kan inte styra något. Stäng av skrivskyddet under Teknik.",
+    read_only: "Skrivskyddad", read_only_note: "Hubben är skrivskyddad: panelen visar lägen men kan inte styra något. Stäng av skrivskyddet under Inställningar.",
+    settings: "Inställningar", set_features: "Funktioner", set_more: "Mer", read_only_d: "Blockerar alla skrivningar till hubben. Paneler och automationer kan fortfarande läsa allt.",
+    set_configure: "Ändra inställningar", set_configure_d: "Adress, gardinriktning, kända apparater", report_problem_d: "Ett färdigt mejl till supporten", set_repairs: "Meddelanden och reparationer",
+    set_repairs_d: "Sådant som behöver din uppmärksamhet", set_note: "När du slår på eller av skrivskydd laddas integrationen om en kort stund.",
     hub: "Hubb", host: "Adress", connection: "Anslutning", access_mode: "Åtkomst", version: "Programversion", spec_revision: "API-revision",
     hubkey: "HubKey giltig till", hubkey_label: "HubKey", token: "Molninloggning giltig till", days_left: "{0} dygn kvar", renewed: "förnyas automatiskt",
     appliances: "Kända apparater", invert: "Gardiner omvända", yes: "ja", no: "nej", connection_7d: "Anslutning, 7 dygn",
@@ -76,7 +82,10 @@ const STR = {
     no_controls: "Täällä ei ole ohjattavaa. Mittaukset ovat Anturit-välilehdellä.",
     no_sensors: "Antureita ei löytynyt.", no_rules: "Tässä keskittimessä ei ole sääntöjä.",
     rules_help: "Säännöt toimivat keskittimessä, myös kun Home Assistant ei ole käynnissä. Kun kytket säännön pois tästä, se kytkeytyy pois keskittimessä.",
-    read_only: "Vain luku", read_only_note: "Keskitin on vain luku -tilassa: näkymä näyttää tilat mutta ei voi ohjata mitään. Kytke tila pois Tekniikka-välilehdeltä.",
+    read_only: "Vain luku", read_only_note: "Keskitin on vain luku -tilassa: näkymä näyttää tilat mutta ei voi ohjata mitään. Kytke tila pois Asetukset-välilehdeltä.",
+    settings: "Asetukset", set_features: "Toiminnot", set_more: "Lisää", read_only_d: "Estää kaiken kirjoittamisen keskittimeen. Näkymät ja automaatiot voivat edelleen lukea kaiken.",
+    set_configure: "Muuta asetuksia", set_configure_d: "Osoite, verhojen suunta, tunnetut laitteet", report_problem_d: "Valmis viesti tukeen", set_repairs: "Ilmoitukset ja korjaukset",
+    set_repairs_d: "Asiat, jotka tarvitsevat huomiotasi", set_note: "Kun vain luku -tila kytketään päälle tai pois, integraatio latautuu hetkeksi uudelleen.",
     hub: "Keskitin", host: "Osoite", connection: "Yhteys", access_mode: "Käyttö", version: "Laiteohjelmisto", spec_revision: "API-versio",
     hubkey: "HubKey voimassa", hubkey_label: "HubKey", token: "Pilvikirjautuminen voimassa", days_left: "{0} vrk jäljellä", renewed: "uusitaan automaattisesti",
     appliances: "Tunnetut laitteet", invert: "Verhot käänteisesti", yes: "kyllä", no: "ei", connection_7d: "Yhteys, 7 vrk",
@@ -151,20 +160,27 @@ function luxStat({ entity, name, icon, valueJs, textJs, subJs, zones, update }) 
   };
 }
 
-function luxButton({ name, icon, rgb, tap_action, entity }) {
+// The settings look shared with Cozify HAN: a full-width glass card, a glowing icon in the colour of the
+// function, a bold title and a small description. nameJs: a JavaScript expression for a title that follows a state.
+function luxButton({ name, icon, rgb, tap_action, entity, nameJs, desc }) {
   const card = {
-    type: "custom:button-card", name, icon, show_state: false, tap_action,
+    type: "custom:button-card", name: nameJs ? `[[[ return ${nameJs}; ]]]` : name, icon, show_state: false, tap_action,
     hold_action: entity ? { action: "more-info" } : { action: "none" },
     styles: {
       card: [{ padding: "10px 14px" }, { "border-radius": "18px" }, { height: "100%" },
         { background: `linear-gradient(135deg, rgba(${rgb},0.28) 0%, rgba(${rgb},0.06) 100%)` },
         { border: `1px solid rgba(${rgb},0.6)` }, { "box-shadow": `0 0 14px rgba(${rgb},0.30)` }],
-      grid: [{ "grid-template-areas": "\"i n\"" }, { "grid-template-columns": "28px 1fr" }, { "column-gap": "8px" }],
+      grid: [{ "grid-template-areas": desc ? "\"i n\" \"i d\"" : "\"i n\"" }, { "grid-template-columns": "28px 1fr" }, { "column-gap": "8px" }],
       icon: [{ width: "22px" }, { color: `rgb(${rgb})` }, { filter: `drop-shadow(0 0 5px rgba(${rgb},0.9))` }],
       name: [{ "justify-self": "start" }, { "font-size": "14px" }, { "font-weight": "600" },
-        { "white-space": "nowrap" }, { overflow: "hidden" }, { "text-overflow": "ellipsis" }],
+        { "white-space": "normal" }, { "text-align": "left" }, { "line-height": "1.2" }],
     },
   };
+  if (desc) {
+    card.custom_fields = { d: desc };
+    card.styles.custom_fields = { d: [{ "justify-self": "start" }, { "font-size": "11px" }, { opacity: "0.65" }, { "text-align": "left" },
+      { "line-height": "1.25" }, { "margin-top": "2px" }] };
+  }
   if (entity) card.entity = entity;
   return card;
 }
@@ -575,8 +591,6 @@ function techView(h, l, lux) {
   if (h.invert_covers || h.devices.some((d) => d.entities.cover)) rows.push([T(l, "invert"), T(l, h.invert_covers ? "yes" : "no")]);
   const left = [heading(h.title, "mdi:router-wireless"),
     { type: "markdown", content: `| ${T(l, "hub")} | |\n|---|---|\n` + rows.map(([a, b]) => `| ${a} | ${b} |`).join("\n") }];
-  if (h.hub.read_only) left.push({ type: "entities", show_header_toggle: false, state_color: true,
-    entities: [{ entity: h.hub.read_only, name: T(l, "read_only") }] });
   const sections = [{ type: "grid", cards: left }];
   // no title on the graph itself: it renders twice the size of the other headings
   if (h.hub.connection) sections.push({ type: "grid", cards: [heading(T(l, "connection_7d"), "mdi:lan-connect"),
@@ -614,6 +628,30 @@ function diagnosticsView(h, l, lux, problemReport) {
       { type: "grid", cards: [heading(T(l, "devices"), "mdi:format-list-bulleted"), list] }] };
 }
 
+// The Settings view: the look of the settings of Cozify HAN (see docs/UI_STANDARD.md). Always shown, also without
+// the advanced tabs. The read-only switch lives here and nowhere else.
+function settingsView(h, l, lux, problemReport) {
+  const open = (path) => ({ action: "navigate", navigation_path: path });
+  const integration = `/config/integrations/integration/${DOMAIN}`;
+  const on = T(l, "on"), off = T(l, "off");
+  const switches = h.hub.read_only ? [lux
+    ? luxButton({ entity: h.hub.read_only, icon: "mdi:lock-outline", rgb: "100,181,246", desc: T(l, "read_only_d"),
+      nameJs: `${JSON.stringify(T(l, "read_only") + ": ")} + (entity.state === 'on' ? '${on}' : '${off}')`, tap_action: { action: "toggle" } })
+    : { type: "button", entity: h.hub.read_only, name: T(l, "read_only"), icon: "mdi:lock-outline", show_state: true,
+      tap_action: { action: "toggle" } }] : [];
+  const link = (name, desc, icon, rgb, path) => (lux ? luxButton({ name, desc, icon, rgb, tap_action: open(path) })
+    : { type: "button", name, icon, tap_action: open(path) });
+  const cards = [
+    ...(switches.length ? [heading(T(l, "set_features"), "mdi:toggle-switch-outline"), ...switches] : []),
+    heading(T(l, "set_more"), "mdi:cog-outline"),
+    link(T(l, "set_configure"), T(l, "set_configure_d"), "mdi:cog", "255,202,40", integration),
+    ...(problemReport ? [link(T(l, "report_problem"), T(l, "report_problem_d"), "mdi:email-fast-outline", "129,199,132", integration)] : []),
+    link(T(l, "set_repairs"), T(l, "set_repairs_d"), "mdi:wrench-outline", "239,154,154", "/config/repairs"),
+    full({ type: "markdown", text_only: true, content: `<font color="gray">${T(l, "set_note")}</font>` })];
+  return { title: T(l, "settings"), path: "installningar", icon: "mdi:cog-outline", type: "sections", max_columns: 2,
+    sections: [{ type: "grid", cards }] };
+}
+
 function luxTechView(h, l) {
   const H = {
     host: h.host || "–", version: h.version, hubkey: h.hub_key_expires, token: h.cloud_token_expires,
@@ -647,9 +685,6 @@ function luxTechView(h, l) {
   const ok = `(states['${H.conn}'] || {}).state === 'cloud' ? '255,179,0' : '102,187,106'`;
   const cards = [heading(h.title, "mdi:router-wireless"),
     luxPanel({ entity: update[0], update, htmlJs: html, rgbJs: H.conn ? ok : "'144,164,174'" })];
-  if (h.hub.read_only) cards.push(sized(luxTile({ entity: h.hub.read_only, name: T(l, "read_only"), compact: true,
-    tap: { action: "toggle" }, rgbJs: "'255,179,0'", onJs: "entity.state === 'on'",
-    stJs: `entity.state === 'on' ? '${T(l, "on")}' : '${T(l, "off")}'` }), 12));
   const sections = [{ type: "grid", cards }];
   // no title on the graph itself: it renders twice the size of the other headings
   if (h.hub.connection) sections.push({ type: "grid", cards: [heading(T(l, "connection_7d"), "mdi:lan-connect"),
@@ -734,6 +769,7 @@ class CozifyHubDashboardStrategy extends HTMLElement {
     const lux = config.luxury !== false && await defined("button-card", 1500);
     const views = [homeView(h, l, lux, hass), sensorsView(h, l, lux)];
     if (config.advanced) views.push(rulesView(h, l, lux, hass), techView(h, l, lux), diagnosticsView(h, l, lux, problemReport));
+    views.push(settingsView(h, l, lux, problemReport));
     return { title: hubs.length > 1 ? h.title : NAME, views };
   }
 

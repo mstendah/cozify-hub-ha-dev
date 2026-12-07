@@ -94,14 +94,14 @@ async def test_strategy_renders_normal_and_advanced(hass, ctl):  # noqa: F811
     payload = {"hubs": hubs(hass)}
 
     normal = _render(payload, {})
-    assert [v["path"] for v in normal["views"]] == ["hem", "sensorer"]
+    assert [v["path"] for v in normal["views"]] == ["hem", "sensorer", "installningar"]
     assert normal["views"][0]["title"] == "Hem"
     text = json.dumps(normal, ensure_ascii=False)
     assert "custom:button-card" in text and "Kök" in text and "Övrigt" in text
     assert "scene.turn_on" in text
 
     advanced = _render(payload, {"advanced": True, "language": "fi"})
-    assert [v["path"] for v in advanced["views"]] == ["hem", "sensorer", "regler", "teknik", "diagnostik"]
+    assert [v["path"] for v in advanced["views"]] == ["hem", "sensorer", "regler", "teknik", "diagnostik", "installningar"]
     assert advanced["views"][0]["title"] == "Koti"
 
     plain = _render(payload, {"luxury": False, "language": "en"})
@@ -224,7 +224,7 @@ def test_rule_tiles_show_the_devices_they_use():
     assert "&lt;b&gt;" in esc["custom_fields"]["info"]
 
 
-def test_technology_graph_has_no_title_and_read_only_tile_is_wide():
+def test_technology_graph_has_no_title():
     payload = _hub([_dev(1, "Lamp", "Kök", light="light.a")])
     payload["hubs"][0]["hub"]["read_only"] = "switch.ro"
     for lux in (True, False):
@@ -233,8 +233,25 @@ def test_technology_graph_has_no_title_and_read_only_tile_is_wide():
         assert graph_section[0]["type"] == "heading" and graph_section[0]["heading"] == "Connection, 7 days"
         graph = graph_section[1]
         assert graph["type"] == "history-graph" and "title" not in graph
-    tile = _by_path(_render(payload, {"advanced": True, "language": "en"}), "teknik")["sections"][0]["cards"][-1]
-    assert tile["entity"] == "switch.ro" and tile["grid_options"]["columns"] == 12
+        assert "switch.ro" not in json.dumps(tech)                       # the switch lives on the Settings view
+
+
+def test_settings_view_has_the_switch_and_the_links():
+    payload = _hub([_dev(1, "Lamp", "Kök", light="light.a")])
+    payload["hubs"][0]["hub"]["read_only"] = "switch.ro"
+    payload["problem_report"] = True
+    for advanced in (False, True):
+        for lux in (True, False):
+            cfg = _render(payload, {"advanced": advanced, "luxury": lux, "language": "en"})
+            settings = _by_path(cfg, "installningar")
+            assert cfg["views"][-1] is settings and settings["title"] == "Settings"
+            text = json.dumps(settings)
+            assert "switch.ro" in text and "Report a problem" in text and "/config/repairs" in text
+            assert text.count("/config/integrations/integration/cozify_hub_dev") == 2     # settings and report
+            assert ("custom:button-card" in text) is lux
+    payload["problem_report"] = False
+    text = json.dumps(_by_path(_render(payload, {"language": "en"}), "installningar"))
+    assert "Report a problem" not in text
 
 
 def _find_navigation(o, path, found):
@@ -333,15 +350,15 @@ def _titles(cfg: dict) -> list[str]:
 
 
 @pytest.mark.parametrize(("hass_js", "config", "expected"), [
-    ("{ locale: { language: 'fi' }, language: 'en' }", {}, ["Koti", "Anturit"]),
-    ("{ locale: { language: 'sv' } }", {}, ["Hem", "Sensorer"]),
-    ("{ language: 'sv' }", {}, ["Hem", "Sensorer"]),
-    ("{ language: 'fi' }", {}, ["Koti", "Anturit"]),
-    ("{ locale: { language: 'sv-FI' } }", {}, ["Hem", "Sensorer"]),
-    ("{ locale: { language: 'de' }, language: 'de' }", {}, ["Home", "Sensors"]),      # not available: English
-    ("{ locale: { language: 'en' }, language: 'en' }", {}, ["Home", "Sensors"]),
-    ("{ locale: { language: 'de' }, language: 'de' }", {"language": "sv"}, ["Hem", "Sensorer"]),  # the option wins
-    ("{ locale: { language: 'fi' } }", {"language": "xx"}, ["Koti", "Anturit"]),      # an unknown option is ignored
+    ("{ locale: { language: 'fi' }, language: 'en' }", {}, ["Koti", "Anturit", "Asetukset"]),
+    ("{ locale: { language: 'sv' } }", {}, ["Hem", "Sensorer", "Inställningar"]),
+    ("{ language: 'sv' }", {}, ["Hem", "Sensorer", "Inställningar"]),
+    ("{ language: 'fi' }", {}, ["Koti", "Anturit", "Asetukset"]),
+    ("{ locale: { language: 'sv-FI' } }", {}, ["Hem", "Sensorer", "Inställningar"]),
+    ("{ locale: { language: 'de' }, language: 'de' }", {}, ["Home", "Sensors", "Settings"]),      # not available: English
+    ("{ locale: { language: 'en' }, language: 'en' }", {}, ["Home", "Sensors", "Settings"]),
+    ("{ locale: { language: 'de' }, language: 'de' }", {"language": "sv"}, ["Hem", "Sensorer", "Inställningar"]),  # the option wins
+    ("{ locale: { language: 'fi' } }", {"language": "xx"}, ["Koti", "Anturit", "Asetukset"]),      # an unknown option is ignored
 ])
 def test_strategy_follows_the_language_of_home_assistant(hass_js, config, expected):
     payload, states = _rich_payload()
