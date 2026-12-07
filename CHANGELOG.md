@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3 - dev channel
+Support can find your hub from a problem report.
+* **The hub ID is in the report.** The mail from *Report a problem* now starts with the ID of your hub, and the data
+  holds it too, so support can find the hub without asking. Network addresses, passwords, keys, entity ids and the
+  names of rooms are still never included, and you still see everything before you send it. The text on the first
+  page of the report says so.
+* The options menu entry is now just *Report a problem*, so it is no longer cut off on a phone.
+
 ## 0.6.2 - dev channel
 Swedish and Finnish all the way, and a note about support.
 * **Everything is in English, Swedish and Finnish.** Until now only the options pages were translated. Now the
