@@ -39,76 +39,22 @@
       },
       "report_fits": {
         "title": "Skicka rapporten",
-        "description": "**1.** [Öppna mejlet till {address}]({mailto})\n\nDet är ifyllt. Läs det, lägg gärna till något ovanför datablocket och skicka det.\n\n**2.** Öppnades inte mejlappen? [Ladda ner rapportfilen]({file}) och bifoga den i ett mejl till **{address}** med ämnet **{subject}**. Nedladdningslänken fungerar i 30 minuter.\n\nTryck på Skicka när du är klar."
+        "description": "**1.** [Öppna mejlet till {address}]({mailto})\n\nDet är ifyllt och allt i det går att läsa. Det innehåller de viktigaste uppgifterna som vanlig text. Läs det, lägg gärna till något och skicka det.\n\n**2.** Rapportfilen innehåller alla uppgifter. [Ladda ner rapportfilen]({file}) och bifoga den i mejlet om felet gäller något som mejlet inte tog med (sista raden i mejlet säger vad). Öppnades inte mejlappen? Skriv till **{address}** med ämnet **{subject}** och bifoga filen. Nedladdningslänken fungerar i 30 minuter.\n\nTryck på Skicka när du är klar."
       },
       "report_file": {
         "title": "Skicka rapporten",
-        "description": "Det är mer data än som ryms i en mejllänk, så den skickas som en fil.\n\n**1.** [Ladda ner rapportfilen]({file}) (länken fungerar i 30 minuter)\n\n**2.** [Öppna mejlet till {address}]({mailto}) och bifoga filen innan du skickar det.\n\nÖppnades inte mejlappen? Skriv till **{address}** med ämnet **{subject}** och bifoga filen.\n\nTryck på Skicka när du är klar."
+        "description": "Mejlet innehåller de viktigaste uppgifterna som vanlig text och filen innehåller alla. Här ryms bara dina egna ord i mejlet, så filen behövs.\n\n**1.** [Ladda ner rapportfilen]({file}) (länken fungerar i 30 minuter)\n\n**2.** [Öppna mejlet till {address}]({mailto}) och bifoga filen innan du skickar det.\n\nÖppnades inte mejlappen? Skriv till **{address}** med ämnet **{subject}** och bifoga filen.\n\nTryck på Skicka när du är klar."
       }
     },
     "abort": {
       "not_available": "Att rapportera ett problem finns inte i den här versionen."
     }
   },
-  "issues": {
-    "beta_test": {
-      "title": "Hjälp oss testa dina Cozify-enheter",
-      "fix_flow": {
-        "step": {
-          "intro": {
-            "title": "Betatest av {hub}",
-            "description": "Tack för att du hjälper till! Den här huben har {families}. Det tar ungefär två minuter: du svarar på några frågor och får sedan ett mejl till {email} som du själv skickar.\n\n**Det här finns i rapporten:** versionerna av den här integrationen, Home Assistant och huben; dina svar och anteckningar; och för varje av dessa enheter dess typ, tillverkare, modell, förmågor och vad den rapporterar till huben. Den innehåller **inte** namn på enheter, rum eller huben, id-nummer, lösenord eller token, din e-postadress eller din nätverksadress.\n\n**Inget skickas automatiskt.** Mejlet öppnas i din egen mejlapp och du bestämmer själv om du skickar det."
-          },
-          "questions": {
-            "title": "Dina svar",
-            "description": "Prova enheterna först om du inte redan har gjort det. Svara på vad du såg, och välj Inte testat för sådant du inte provade. Skriv i anteckningarna allt annat vi bör veta (du behöver inte ange namn).",
-            "data": {
-              "cover_open_is_100": "Gardiner och persienner: betyder 100 % helt öppet (och 0 % helt stängt)?",
-              "cover_position_follows": "Gardiner och persienner: följer positionen gardinen medan den rör sig?",
-              "cover_tilt_works": "Gardiner och persienner: fungerar lutningen (lamellerna)?",
-              "valve_position_correct": "Ventiler: öppnas och stängs ventilen som det visas (100 % = helt öppen)?",
-              "fan_modes_correct": "Ventilation och fläktar: stämmer driftlägena med vad enheten gör?",
-              "fan_speed_correct": "Ventilation och fläktar: stämmer fläkthastigheterna med vad fläkten gör?",
-              "aircon_modes_correct": "Luftkonditionering: gör lägena (kyla, värme ...) det de säger?",
-              "aircon_fan_correct": "Luftkonditionering: fungerar fläktinställningarna?",
-              "aircon_temperature_correct": "Luftkonditionering: stämmer måltemperaturen med enheten?",
-              "values_values_correct": "Börvärden och värden: fungerar börvärden, värden, volymer och ljudavstängning?",
-              "notes": "Anteckningar (valfritt)"
-            }
-          },
-          "send": {
-            "title": "Skicka rapporten",
-            "description": "Allt är klart.\n\n1. [Öppna mejlet till {email}]({mailto}) öppnar din mejlapp med meddelandet ifyllt. Tryck bara på skicka, och ändra gärna inte det långa textblocket i slutet.\n2. [Ladda ner rapportfilen]({download}) sparar en fil som du kan bifoga i ett mejl i stället. Länken fungerar i 30 minuter.\n\nOm ingen mejlapp öppnas, skriv själv till {email} och bifoga den nedladdade filen.\n\nTryck på Skicka när du har skickat mejlet; då försvinner påminnelsen. Home Assistant har inte skickat något."
-          },
-          "send_without_file": {
-            "title": "Skicka rapporten",
-            "description": "Allt är klart.\n\n[Öppna mejlet till {email}]({mailto}) öppnar din mejlapp med meddelandet ifyllt. Tryck bara på skicka, och ändra gärna inte det långa textblocket i slutet.\n\nOm ingen mejlapp öppnas, skriv till {email} och klistra in det långa textblocket från mejlet.\n\nTryck på Skicka när du har skickat mejlet; då försvinner påminnelsen. Home Assistant har inte skickat något."
-          }
-        },
-        "abort": {
-          "not_loaded": "Huben är inte ansluten just nu. Försök igen om en minut."
-        }
-      }
-    }
-  },
-  "entity": {
-    "button": {
-      "beta_report": {
-        "name": "Betatestrapport"
-      }
-    }
-  },
   "selector": {
-    "beta_answer": {
-      "options": {
-        "yes": "Ja",
-        "no": "Nej",
-        "not_tested": "Inte testat"
-      }
-    },
     "report_area": {
       "options": {
         "devices": "Något är fel med en enhet",
+        "new_device": "En ny enhetstyp (gardin, ventil, ventilation, värmepump)",
         "rules": "En regel fungerar inte som den ska",
         "scenes": "En scen fungerar inte som den ska",
         "values": "Värden (temperatur, effekt, lägen) är fel",

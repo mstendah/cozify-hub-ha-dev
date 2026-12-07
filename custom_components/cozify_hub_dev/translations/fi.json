@@ -39,76 +39,22 @@
       },
       "report_fits": {
         "title": "Lähetä raportti",
-        "description": "**1.** [Avaa sähköposti osoitteeseen {address}]({mailto})\n\nSe on valmiiksi täytetty. Lue se, lisää halutessasi jotain tietolohkon yläpuolelle ja lähetä se.\n\n**2.** Eikö sähköpostisovellus avautunut? [Lataa raporttitiedosto]({file}) ja liitä se sähköpostiin osoitteeseen **{address}** otsikolla **{subject}**. Latauslinkki toimii 30 minuuttia.\n\nPaina Lähetä, kun olet valmis."
+        "description": "**1.** [Avaa sähköposti osoitteeseen {address}]({mailto})\n\nSe on valmiiksi täytetty ja kaikki siinä on luettavissa. Siinä on tärkeimmät tiedot tavallisena tekstinä. Lue se, lisää halutessasi jotain ja lähetä se.\n\n**2.** Raporttitiedostossa on kaikki tiedot. [Lataa raporttitiedosto]({file}) ja liitä se sähköpostiin, jos vika koskee jotain, mikä ei mahtunut sähköpostiin (sähköpostin viimeinen rivi kertoo mitä). Eikö sähköpostisovellus avautunut? Kirjoita osoitteeseen **{address}** otsikolla **{subject}** ja liitä tiedosto. Latauslinkki toimii 30 minuuttia.\n\nPaina Lähetä, kun olet valmis."
       },
       "report_file": {
         "title": "Lähetä raportti",
-        "description": "Tietoa on enemmän kuin sähköpostilinkkiin mahtuu, joten se lähetetään tiedostona.\n\n**1.** [Lataa raporttitiedosto]({file}) (linkki toimii 30 minuuttia)\n\n**2.** [Avaa sähköposti osoitteeseen {address}]({mailto}) ja liitä tiedosto ennen lähettämistä.\n\nEikö sähköpostisovellus avautunut? Kirjoita osoitteeseen **{address}** otsikolla **{subject}** ja liitä tiedosto.\n\nPaina Lähetä, kun olet valmis."
+        "description": "Sähköpostissa on tärkeimmät tiedot tavallisena tekstinä ja tiedostossa kaikki tiedot. Tässä sähköpostiin mahtuvat vain omat sanasi, joten tiedosto tarvitaan.\n\n**1.** [Lataa raporttitiedosto]({file}) (linkki toimii 30 minuuttia)\n\n**2.** [Avaa sähköposti osoitteeseen {address}]({mailto}) ja liitä tiedosto ennen lähettämistä.\n\nEikö sähköpostisovellus avautunut? Kirjoita osoitteeseen **{address}** otsikolla **{subject}** ja liitä tiedosto.\n\nPaina Lähetä, kun olet valmis."
       }
     },
     "abort": {
       "not_available": "Ongelmasta ilmoittaminen ei ole käytettävissä tässä versiossa."
     }
   },
-  "issues": {
-    "beta_test": {
-      "title": "Auta testaamaan Cozify-laitteitasi",
-      "fix_flow": {
-        "step": {
-          "intro": {
-            "title": "Laitteen {hub} beta-testi",
-            "description": "Kiitos avusta! Tässä hubissa on: {families}. Tähän menee noin kaksi minuuttia: vastaat muutamaan kysymykseen ja saat sähköpostin osoitteeseen {email}, jonka lähetät itse.\n\n**Raportissa on:** tämän integraation, Home Assistantin ja hubin versiot; vastauksesi ja huomautuksesi; sekä jokaisesta näistä laitteista tyyppi, valmistaja, malli, ominaisuudet ja se, mitä laite ilmoittaa hubille. Raportissa **ei ole** laitteiden, huoneiden tai hubin nimiä, tunnisteita, salasanoja tai tunnuksia, sähköpostiosoitettasi eikä verkko-osoitettasi.\n\n**Mitään ei lähetetä automaattisesti.** Sähköposti avautuu omassa sähköpostisovelluksessasi, ja päätät itse, lähetätkö sen."
-          },
-          "questions": {
-            "title": "Vastauksesi",
-            "description": "Kokeile laitteita ensin, jos et ole vielä kokeillut. Vastaa sen mukaan, mitä näit, ja valitse Ei testattu, jos jotain et kokeillut. Kirjoita huomautuksiin kaikki muu, mitä meidän pitäisi tietää (nimiä ei tarvitse kirjoittaa).",
-            "data": {
-              "cover_open_is_100": "Verhot ja markiisit: tarkoittaako 100 % täysin auki (ja 0 % täysin kiinni)?",
-              "cover_position_follows": "Verhot ja markiisit: seuraako asento verhoa sen liikkuessa?",
-              "cover_tilt_works": "Verhot ja markiisit: toimiiko kallistus (lamellit)?",
-              "valve_position_correct": "Venttiilit: aukeaako ja sulkeutuuko venttiili näytetyn mukaan (100 % = täysin auki)?",
-              "fan_modes_correct": "Ilmanvaihto ja tuulettimet: vastaavatko toimintatilat laitteen todellista toimintaa?",
-              "fan_speed_correct": "Ilmanvaihto ja tuulettimet: vastaavatko nopeudet tuulettimen todellista toimintaa?",
-              "aircon_modes_correct": "Ilmastointilaitteet: tekevätkö tilat (jäähdytys, lämmitys ...) sen, mitä lupaavat?",
-              "aircon_fan_correct": "Ilmastointilaitteet: toimivatko tuulettimen asetukset?",
-              "aircon_temperature_correct": "Ilmastointilaitteet: vastaako tavoitelämpötila laitetta?",
-              "values_values_correct": "Asetusarvot ja arvot: toimivatko asetusarvot, arvot, äänenvoimakkuudet ja mykistys?",
-              "notes": "Huomautukset (valinnainen)"
-            }
-          },
-          "send": {
-            "title": "Lähetä raportti",
-            "description": "Kaikki on valmista.\n\n1. [Avaa sähköposti osoitteeseen {email}]({mailto}) avaa sähköpostisovelluksesi valmiiksi täytetyllä viestillä. Paina vain lähetä, äläkä muuta lopussa olevaa pitkää tekstilohkoa.\n2. [Lataa raporttitiedosto]({download}) tallentaa tiedoston, jonka voit liittää sähköpostiin. Linkki toimii 30 minuuttia.\n\nJos sähköpostisovellus ei avaudu, kirjoita itse osoitteeseen {email} ja liitä mukaan ladattu tiedosto.\n\nPaina Lähetä, kun olet lähettänyt sähköpostin; tällöin muistutus poistuu. Home Assistant ei ole lähettänyt mitään."
-          },
-          "send_without_file": {
-            "title": "Lähetä raportti",
-            "description": "Kaikki on valmista.\n\n[Avaa sähköposti osoitteeseen {email}]({mailto}) avaa sähköpostisovelluksesi valmiiksi täytetyllä viestillä. Paina vain lähetä, äläkä muuta lopussa olevaa pitkää tekstilohkoa.\n\nJos sähköpostisovellus ei avaudu, kirjoita osoitteeseen {email} ja liitä viestiin pitkä tekstilohko.\n\nPaina Lähetä, kun olet lähettänyt sähköpostin; tällöin muistutus poistuu. Home Assistant ei ole lähettänyt mitään."
-          }
-        },
-        "abort": {
-          "not_loaded": "Hubiin ei ole juuri nyt yhteyttä. Yritä minuutin kuluttua uudelleen."
-        }
-      }
-    }
-  },
-  "entity": {
-    "button": {
-      "beta_report": {
-        "name": "Beta-testiraportti"
-      }
-    }
-  },
   "selector": {
-    "beta_answer": {
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei",
-        "not_tested": "Ei testattu"
-      }
-    },
     "report_area": {
       "options": {
         "devices": "Laitteessa on vikaa",
+        "new_device": "Uusi laitetyyppi (verho, venttiili, ilmanvaihto, lämpöpumppu)",
         "rules": "Sääntö ei toimi odotetusti",
         "scenes": "Tilanne ei toimi odotetusti",
         "values": "Arvot (lämpötila, teho, asennot) ovat väärin",

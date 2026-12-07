@@ -20,8 +20,6 @@ CONF_PREFER_LOCAL = "prefer_local"
 CONF_READ_ONLY = "read_only"
 # Curtains whose liftPct counts the other way (0 = open) get their position reversed.
 CONF_INVERT_COVERS = "invert_covers"
-# Integration version for which the beta test report was sent (the repair issue stays away until the next version).
-CONF_BETA_REPORTED = "beta_reported"
 # Hub devices whose on/off is announced as appliance ground truth for Cozify HAN.
 CONF_APPLIANCE_DEVICES = "appliance_devices"
 

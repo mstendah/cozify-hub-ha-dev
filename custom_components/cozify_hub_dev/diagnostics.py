@@ -26,7 +26,8 @@ TO_REDACT = {
     "cozify_uuid", "client_id", "email",
 }
 
-# Capabilities of the families built from the API documentation and not yet verified on real devices.
+# Capabilities of the families built from the API documentation and not yet verified on real devices
+# (curtains, valves, ventilation, air conditioners, setpoints). Their raw state is wanted when a new type is reported.
 BETA_CAPS = frozenset(controls.DEDICATED_CAPS | {d.cap for d in controls.CONTROL_DEFS})
 
 
@@ -141,7 +142,7 @@ def _options(options, anon: Anonymizer) -> dict[str, Any]:
 
 
 def anonymous_beta_devices(c, anon: Anonymizer | None = None) -> list[dict[str, Any]]:
-    """Devices of the beta families with their raw state, anonymised (also used by the beta report)."""
+    """Devices of the families built from the API documentation with their raw state, anonymised."""
     anon = anon or Anonymizer(c)
     return [_beta_device(anon, c, dev_id, dev) for dev_id, dev in sorted(c.devices.items())
             if set((dev.get("capabilities") or {}).get("values", [])) & BETA_CAPS]

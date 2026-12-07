@@ -1,26 +1,25 @@
 """A problem report the user sends from their own mail app.
 
 Home Assistant cannot send mail. The integration prepares a finished mail instead: the user's own
-words on top, and last a block with the data needed to find the fault. Nothing is sent by the
-integration, and the user sees everything that is sent.
+words on top, and below them the data needed to find the fault, as plain text that anyone can read.
+Nothing is sent by the integration, and the user sees everything that is sent.
 
-The format is the shared standard in docs/PROBLEM_REPORT_STANDARD.md (the same for Cozify HAN), so
-that support finds both products' reports the same way and one tool (tools/decode_report.py)
-decodes them. The beta test report (beta.py) uses the encoding, mail and file code in this module
-with ``kind: "beta"``.
+The format is the shared standard in docs/PROBLEM_REPORT_STANDARD.md (version 3): a mail whose whole
+``mailto:`` link stays within 6000 characters, and a file with the same text but all data lines, ended by
+the complete report as JSON. tools/decode_report.py reads the JSON back.
 """
 
 from __future__ import annotations
 
-import base64
 import json
 import logging
 import re
 import secrets
+import textwrap
 import time
-import zlib
 from collections import deque
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
@@ -36,39 +35,37 @@ from homeassistant.util import dt as dt_util
 
 from .api import token_expiry
 from .const import CONF_EMAIL, CONF_HOST, CONF_INVERT_COVERS, CONF_READ_ONLY, DOMAIN
-from .diagnostics import Anonymizer
+from .diagnostics import BETA_CAPS, Anonymizer
 
 # The one switch of the feature (the standard asks for it): the menu item, the dashboard button and the
-# file view. It is True, also in production. It is independent of beta.BETA_PROGRAM.
+# file view. It is True, also in production.
 PROBLEM_REPORT = True
 
-SCHEMA = 1
+SCHEMA = 3
 PRODUCT = "Cozify HUB"                   # first in every subject
 PRODUCT_ID = "hub"                       # "product" in the JSON
 SUPPORT_EMAIL = "support@cozify.fi"
 SUBJECT_WORD = "HomeAssistant"           # in every subject: how support finds these reports
-BEGIN = "-----BEGIN COZIFY HOMEASSISTANT REPORT-----"
-END = "-----END COZIFY HOMEASSISTANT REPORT-----"
-MAILTO_MAX = 6000                        # longer links are cut by some mail apps
+MAILTO_MAX = 6000                        # longer links are cut by some mail apps; measured percent-encoded
 LINK_VALID = timedelta(minutes=30)
 FILES_KEPT = 5
 LOG_LINES = 40
+LOG_SHORT = 200                          # a log line in the mail is cut to about this
 
-AREAS = ("devices", "rules", "scenes", "values", "connection", "dashboard", "other")
-AREA_EN = {"devices": "devices", "rules": "rules", "scenes": "scenes", "values": "wrong values",
-           "connection": "connection", "dashboard": "dashboard", "other": "other"}
+AREAS = ("devices", "new_device", "rules", "scenes", "values", "connection", "dashboard", "other")
+AREA_EN = {"devices": "devices", "new_device": "new device type", "rules": "rules", "scenes": "scenes",
+           "values": "wrong values", "connection": "connection", "dashboard": "dashboard", "other": "other"}
 WHENS = {"hour": 3600, "today": None, "day": 86400, "week": 7 * 86400}
 WHEN_EN = {"hour": "within the last hour", "today": "today", "day": "within the last 24 hours",
            "week": "within the last week"}
 
-KEEP_TEXT = "The block below is the data the integration collected. Please leave it as it is."
-# What the mail says when even the smallest block does not fit: the standard's sentence.
-NO_FIT_TEXT = "The data did not fit in this mail. Please attach the report file you downloaded from the same page"
+# Areas where the devices of the families built from the API documentation (curtains, valves, ventilation,
+# air conditioners, setpoints) matter most: their raw state and mode_capabilities are reported, and they come first.
+FAMILY_AREAS = ("devices", "new_device")
+# Areas where the other devices are listed in the mail too.
+ALL_DEVICE_AREAS = ("devices", "values", "other")
 
-# Names of the rungs of the mail size ladder, from the most to the least data.
-RUNGS = ("full", "without_state", "unreachable_only", "no_devices")
-DEVICES_INCLUDED = {"full": "all", "without_state": "without_state", "unreachable_only": "unreachable_only",
-                    "no_devices": "none"}
+DATA_HEAD = "Data the integration collected:"
 
 _STORE = f"{DOMAIN}_report"
 
@@ -197,20 +194,7 @@ class ReportView(HomeAssistantView):
                             headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
-# --- encoding, mail and file: shared with the beta test report -----------------------------------
-def encode(report: dict[str, Any]) -> str:
-    raw = base64.b64encode(zlib.compress(json.dumps(report, ensure_ascii=False, separators=(",", ":"),
-                                                    default=str).encode("utf-8"), 9)).decode("ascii")
-    return "\n".join([BEGIN, *(raw[i:i + 76] for i in range(0, len(raw), 76)), END])
-
-
-def decode(text: str) -> dict[str, Any]:
-    """The report in a saved mail or file, also when the mail app quoted it ("> ") or used CRLF."""
-    lines = [re.sub(r"^[>\s]+", "", ln).strip() for ln in text.replace("\r", "").split("\n")]
-    start, end = lines.index(BEGIN), lines.index(END)
-    return json.loads(zlib.decompress(base64.b64decode("".join(lines[start + 1:end]))).decode("utf-8"))
-
-
+# --- subject, envelope and the text of the mail and the file ------------------------------------
 def mailto(subject: str, body: str) -> str:
     return f"mailto:{SUPPORT_EMAIL}?subject={quote(subject, safe='')}&body={quote(body, safe='')}"
 
@@ -224,10 +208,10 @@ def integration_info(hass: HomeAssistant) -> dict[str, str]:
     return {"domain": DOMAIN, "name": integration.name, "version": str(integration.version)}
 
 
-def envelope(hass: HomeAssistant, kind: str, area: str, when: str | None, names: bool, text: str) -> dict[str, Any]:
+def envelope(hass: HomeAssistant, area: str, when: str | None, names: bool, text: str) -> dict[str, Any]:
     """Everything of a report but its ``data``."""
     return {
-        "schema": SCHEMA, "product": PRODUCT_ID, "kind": kind,
+        "schema": SCHEMA, "product": PRODUCT_ID, "kind": "problem",
         "integration": integration_info(hass),
         "ha": {"version": HA_VERSION, "language": hass.config.language,
                "time_zone": hass.config.time_zone, "currency": hass.config.currency},
@@ -242,41 +226,190 @@ def mail_head(info: Mapping[str, str], hass: HomeAssistant, area_en: str, when_e
             f"Problem: {area_en}\nWhen: {when_en}\n\nWhat happened:\n{text.strip() or '-'}\n")
 
 
-def assemble(hass: HomeAssistant, *, subject: str, head: str, base: dict[str, Any],
-             variants: list[tuple[str, dict[str, Any]]], file_kind: str, extra: str = "") -> dict[str, Any]:
+@dataclass
+class Unit:
+    """One or more lines of data that go into the mail together or not at all."""
+
+    kind: str                    # what is counted when it is left out: other, devices, log, rules, scenes
+    lines: list[str]
+    relevant: bool = True        # False: only in the file (the mail does not need it for this area)
+
+
+# What the line "Not included in this mail" calls each kind (singular, plural).
+_LEFT_WORDS = {"devices": ("more device", "more devices"), "log": ("log line", "log lines"),
+               "rules": ("rule", "rules"), "scenes": ("scene", "scenes"),
+               "other": ("other data line", "other data lines")}
+
+
+def _count_word(kind: str, n: int) -> str:
+    one, many = _LEFT_WORDS[kind]
+    return f"{n} {one if n == 1 else many}"
+
+
+def not_included_line(left: Mapping[str, int]) -> str:
+    parts = [_count_word(k, left[k]) for k in _LEFT_WORDS if left.get(k)]
+    return f"Not included in this mail: {', '.join(parts)} (they are in the report file)."
+
+
+def _value(value: Any) -> str:
+    """A value on one line: words as they are, anything with spaces or punctuation quoted, structures compact."""
+    if isinstance(value, str):
+        return value if value and not re.search(r"[\s,=\"]", value) else json.dumps(value, ensure_ascii=False)
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=str)
+
+
+def _pairs(values: Mapping[str, Any], skip: tuple[str, ...] = ()) -> str:
+    return " ".join(f"{k}={_value(v)}" for k, v in values.items() if k not in skip)
+
+
+def _device_what(dev: Mapping[str, Any]) -> str:
+    made = " ".join(str(x) for x in (dev.get("manufacturer"), dev.get("model")) if x)
+    return ", ".join(str(x) for x in (dev.get("type"), made) if x)
+
+
+def _name(thing: Mapping[str, Any]) -> str:
+    return str(thing.get("name") or "(no name)")
+
+
+def _short(line: str, limit: int = LOG_SHORT) -> str:
+    line = " ".join(line.split())
+    return line if len(line) <= limit else line[:limit - 1].rstrip() + "…"
+
+
+def _ago(seconds: int) -> str:
+    if seconds < 120:
+        return f"{seconds} seconds ago"
+    return f"{round(seconds / 60)} minutes ago" if seconds < 7200 else f"{round(seconds / 3600)} hours ago"
+
+
+def data_units(data: Mapping[str, Any], area: str) -> list[Unit]:
+    """The data of a report as lines, in the order of importance: what the mail takes from the top."""
+    units: list[Unit] = []
+
+    def one(text: str) -> None:
+        units.append(Unit("other", [text]))
+
+    def listing(kind: str, header: str, items: list[str], relevant: bool | list[bool] = True) -> None:
+        for n, item in enumerate(items):
+            rel = relevant[n] if isinstance(relevant, list) else relevant
+            units.append(Unit(kind, ([header] if n == 0 else []) + [f"  {item}"], rel))
+
+    one(f"Hub firmware: {data.get('hub_firmware') or 'unknown'}")
+    one(f"Connection: {data.get('connection') or 'unknown'}")
+    one(f"Access: {data.get('access')}")
+    seconds = data.get("last_poll_seconds_ago")
+    one(f"Last poll: {'never' if seconds is None else _ago(seconds)}")
+    one(f"Last poll error: {data.get('last_poll_error') or 'none'}")
+    for key, label in (("hub_key_days_left", "Hub key days left"), ("cloud_token_days_left", "Cloud token days left")):
+        if data.get(key) is not None:
+            one(f"{label}: {data[key]}")
+    one("Counts: " + ", ".join(f"{k} {v}" for k, v in (data.get("counts") or {}).items()))
+    options = {"invert_covers": bool(data.get("invert_covers")), **(data.get("options") or {})}
+    one("Options: " + _pairs(options))
+    one("Open issues: " + (", ".join(data.get("issues") or []) or "none"))
+    log = list(data.get("log") or [])
+    if log:
+        listing("log", "Warnings and errors (newest first):", [_short(line) for line in reversed(log)])
+    else:
+        one("Warnings and errors: none")
+
+    devices = list(data.get("devices") or [])
+    dead = [d for d in devices if not d.get("reachable", True)]
+    alive = [d for d in devices if d.get("reachable", True)]
+    if devices and not dead:
+        one("Devices that do not answer: none")
+    listing("devices", "Devices that do not answer:", [
+        f"{_name(d)} ({_device_what(d)}), last seen {d.get('last_seen') or 'never'}" for d in dead])
+    family = [bool(set(d.get("capabilities") or ()) & BETA_CAPS) for d in alive]
+    order = sorted(range(len(alive)), key=lambda i: not family[i]) if area in FAMILY_AREAS else range(len(alive))
+    shown = [alive[i] for i in order]
+    lines = []
+    for dev in shown:
+        extra = {"mode_capabilities": dev["mode_capabilities"]} if "mode_capabilities" in dev else {}
+        state = _pairs({**(dev.get("state") or {}), **extra}, skip=("reachable", "lastSeen"))
+        lines.append(f"{_name(dev)} ({_device_what(dev)})" + (f": {state}" if state else ""))
+    wanted = [area in ALL_DEVICE_AREAS or (area == "new_device" and family[i]) for i in order]
+    listing("devices", "Devices:", lines, wanted)
+    listing("rules", "Rules:", [
+        f"{_name(r)} ({r.get('type')}, {'on' if r.get('on') else 'off'})" for r in data.get("rules") or []])
+    listing("scenes", "Scenes:", [_name(s) for s in data.get("scenes") or []])
+    return units
+
+
+def _cost(text: str) -> int:
+    """The length of a text in a mailto link."""
+    return len(quote(text, safe=""))
+
+
+def mail_text(head: str, units: list[Unit]) -> str:
+    lines = [line for unit in units for line in unit.lines]
+    return head + (f"\n{DATA_HEAD}\n" + "\n".join(lines) + "\n" if lines else "")
+
+
+def fit_mail(subject: str, head: str, units: list[Unit]) -> tuple[str, dict[str, int]]:
+    """The body of the mail and what was left out of it (by kind).
+
+    Units are added in the order of importance and the first that would not fit ends the list; then one
+    line says what was left out. The user's own words (in ``head``) are never shortened.
+    """
+    left: dict[str, int] = {}
+    for unit in units:
+        if not unit.relevant:
+            left[unit.kind] = left.get(unit.kind, 0) + 1
+    frame = len(mailto(subject, ""))
+
+    def body_for(count: int) -> tuple[str, dict[str, int]]:
+        out = dict(left)
+        for unit in units[count:]:
+            if unit.relevant:
+                out[unit.kind] = out.get(unit.kind, 0) + 1
+        taken = [u for u in units[:count] if u.relevant]
+        text = mail_text(head, taken)
+        return (text + f"\n{not_included_line(out)}\n" if out else text), out
+
+    everything, out = body_for(len(units))
+    if frame + _cost(everything) <= MAILTO_MAX:
+        return everything, out
+    # The line about what is left out takes room too: reserve it for the worst case.
+    totals: dict[str, int] = {}
+    for unit in units:
+        totals[unit.kind] = totals.get(unit.kind, 0) + 1
+    room = MAILTO_MAX - frame - _cost(head) - _cost(f"\n{not_included_line(totals)}\n") - _cost(f"\n{DATA_HEAD}\n")
+    count, used = 0, 0
+    for index, unit in enumerate(units):
+        if not unit.relevant:
+            continue
+        used += _cost("\n".join(unit.lines) + "\n")
+        if used > room:
+            break
+        count = index + 1
+    return body_for(count)
+
+
+def assemble(hass: HomeAssistant, *, subject: str, head: str, report: dict[str, Any],
+             units: list[Unit]) -> dict[str, Any]:
     """The mail and the file for one report.
 
-    ``variants`` are the ``data`` of the report from the most to the least detailed; the mail gets the
-    first whose whole mailto link fits in MAILTO_MAX, the file always the first. ``extra`` is readable
-    text for support between the user's words and the block; it stays when the block is left out.
-
-    Returns {subject, body, mailto, fits, file_url, report, rung, sizes}.
+    Returns {subject, body, mailto, fits, left_out, file_url, report}.
     """
-    keep = f"\n{KEEP_TEXT}\n\n"
-    attach = f"\n{NO_FIT_TEXT} (cozify-hub-{file_kind}-....txt).\n"
-    readable = head + (f"\n{extra}\n" if extra else "")
-    full = {**base, "data": variants[0][1]}
-    file_text = readable + keep + encode(full) + "\n"
-    body, fits, rung, sizes = readable + attach, False, "none", []
-    for name, data in variants:
-        candidate = readable + keep + encode({**base, "data": data}) + "\n"
-        sizes.append(len(mailto(subject, candidate)))
-        if not fits and sizes[-1] <= MAILTO_MAX:
-            body, fits, rung = candidate, True, name
+    body, left = fit_mail(subject, head, units)
+    link = mailto(subject, body)
+    complete = textwrap.indent(json.dumps(report, indent=2, ensure_ascii=False, default=str), "  ")
+    file_text = (f"Subject: {subject}\nTo: {SUPPORT_EMAIL}\n\n{mail_text(head, units)}\n"
+                 f"Complete data:\n{complete}\n")
     token = secrets.token_urlsafe(16)
     files = _store(hass)["files"]
     while len(files) >= FILES_KEPT:
         files.pop(next(iter(files)))
-    filename = f"cozify-hub-{file_kind}-{dt_util.now().strftime('%Y%m%d-%H%M')}.txt"
-    files[token] = (time.monotonic() + LINK_VALID.total_seconds(), filename,
-                    f"Subject: {subject}\nTo: {SUPPORT_EMAIL}\n\n{file_text}")
+    filename = f"cozify-hub-report-{dt_util.now().strftime('%Y%m%d-%H%M')}.txt"
+    files[token] = (time.monotonic() + LINK_VALID.total_seconds(), filename, file_text)
     file_url = ""
     if _serve(hass):
         from homeassistant.components.http.auth import async_sign_path
 
         file_url = async_sign_path(hass, ReportView.url.format(token=token), LINK_VALID)
-    return {"subject": subject, "body": body, "mailto": mailto(subject, body), "fits": fits,
-            "file_url": file_url, "report": full, "rung": rung, "sizes": sizes}
+    return {"subject": subject, "body": body, "mailto": link, "fits": len(link) <= MAILTO_MAX,
+            "left_out": left, "file_url": file_url, "report": report, "file_text": file_text}
 
 
 def log_lines(hass: HomeAssistant, cleaner: Cleaner) -> list[str]:
@@ -299,18 +432,19 @@ def _runtime(entry):
     return SimpleNamespace(devices={}, rooms={}, scenes={}, rules={}, client=SimpleNamespace(name=None))
 
 
+_LEGACY_OPTIONS = ("beta_reported",)   # stored by versions 0.5.8 to 0.6.0, ignored since
+
+
 def _options(options: Mapping[str, Any]) -> dict[str, Any]:
     """The options: what is on or off as it is, lists as counts, addresses and the like as "set"."""
     out: dict[str, Any] = {}
     for key, value in dict(options).items():
-        if key == CONF_INVERT_COVERS:
-            continue                    # reported as its own key
+        if key == CONF_INVERT_COVERS or key in _LEGACY_OPTIONS:
+            continue                    # the first is reported as its own key; the others are no longer used
         if isinstance(value, (list, tuple, set, dict)):
             out[key] = len(value)
         elif isinstance(value, (bool, int, float)):
             out[key] = value
-        elif key == "beta_reported":
-            out[key] = str(value)[:20]
         else:
             out[key] = "set" if value else "not set"
     return out
@@ -333,8 +467,8 @@ def _numbered(store: Mapping[str, Any], word: str, names: bool, name_of) -> dict
     return {key: name_of(store[key]) if names else f"{word} {n}" for n, key in enumerate(sorted(store), 1)}
 
 
-def problem_variants(hass: HomeAssistant, entry, names: bool) -> list[tuple[str, dict[str, Any]]]:
-    """The ``data`` of a problem report in the sizes the mail size ladder tries (the first has all)."""
+def problem_data(hass: HomeAssistant, entry, names: bool, area: str) -> dict[str, Any]:
+    """The ``data`` of a problem report: everything, named by what things are (never by entity id)."""
     c = _runtime(entry)
     clean = Cleaner(c, entry, names)
     client = c.client
@@ -346,14 +480,18 @@ def problem_variants(hass: HomeAssistant, entry, names: bool) -> list[tuple[str,
     for dev_id in sorted(c.devices):
         dev = c.devices[dev_id]
         state = dev.get("state") or {}
-        devices.append({
+        caps = sorted((dev.get("capabilities") or {}).get("values", []))
+        out = {
             "name": clean.label(dev_names[dev_id]) if dev_names[dev_id] else None,
             "type": dev.get("type"), "manufacturer": dev.get("manufacturer"), "model": dev.get("model"),
-            "capabilities": sorted((dev.get("capabilities") or {}).get("values", [])),
+            "capabilities": caps,
             "reachable": bool(state.get("reachable", True)),
             "last_seen": _iso(state.get("lastSeen")),
             "state": clean.deep(state, free=True),
-        })
+        }
+        if area in FAMILY_AREAS and set(caps) & BETA_CAPS and dev.get("mode_capabilities") is not None:
+            out["mode_capabilities"] = clean.deep(dev["mode_capabilities"], free=True)
+        devices.append(out)
     rules = [{"name": clean.label(rule_names[k]) if rule_names[k] else None,
               "type": (c.rules[k].get("config") or {}).get("configType"), "on": bool(c.rules[k].get("is_on"))}
              for k in sorted(c.rules)]
@@ -362,7 +500,7 @@ def problem_variants(hass: HomeAssistant, entry, names: bool) -> list[tuple[str,
     last_ok = getattr(c, "last_poll_ok", None)
     failed = loaded and not getattr(c, "last_update_success", True)
     error = getattr(c, "last_exception", None) if failed else None
-    data: dict[str, Any] = {
+    return {
         "loaded": loaded,
         "hub_firmware": client.version if loaded else None,
         "connection": ("local" if client.is_local else "cloud") if loaded else None,
@@ -376,28 +514,21 @@ def problem_variants(hass: HomeAssistant, entry, names: bool) -> list[tuple[str,
         "last_poll_error": clean.text(str(error)[:300], free=True) if error else None,
         "issues": open_issues(hass),
         "log": log_lines(hass, clean),
+        "devices": devices, "rules": rules, "scenes": scenes,
     }
-    types: dict[str, int] = {}
-    for dev in devices:
-        types[str(dev["type"])] = types.get(str(dev["type"]), 0) + 1
-    tail = {"rules": rules, "scenes": scenes}
-    no_state = [{k: v for k, v in d.items() if k != "state"} for d in devices]
-    return [
-        ("full", {**data, "devices_included": "all", "devices": devices, **tail}),
-        ("without_state", {**data, "devices_included": "without_state", "devices": no_state, **tail}),
-        ("unreachable_only", {**data, "devices_included": "unreachable_only", "device_types": types,
-                              "devices": [d for d in no_state if not d["reachable"]], **tail}),
-        ("no_devices", {**data, "devices_included": "none", **tail}),
-    ]
 
 
 async def async_build(hass: HomeAssistant, entry, area: str, when: str, text: str, names: bool) -> dict[str, Any]:
-    """The mail and the file for one problem report: {subject, body, mailto, file_url, fits, report, rung, sizes}."""
+    """The mail and the file for one problem report.
+
+    Returns {subject, body, mailto, fits, left_out, file_url, report, file_text}.
+    """
     clean = Cleaner(_runtime(entry), entry, names)
-    base = envelope(hass, "problem", area, when, names, clean.text(text, free=True))
+    base = envelope(hass, area, when, names, clean.text(text, free=True))
+    base["data"] = problem_data(hass, entry, names, area)
     area_en = AREA_EN.get(area, area)
     info = base["integration"]
     return assemble(
         hass, subject=subject_for(area_en, info["version"]),
         head=mail_head(info, hass, area_en, WHEN_EN.get(when, when), text),
-        base=base, variants=problem_variants(hass, entry, names), file_kind="report")
+        report=base, units=data_units(base["data"], area))

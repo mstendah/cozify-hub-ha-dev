@@ -25,12 +25,13 @@ What makes it different from a plain device bridge:
   official API docs* (`tools/sync_api_docs.py`), a weekly workflow opens a PR when the docs change, and
   tests fail if the docs rename something this integration relies on.
 
-> **Beta tester?** Curtains, valves, ventilation, air conditioners and setpoints are built from the API
-> documentation and need checking on real devices. Home Assistant shows a guided test in Settings > System > Repairs and prepares the
-> email to support@cozify.fi for you (nothing is sent automatically): see [docs/BETA_TESTING.md](docs/BETA_TESTING.md).
+> **Own a curtain, valve, ventilation or heat pump?** These device types were built from the API documentation and
+> need checking on real devices. Try yours, then use *Report a problem* (also when everything works) and choose
+> *A new device type*: see [docs/BETA_TESTING.md](docs/BETA_TESTING.md).
 
 > **Something wrong?** *Settings → Devices & services → Cozify Hub → Configure → Report a problem* prepares a finished
-> mail to support@cozify.fi with the data needed to find the fault (nothing is sent automatically): see
+> mail to support@cozify.fi with the data needed to find the fault, in plain text that you can read before you send it
+> (nothing is sent automatically): see
 > [docs/PROBLEM_REPORT.md](docs/PROBLEM_REPORT.md).
 
 > **Dev channel.** This repository installs as `cozify_hub_dev` so it can run alongside a production

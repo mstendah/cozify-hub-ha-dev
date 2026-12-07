@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.6.1 - dev channel
+Problem reports you can read, and the beta test is gone.
+* **Reports are plain text.** The mail from *Report a problem* no longer ends with a block of unreadable
+  characters. Everything in it is readable: the versions, how the hub is connected, the newest warnings, the devices
+  that do not answer, your devices with what they report, your rules and scenes. The mail holds the most important
+  lines that fit in a mail link (6000 characters) and its last line says what was left out. The report file on the
+  same page holds all of it, ending with the complete data as readable text; attach it when the fault is about
+  something the mail left out. Your own words are never shortened. The format is version 3 of
+  [docs/PROBLEM_REPORT_STANDARD.md](docs/PROBLEM_REPORT_STANDARD.md). `tools/decode_report.py` reads the new files and
+  the old packed ones.
+* **New report area: *A new device type*.** For curtains, valves, ventilation and heat pumps: try the device, then
+  report (also when everything works). The mail lists those devices first, with everything they report, including the
+  modes of an air conditioner. The same goes for *Something is wrong with a device*.
+* **The beta test is removed.** The repair item *Help test your Cozify devices*, the button *Beta test report* and the
+  guided questions are gone: *Report a problem* is now the only way to report, and it can do everything the beta
+  report did. The old repair item and button are removed from your installation automatically; nothing else changes.
+  [docs/BETA_TESTING.md](docs/BETA_TESTING.md) now explains how to help test a new device type.
+* Texts in English, Swedish and Finnish.
+
 ## 0.6.0 - dev channel
 Report a problem to Cozify support from inside Home Assistant.
 * **Report a problem.** *Settings > Devices & services > Cozify Hub (dev) > Configure* now starts with a menu:

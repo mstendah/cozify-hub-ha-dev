@@ -86,7 +86,6 @@ class CozifyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._last_alert: dict[str, int] = {}
         self._meta_checked = 0.0
         self.loaded_platforms: list = []
-        self.options_seen: dict[str, Any] = {}  # options at setup, to tell which changes need a reload
         self.hub_meta: dict[str, Any] = {}
         # Wall-clock time of the last successful poll (None before the first), for the problem report.
         self.last_poll_ok: float | None = None
