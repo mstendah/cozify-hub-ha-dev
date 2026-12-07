@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.5.9 - dev channel
+## 0.5.10 - dev channel
 * Fixes the texts of the beta test repair so they pass Home Assistant's validation (a fixable repair may not have
-  its own description; the same information is in the first step of the guide). No change in behaviour.
+  its own description; the same information is in the first step of the guide). No change in behaviour. (0.5.9 was never published.)
 
 ## 0.5.8 - dev channel
 Beta testing made easy and visible inside Home Assistant.
