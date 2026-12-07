@@ -175,7 +175,7 @@ DISCLAIMER = {
     "sv": ("Cozify HUB för Home Assistant är ett bidrag från Cozify till Home Assistant-ekosystemet. "
            "Den omfattas inte av Cozifys professionella support. Den stöds efter bästa förmåga och är öppen "
            "för vidareutveckling av communityn."),
-    "fi": ("Cozify HUB for Home Assistant on Cozifyn panos Home Assistant -ekosysteemiin. "
+    "fi": ("Cozify HUB Home Assistantille on Cozifyn panos Home Assistant -ekosysteemiin. "
            "Cozifyn ammattimainen tuki ei kata sitä. Sitä tuetaan parhaan kyvyn mukaan, "
            "ja se on avoin yhteisölle jatkokehitystä varten."),
 }

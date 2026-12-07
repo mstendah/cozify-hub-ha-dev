@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Yhdistä Cozify-tili",
-        "description": "Anna Cozify-tilisi sähköpostiosoite. Siihen lähetetään kertakäyttöinen koodi.\n\nCozify HUB for Home Assistant on Cozifyn panos Home Assistant -ekosysteemiin. Cozifyn ammattimainen tuki ei kata sitä. Sitä tuetaan parhaan kyvyn mukaan, ja se on avoin yhteisölle jatkokehitystä varten.",
+        "description": "Anna Cozify-tilisi sähköpostiosoite. Siihen lähetetään kertakäyttöinen koodi.\n\nCozify HUB Home Assistantille on Cozifyn panos Home Assistant -ekosysteemiin. Cozifyn ammattimainen tuki ei kata sitä. Sitä tuetaan parhaan kyvyn mukaan, ja se on avoin yhteisölle jatkokehitystä varten.",
         "data": {
           "email": "Sähköposti"
         }
@@ -34,7 +34,7 @@
       },
       "discovery_confirm": {
         "title": "Cozify HUB löytyi",
-        "description": "{name} löytyi verkostasi osoitteesta {host}. Lisää se kirjautumalla Cozify-tilillesi.\n\nCozify HUB for Home Assistant on Cozifyn panos Home Assistant -ekosysteemiin. Cozifyn ammattimainen tuki ei kata sitä. Sitä tuetaan parhaan kyvyn mukaan, ja se on avoin yhteisölle jatkokehitystä varten."
+        "description": "{name} löytyi verkostasi osoitteesta {host}. Lisää se kirjautumalla Cozify-tilillesi.\n\nCozify HUB Home Assistantille on Cozifyn panos Home Assistant -ekosysteemiin. Cozifyn ammattimainen tuki ei kata sitä. Sitä tuetaan parhaan kyvyn mukaan, ja se on avoin yhteisölle jatkokehitystä varten."
       }
     },
     "error": {
