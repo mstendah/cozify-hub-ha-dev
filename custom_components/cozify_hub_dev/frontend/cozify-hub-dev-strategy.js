@@ -33,7 +33,7 @@ const STR = {
     no_sensors: "No sensors found.", no_rules: "No rules on this hub.",
     rules_help: "Rules run in the hub itself, also when Home Assistant is down. Switching one off here switches it off in the hub.",
     read_only: "Read-only", read_only_note: "This hub is read-only: the dashboard shows states but cannot control anything. Turn it off under Settings.",
-    settings: "Settings", set_features: "Features", set_more: "More", read_only_d: "Blocks every write to the hub. Dashboards and automations can still read everything.",
+    settings: "Settings", set_features: "Features", set_more: "More", read_only_d: "Blocks all writes to the hub. Reading still works.",
     set_configure: "Change settings", set_configure_d: "Address, curtain direction, known appliances", report_problem_d: "A finished mail to support", set_repairs: "Notices and repairs",
     set_repairs_d: "Things that need your attention", set_note: "Switching read-only mode on or off reloads the integration for a moment.",
     hub: "Hub", host: "Address", connection: "Connection", access_mode: "Access", version: "Firmware", spec_revision: "API revision",
@@ -58,7 +58,7 @@ const STR = {
     no_sensors: "Inga sensorer hittades.", no_rules: "Inga regler på den här hubben.",
     rules_help: "Reglerna körs i själva hubben, även när Home Assistant är nere. Stänger du av en här stängs den av i hubben.",
     read_only: "Skrivskyddad", read_only_note: "Hubben är skrivskyddad: panelen visar lägen men kan inte styra något. Stäng av skrivskyddet under Inställningar.",
-    settings: "Inställningar", set_features: "Funktioner", set_more: "Mer", read_only_d: "Blockerar alla skrivningar till hubben. Paneler och automationer kan fortfarande läsa allt.",
+    settings: "Inställningar", set_features: "Funktioner", set_more: "Mer", read_only_d: "Blockerar alla skrivningar till hubben. Läsning fungerar som vanligt.",
     set_configure: "Ändra inställningar", set_configure_d: "Adress, gardinriktning, kända apparater", report_problem_d: "Ett färdigt mejl till supporten", set_repairs: "Meddelanden och reparationer",
     set_repairs_d: "Sådant som behöver din uppmärksamhet", set_note: "När du slår på eller av skrivskydd laddas integrationen om en kort stund.",
     hub: "Hubb", host: "Adress", connection: "Anslutning", access_mode: "Åtkomst", version: "Programversion", spec_revision: "API-revision",
@@ -83,7 +83,7 @@ const STR = {
     no_sensors: "Antureita ei löytynyt.", no_rules: "Tässä keskittimessä ei ole sääntöjä.",
     rules_help: "Säännöt toimivat keskittimessä, myös kun Home Assistant ei ole käynnissä. Kun kytket säännön pois tästä, se kytkeytyy pois keskittimessä.",
     read_only: "Vain luku", read_only_note: "Keskitin on vain luku -tilassa: näkymä näyttää tilat mutta ei voi ohjata mitään. Kytke tila pois Asetukset-välilehdeltä.",
-    settings: "Asetukset", set_features: "Toiminnot", set_more: "Lisää", read_only_d: "Estää kaiken kirjoittamisen keskittimeen. Näkymät ja automaatiot voivat edelleen lukea kaiken.",
+    settings: "Asetukset", set_features: "Toiminnot", set_more: "Lisää", read_only_d: "Estää kaiken kirjoittamisen keskittimeen. Lukeminen toimii edelleen.",
     set_configure: "Muuta asetuksia", set_configure_d: "Osoite, verhojen suunta, tunnetut laitteet", report_problem_d: "Valmis viesti tukeen", set_repairs: "Ilmoitukset ja korjaukset",
     set_repairs_d: "Asiat, jotka tarvitsevat huomiotasi", set_note: "Kun vain luku -tila kytketään päälle tai pois, integraatio latautuu hetkeksi uudelleen.",
     hub: "Keskitin", host: "Osoite", connection: "Yhteys", access_mode: "Käyttö", version: "Laiteohjelmisto", spec_revision: "API-versio",
@@ -179,7 +179,7 @@ function luxButton({ name, icon, rgb, tap_action, entity, nameJs, desc }) {
   if (desc) {
     card.custom_fields = { d: desc };
     card.styles.custom_fields = { d: [{ "justify-self": "start" }, { "font-size": "11px" }, { opacity: "0.65" }, { "text-align": "left" },
-      { "line-height": "1.25" }, { "margin-top": "2px" }] };
+      { "white-space": "normal" }, { "line-height": "1.25" }, { "margin-top": "2px" }] };
   }
   if (entity) card.entity = entity;
   return card;

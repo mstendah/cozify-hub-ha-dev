@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.4 - dev channel
+A Settings tab in the look of Cozify HAN.
+* **A new Settings tab** on the dashboard, always the last one. It has the read-only switch, now as a glowing card with
+  a short explanation, and links to *Change settings*, *Report a problem* and *Notices and repairs*, all in the same
+  style as in Cozify HAN. The tab is there also when the advanced tabs are off.
+* The read-only switch is no longer on the Technology tab, so the tab only shows facts.
+
 ## 0.6.3 - dev channel
 Support can find your hub from a problem report.
 * **The hub ID is in the report.** The mail from *Report a problem* now starts with the ID of your hub, and the data
