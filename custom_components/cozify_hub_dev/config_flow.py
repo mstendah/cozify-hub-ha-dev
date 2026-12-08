@@ -45,6 +45,7 @@ from .const import (
     CONF_CLOUD_BASE,
     CONF_CLOUD_TOKEN,
     CONF_EMAIL,
+    CONF_ENTITY_NAMES,
     CONF_HOST,
     CONF_HUB_ID,
     CONF_HUB_KEY,
@@ -53,6 +54,8 @@ from .const import (
     CONF_PREFER_LOCAL,
     CONF_READ_ONLY,
     DOMAIN,
+    NAMES_ENGLISH,
+    NAMES_LANGUAGE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -316,6 +319,7 @@ class CozifyOptionsFlow(OptionsFlow):
                     CONF_HOST: host,
                     CONF_PREFER_LOCAL: user_input[CONF_PREFER_LOCAL],
                     CONF_READ_ONLY: user_input[CONF_READ_ONLY],
+                    CONF_ENTITY_NAMES: user_input[CONF_ENTITY_NAMES],
                     CONF_APPLIANCE_DEVICES: [
                         d for d in user_input.get(CONF_APPLIANCE_DEVICES, opts.get(CONF_APPLIANCE_DEVICES) or [])
                         if d in choices
@@ -329,6 +333,12 @@ class CozifyOptionsFlow(OptionsFlow):
                 CONF_READ_ONLY, default=opts.get(CONF_READ_ONLY, data.get(CONF_READ_ONLY, False))
             ): bool,
         }
+        schema[vol.Required(CONF_ENTITY_NAMES, default=opts.get(CONF_ENTITY_NAMES, NAMES_ENGLISH))] = SelectSelector(
+            SelectSelectorConfig(
+                options=[NAMES_ENGLISH, NAMES_LANGUAGE], translation_key=CONF_ENTITY_NAMES,
+                mode=SelectSelectorMode.LIST,
+            )
+        )
         if has_covers:
             schema[vol.Required(CONF_INVERT_COVERS, default=bool(opts.get(CONF_INVERT_COVERS, False)))] = bool
         if choices:

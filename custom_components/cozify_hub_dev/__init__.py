@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import translation
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -109,6 +110,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CozifyConfigEntry) -> bo
     coordinator.hub_device_id = hub_device.id
 
     _remove_beta_leftovers(hass, entry, coordinator)
+    # English names of device classes (Temperature, Battery ...) so that names and ids can stay English in any language.
+    await translation.async_get_translations(hass, "en", "entity_component", {str(p) for p in coordinator.loaded_platforms})
     await hass.config_entries.async_forward_entry_setups(entry, coordinator.loaded_platforms)
     entry.async_on_unload(entry.add_update_listener(_options_updated))
     return True

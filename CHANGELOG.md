@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.7 - dev channel
+Entity names are English and never change with the language.
+* **Names stay English.** Every entity keeps its English name whatever language Home Assistant uses, so changing
+  the language no longer renames anything. Entity ids were already English and are unchanged.
+* **New choice under Configure > Settings: Entity names.** Pick English (the default) or the language of Home
+  Assistant. Your own names are never touched. Changing it reloads the integration once.
+* Rule for every Cozify integration: docs/ENTITY_NAMES_STANDARD.md.
+
 ## 0.6.6 - dev channel
 Tab names as text, and no language setting of its own.
 * **The tabs show their names** (Home, Sensors, Rules, Technology, Diagnostics, Settings), like the Cozify HAN

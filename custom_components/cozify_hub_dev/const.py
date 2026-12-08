@@ -20,6 +20,11 @@ CONF_PREFER_LOCAL = "prefer_local"
 CONF_READ_ONLY = "read_only"
 # Curtains whose liftPct counts the other way (0 = open) get their position reversed.
 CONF_INVERT_COVERS = "invert_covers"
+# Entity names: English (the default, also for existing entries) or the language of Home Assistant. Entity ids are
+# English either way, and a name the user gave an entity is never touched.
+CONF_ENTITY_NAMES = "entity_names"
+NAMES_ENGLISH = "english"
+NAMES_LANGUAGE = "language"
 # Hub devices whose on/off is announced as appliance ground truth for Cozify HAN.
 CONF_APPLIANCE_DEVICES = "appliance_devices"
 

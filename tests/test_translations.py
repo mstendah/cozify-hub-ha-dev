@@ -150,7 +150,9 @@ def test_selector_translation_keys_used_in_code_and_services_exist():
     services = (PKG / "services.yaml").read_text(encoding="utf-8")
     used = set(re.findall(r"translation_key: (\w+)", services))
     used |= set(re.findall(r'pick\("(\w+)"', (PKG / "config_flow.py").read_text(encoding="utf-8")))
+    used.add("entity_names")                                 # the entity names option (CONF_ENTITY_NAMES)
     assert used == set(STRINGS["selector"])
+    assert set(STRINGS["selector"]["entity_names"]["options"]) == {"english", "language"}
     assert set(STRINGS["selector"]["on_off"]["options"]) == {"on", "off"}
     assert set(STRINGS["selector"]["report_area"]["options"]) == set(report.AREAS)
     assert set(STRINGS["selector"]["report_when"]["options"]) == set(report.WHENS)
@@ -248,7 +250,7 @@ def _find(hass: HomeAssistant, domain: str, ending: str) -> str:
 @pytest.mark.parametrize("language", ("en", "sv", "fi"))
 async def test_entity_names_follow_the_language_of_home_assistant(hass: HomeAssistant, entry, with_controls, language):  # noqa: F811
     hass.config.language = language
-    hass.config_entries.async_update_entry(entry, options={"appliance_devices": [SOCKET]})
+    hass.config_entries.async_update_entry(entry, options={"appliance_devices": [SOCKET], "entity_names": "language"})
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     for (domain, ending), names in NAMES.items():
@@ -305,7 +307,7 @@ async def test_every_translation_key_in_use_has_a_name(hass: HomeAssistant, entr
 
 async def test_read_only_mirrors_have_translated_names(hass: HomeAssistant, ro_entry, with_controls):  # noqa: F811
     hass.config.language = "sv"
-    hass.config_entries.async_update_entry(ro_entry, options={"read_only": True, "appliance_devices": [SOCKET]})
+    hass.config_entries.async_update_entry(ro_entry, options={"read_only": True, "appliance_devices": [SOCKET], "entity_names": "language"})
     assert await hass.config_entries.async_setup(ro_entry.entry_id)
     await hass.async_block_till_done()
     reg = er.async_get(hass)
@@ -374,19 +376,45 @@ async def test_unique_ids_entity_ids_and_english_names_are_unchanged_read_only(h
     assert _snapshot(hass, ro_entry) == _baseline("read_only")
 
 
-async def test_changing_the_language_keeps_existing_entity_ids(hass: HomeAssistant, entry, with_controls):  # noqa: F811
-    """Entity ids are made when an entity is first registered; a later language change does not rename them."""
+@pytest.mark.parametrize("language", ("sv", "fi", "de"))
+async def test_names_and_ids_are_english_by_default_in_every_language(hass: HomeAssistant, entry, with_controls, language):  # noqa: F811
+    """Entity names default to English whatever the language of Home Assistant is: ids, original names and
+    friendly names are the same as in the English baseline."""
+    hass.config.language = language
+    hass.config_entries.async_update_entry(entry, options={"appliance_devices": [SOCKET]})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _snapshot(hass, entry) == _baseline("full")
+
+
+async def test_the_language_option_gives_names_in_the_language_of_home_assistant(hass: HomeAssistant, entry, with_controls):  # noqa: F811
+    """Only the names follow the option; entity ids stay English and the same, also after a change."""
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     before = {e.unique_id: e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
-    assert await hass.config_entries.async_unload(entry.entry_id)
+    eid = _find(hass, "sensor", "_connection")
+    assert hass.states.get(eid).attributes["friendly_name"] == "Test Hub Connection"
     hass.config.language = "fi"
-    assert await hass.config_entries.async_setup(entry.entry_id)
+    hass.config_entries.async_update_entry(entry, options={"entity_names": "language"})   # reloads the integration
     await hass.async_block_till_done()
     after = {e.unique_id: e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
     assert before == after
-    eid = _find(hass, "sensor", "_connection")
     assert hass.states.get(eid).attributes["friendly_name"] == "Test Hub Yhteys"
+    hass.config_entries.async_update_entry(entry, options={"entity_names": "english"})
+    await hass.async_block_till_done()
+    assert hass.states.get(eid).attributes["friendly_name"] == "Test Hub Connection"
+
+
+async def test_a_name_the_user_gave_is_never_changed(hass: HomeAssistant, entry, with_controls):  # noqa: F811
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    reg = er.async_get(hass)
+    eid = _find(hass, "sensor", "_connection")
+    reg.async_update_entity(eid, name="My own name")
+    hass.config.language = "sv"
+    hass.config_entries.async_update_entry(entry, options={"entity_names": "language"})
+    await hass.async_block_till_done()
+    assert hass.states.get(eid).attributes["friendly_name"] == "My own name"
 
 
 # ------------------------------------------------------------------ exceptions

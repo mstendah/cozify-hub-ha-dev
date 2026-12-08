@@ -69,11 +69,13 @@
           "prefer_local": "Suosi paikallista yhteyttä",
           "read_only": "Vain luku (älä koskaan kirjoita keskittimeen; ohjattavat entiteetit korvataan antureilla)",
           "appliance_devices": "Tunnetut kodinkoneet (oikea vastaus Cozify HAN -ratkaisulle)",
-          "invert_covers": "Käännä verhojen ja kaihtimien asennot"
+          "invert_covers": "Käännä verhojen ja kaihtimien asennot",
+          "entity_names": "Entiteettien nimet"
         },
         "data_description": {
           "appliance_devices": "Ei oppimista: kerrot, mikä keskittimen laite ohjaa mitäkin kodinkonetta (pistorasia, jossa astianpesukone on, saunan kiukaan rele, sähköpatteria ohjaava termostaatti). Jokainen laite saa anturin Kodinkone käynnissä, ja jokainen käynnistys ja pysäytys ilmoitetaan tapahtumana cozify_hub_dev_appliance, jotta Cozify HAN voi käyttää niitä oikeana vastauksena oppiessaan mittaritiedoista. Mittareita ja valoja ei listata. Keskittimeen ei kirjoiteta mitään.",
-          "invert_covers": "Kytke päälle, jos verhosi näkyvät auki, kun ne ovat kiinni (moottori ilmoittaa 0:n auki). Koskee asentoa, auki/kiinni-komentoja ja vain luku -tilan asentoanturia."
+          "invert_covers": "Kytke päälle, jos verhosi näkyvät auki, kun ne ovat kiinni (moottori ilmoittaa 0:n auki). Koskee asentoa, auki/kiinni-komentoja ja vain luku -tilan asentoanturia.",
+          "entity_names": "Anturien ja muiden entiteettien nimet. Entiteettien tunnukset pysyvät englanninkielisinä ja samoina kummassakin tapauksessa. Itse antamiasi nimiä ei koskaan muuteta."
         }
       },
       "report_problem": {
@@ -308,6 +310,12 @@
       "options": {
         "on": "Päällä",
         "off": "Pois"
+      }
+    },
+    "entity_names": {
+      "options": {
+        "english": "Englanti",
+        "language": "Home Assistantin kieli"
       }
     }
   },

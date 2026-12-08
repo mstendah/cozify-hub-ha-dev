@@ -32,3 +32,6 @@ This file describes the parts that are shared. When one of them changes, the oth
 
 This is a working rule, not shared code. When a generic change is made to the look of one integration, the same
 change is proposed for the other, so both keep one Cozify style.
+
+## Entity names
+Every Cozify integration follows docs/ENTITY_NAMES_STANDARD.md: English names by default, option "Entity names" (English or language of Home Assistant), ids always English.

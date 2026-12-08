@@ -69,11 +69,13 @@
           "prefer_local": "Föredra lokal anslutning",
           "read_only": "Skrivskyddat (skriv aldrig till hubben; styrbara entiteter ersätts av sensorer)",
           "appliance_devices": "Kända apparater (facit för Cozify HAN)",
-          "invert_covers": "Vänd gardinernas och persiennernas lägen"
+          "invert_covers": "Vänd gardinernas och persiennernas lägen",
+          "entity_names": "Namn på entiteter"
         },
         "data_description": {
           "appliance_devices": "Ingen inlärning: du anger vilken enhet i hubben som styr vilken apparat (uttaget diskmaskinen sitter i, bastuaggregatets relä, en termostat som styr en elradiator). Varje enhet får en sensor Apparat igång, och varje start och stopp meddelas som händelsen cozify_hub_dev_appliance, så att Cozify HAN kan använda dem som facit när den lär sig av mätardata. Mätare och lampor listas inte. Inget skrivs till hubben.",
-          "invert_covers": "Slå på om dina gardiner visas som öppna när de är stängda (motorn rapporterar 0 som öppet). Gäller läge, öppna/stäng och den skrivskyddade lägessensorn."
+          "invert_covers": "Slå på om dina gardiner visas som öppna när de är stängda (motorn rapporterar 0 som öppet). Gäller läge, öppna/stäng och den skrivskyddade lägessensorn.",
+          "entity_names": "Namn på sensorer och andra entiteter. Entitets-id:n förblir engelska och oförändrade i båda fallen. Namn du själv har gett ändras aldrig."
         }
       },
       "report_problem": {
@@ -308,6 +310,12 @@
       "options": {
         "on": "På",
         "off": "Av"
+      }
+    },
+    "entity_names": {
+      "options": {
+        "english": "Engelska",
+        "language": "Home Assistants språk"
       }
     }
   },

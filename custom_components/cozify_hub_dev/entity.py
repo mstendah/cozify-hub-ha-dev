@@ -8,13 +8,15 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import translation
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import hub_mac
-from .const import DOMAIN, MANUFACTURER, SIGNAL_NEW_DEVICES
+from .const import CONF_ENTITY_NAMES, DOMAIN, MANUFACTURER, NAMES_ENGLISH, NAMES_LANGUAGE, SIGNAL_NEW_DEVICES
 from .coordinator import CozifyCoordinator
 
 
@@ -48,7 +50,44 @@ def hub_device_info(coordinator: CozifyCoordinator) -> DeviceInfo:
     return DeviceInfo(**hub_device_kwargs(coordinator))
 
 
-class CozifyEntity(CoordinatorEntity[CozifyCoordinator]):
+class EntityNamesMixin:
+    """Names of the entities follow the ``entity_names`` option: English (the default) or the language of Home Assistant.
+
+    Home Assistant already makes entity ids from the English names whatever its language is; this makes the
+    displayed name English too, unless the user chose their own language. Names the user typed (a rule, a device,
+    a renamed entity) are never touched. Changing the option reloads the integration.
+    """
+
+    def _english(self) -> tuple[Any, Any] | None:
+        data = getattr(self, "platform_data", None)
+        if not data:
+            return None
+        key = f"component.{data.domain}.entity_component.{self.device_class or '_'}.name"  # type: ignore[attr-defined]
+        english = translation.async_get_cached_translations(self.hass, "en", "entity_component", data.domain)  # type: ignore[attr-defined]
+        device_class_name = english.get(key) if self.has_entity_name else None  # type: ignore[attr-defined]
+        return device_class_name, data.default_language_platform_translations  # type: ignore[attr-defined]
+
+    def _name_internal(self, device_class_name, platform_translations):
+        entry = getattr(self.coordinator, "config_entry", None)  # type: ignore[attr-defined]
+        english = entry is None or entry.options.get(CONF_ENTITY_NAMES, NAMES_ENGLISH) != NAMES_LANGUAGE
+        eng = self._english() if english else None
+        if eng:
+            device_class_name, platform_translations = eng
+        return super()._name_internal(device_class_name, platform_translations)  # type: ignore[misc]
+
+    @property
+    def suggested_object_id(self) -> str | None:
+        """The entity id always comes from the English name, whatever the option or language."""
+        eng = self._english()
+        if not eng or not self.has_entity_name:  # type: ignore[attr-defined]
+            return super().suggested_object_id  # type: ignore[misc]
+        name = super()._name_internal(*eng)  # type: ignore[misc]
+        if name is UNDEFINED or name is None:
+            return super().suggested_object_id  # type: ignore[misc]
+        return name
+
+
+class CozifyEntity(EntityNamesMixin, CoordinatorEntity[CozifyCoordinator]):
     """Entity bound to one Cozify device."""
 
     _attr_has_entity_name = True
@@ -93,7 +132,7 @@ class CozifyEntity(CoordinatorEntity[CozifyCoordinator]):
         return DeviceInfo(**info)
 
 
-class CozifyHubEntity(CoordinatorEntity[CozifyCoordinator]):
+class CozifyHubEntity(EntityNamesMixin, CoordinatorEntity[CozifyCoordinator]):
     """Entity that belongs to the hub itself (rules, scenes, diagnostics)."""
 
     _attr_has_entity_name = True
